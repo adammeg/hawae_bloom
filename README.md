@@ -89,6 +89,10 @@ Puis ajoutez `EXPO_PUBLIC_API_URL=http://localhost:3000` dans `.env`. Documentat
 
 Les fiches médicales ne sont pas encore relues : elles ne sont visibles qu'en développement.
 
+## Langues
+
+L'application est disponible en français (référence), arabe, anglais et derja tunisienne. Elle s'ouvre dans la langue du téléphone ; un changement de langue relance l'application. Les textes sont dans `src/i18n/texts/` (mêmes clés imposées par TypeScript dans chaque langue) et les fiches traduites dans `shared/catalog/translations/`. Chaque fiche traduite est relue séparément : tant que sa version n'est pas publiée, la patiente voit la version française publiée. Le choix de la langue n'est proposé qu'en développement jusqu'à la relecture des traductions cliniques.
+
 ## Préparer l'API
 
 Les écrans ne lisent pas directement des constantes :
