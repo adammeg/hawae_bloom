@@ -17,6 +17,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BrandMark } from "@/components/brand";
 import { DecorativeBackdrop, LoadingView, Page } from "@/components/ui";
 import { useAuth } from "@/src/state/auth-context";
+import { PRIVACY_POLICY_VERSION } from "@/src/data/privacy-policy";
+import { linkServerAccount } from "@/src/lib/api-client";
 import { useCycle } from "@/src/state/cycle-context";
 import { useWipeDevice } from "@/src/state/use-wipe-device";
 import { colors, shadows } from "@/src/theme/colors";
@@ -106,10 +108,23 @@ export default function AuthScreen() {
         // Consent first: signing up immediately redirects to the onboarding.
         await auth.acceptPrivacy();
         await auth.signUp({ firstName: name, email: normalizedEmail, password });
+        // Same identity on the Bloom server (garden, missions). Never blocks: offline, it can be linked later from the garden.
+        void linkServerAccount({
+          email: normalizedEmail,
+          password,
+          firstName: name,
+          privacyPolicyVersion: PRIVACY_POLICY_VERSION,
+        }).catch(() => undefined);
         updateSettings({ firstName: name });
         router.replace("/welcome" as Href);
       } else {
-        await auth.signIn(normalizedEmail, password);
+        const signedIn = await auth.signIn(normalizedEmail, password);
+        void linkServerAccount({
+          email: normalizedEmail,
+          password,
+          firstName: signedIn.firstName,
+          privacyPolicyVersion: PRIVACY_POLICY_VERSION,
+        }).catch(() => undefined);
         router.replace((settings.onboardingComplete ? "/(tabs)" : "/welcome") as Href);
       }
     } catch (reason) {

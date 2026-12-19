@@ -28,6 +28,7 @@ const STRINGS = {
   journal: "Journal",
   appointments: "RDV",
   messages: "Messages",
+  garden: "Jardin",
   sexology: "Intimité",
   settings: "Réglages",
 } as const;

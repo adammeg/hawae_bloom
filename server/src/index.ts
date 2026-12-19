@@ -1,0 +1,23 @@
+import { buildApp } from "./app";
+import { seedCatalog } from "./catalog";
+import { loadConfig } from "./config";
+import { migrate, openPglite, openPostgres } from "./db";
+
+const config = loadConfig();
+const db = config.databaseUrl ? await openPostgres(config.databaseUrl) : await openPglite(config.pgliteDir);
+await migrate(db);
+await seedCatalog(db);
+const app = await buildApp({ db, config });
+
+const shutdown = async () => {
+  await app.close();
+  await db.close();
+  process.exit(0);
+};
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
+
+await app.listen({ port: config.port, host: config.host });
+console.log(
+  `Hawae Bloom API sur http://${config.host}:${config.port} (${config.databaseUrl ? "PostgreSQL" : `PGlite ${config.pgliteDir ?? "en mémoire"}`})`,
+);

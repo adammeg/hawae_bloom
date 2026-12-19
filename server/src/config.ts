@@ -1,0 +1,51 @@
+import { DEFAULT_MISSION_CONFIG, type MissionEngineConfig } from "../../shared/missions/engine";
+
+export type ServerConfig = {
+  port: number;
+  host: string;
+  /** PostgreSQL URL in production; otherwise PGlite (directory, or in memory when empty). */
+  databaseUrl?: string;
+  pgliteDir?: string;
+  jwtSecret: Uint8Array;
+  accessTokenTtlSeconds: number;
+  refreshTokenTtlDays: number;
+  corsOrigins: string[];
+  /** Sign-in attempts allowed per minute and per IP. */
+  authRateLimitPerMinute: number;
+  /** Salt for the pseudonymous retention hashes. */
+  analyticsSalt: string;
+  missions: MissionEngineConfig;
+  /** Random source for draws (seeds are stored for audit; tests inject a deterministic one). */
+  randomSeed: () => number;
+  production: boolean;
+};
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
+  const production = env.NODE_ENV === "production";
+  const secret = env.JWT_SECRET ?? (production ? "" : "dev-only-secret-change-me-dev-only-secret");
+  if (secret.length < 32) throw new Error("JWT_SECRET doit contenir au moins 32 caractères.");
+  if (production && !env.DATABASE_URL) throw new Error("DATABASE_URL est obligatoire en production.");
+  if (production && env.ALLOW_UNREVIEWED_CONTENT === "true")
+    throw new Error("ALLOW_UNREVIEWED_CONTENT est interdit en production.");
+  return {
+    port: Number(env.PORT ?? 3000),
+    host: env.HOST ?? "0.0.0.0",
+    databaseUrl: env.DATABASE_URL,
+    pgliteDir: env.PGLITE_DIR,
+    jwtSecret: new TextEncoder().encode(secret),
+    accessTokenTtlSeconds: Number(env.ACCESS_TOKEN_TTL_SECONDS ?? 900),
+    refreshTokenTtlDays: Number(env.REFRESH_TOKEN_TTL_DAYS ?? 30),
+    authRateLimitPerMinute: Number(env.AUTH_RATE_LIMIT_PER_MINUTE ?? 10),
+    corsOrigins: (env.CORS_ORIGINS ?? (production ? "" : "http://localhost:8081"))
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+    analyticsSalt: env.ANALYTICS_SALT ?? (production ? "" : "dev-analytics-salt"),
+    missions: {
+      ...DEFAULT_MISSION_CONFIG,
+      allowUnreviewedContent: !production && env.ALLOW_UNREVIEWED_CONTENT === "true",
+    },
+    randomSeed: () => crypto.getRandomValues(new Uint32Array(1))[0]!,
+    production,
+  };
+}

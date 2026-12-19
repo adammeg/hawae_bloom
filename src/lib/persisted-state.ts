@@ -13,7 +13,7 @@ import type { DailyReminder, PatientData } from "@/src/types/patient";
  * caller gets an error and must not persist anything (see StorageGate), so the
  * raw value stays on the phone untouched.
  */
-export const CYCLE_SCHEMA_VERSION = 3;
+export const CYCLE_SCHEMA_VERSION = 4;
 export const PATIENT_SCHEMA_VERSION = 2;
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -34,6 +34,8 @@ export function defaultCycleSettings(today = new Date()): CycleSettings {
     cycleLength: 28,
     periodLength: 5,
     pregnancyLastPeriodStart: null,
+    pregnancyDatingSource: "lmp",
+    deliveredAt: null,
     pregnancyTrimester: 1,
     pmaStage: 1,
     pmaTimelineEnabled: false,
@@ -53,6 +55,8 @@ const cycleSettingsSchema = z.object({
   cycleLength: z.number().finite().optional(),
   periodLength: z.number().finite().optional(),
   pregnancyLastPeriodStart: isoDate.nullable().optional(),
+  pregnancyDatingSource: z.enum(["lmp", "clinician"]).optional(),
+  deliveredAt: isoDate.nullable().optional(),
   pmaTimelineEnabled: z.boolean().optional(),
   pmaProtocolType: z.enum(["fiv", "tec", "iiu"]).optional(),
   pmaTreatmentStart: isoDate.optional(),
@@ -79,6 +83,8 @@ const cycleMigrations: Record<number, (data: Record<string, unknown>) => Record<
         ? [data.lastPeriodStart]
         : [],
   }),
+  // v3 → v4: pregnancy dating source (LMP or care-team confirmed) and the postpartum transition date.
+  3: (data) => ({ pregnancyDatingSource: "lmp", deliveredAt: null, ...data }),
 };
 
 // ---------------------------------------------------------------------------

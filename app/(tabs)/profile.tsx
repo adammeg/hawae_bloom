@@ -6,10 +6,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BrandMark } from "@/components/brand";
 import type { CareMode } from "@/src/types/content";
 import { CareModeSelector } from "@/components/care-mode-selector";
+import { LifeStageSettings } from "@/components/life-stage-settings";
 import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
+import { deleteServerAccount } from "@/src/lib/api-client";
 import { cycleStats } from "@/src/lib/cycle-history";
 import { formatShortDate } from "@/src/lib/dates";
 import { useAuth } from "@/src/state/auth-context";
+import { useBloom } from "@/src/state/bloom-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { useWipeDevice } from "@/src/state/use-wipe-device";
@@ -20,6 +23,25 @@ export default function ProfileScreen() {
   const { settings, updateSettings, reset } = useCycle();
   const { resetPatientData } = usePatientData();
   const wipeDevice = useWipeDevice();
+  const bloom = useBloom();
+  const serverLinked = bloom.status === "ready" || bloom.status === "offline" || bloom.status === "loading";
+  const [deletePassword, setDeletePassword] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState("");
+
+  async function deleteEverything() {
+    setDeleteError("");
+    try {
+      // The online account (garden, missions, rewards) is deleted first; it requires the password.
+      if (serverLinked) await deleteServerAccount(deletePassword ?? "");
+      await bloom.clearLocal();
+      await wipeDevice();
+      router.replace("/auth" as Href);
+    } catch (error) {
+      setDeleteError(
+        error instanceof Error ? error.message : "Suppression impossible. Vérifiez votre connexion et réessayez.",
+      );
+    }
+  }
   const learnedCycle = cycleStats(settings.periodHistory).averageLength;
   // Edited locally and saved when editing ends, so compound first names can be typed.
   const [nameDraft, setNameDraft] = useState(settings.firstName);
@@ -59,7 +81,11 @@ export default function ProfileScreen() {
   function confirmDeleteAccount() {
     const message =
       "Votre compte et toutes vos données de santé enregistrées sur ce téléphone seront définitivement supprimés, ainsi que les rappels programmés. Cette action est irréversible.";
-    const run = () => void wipeDevice().then(() => router.replace("/auth" as Href));
+    if (serverLinked) {
+      setDeletePassword("");
+      return;
+    }
+    const run = () => void deleteEverything();
     if (Platform.OS === "web") {
       if (typeof window !== "undefined" && window.confirm(message)) run();
       return;
@@ -76,7 +102,7 @@ export default function ProfileScreen() {
       {
         text: "Se déconnecter",
         style: "destructive",
-        onPress: () => void signOut().then(() => router.replace("/auth" as Href)),
+        onPress: () => void Promise.all([signOut(), bloom.signOut()]).then(() => router.replace("/auth" as Href)),
       },
     ]);
   }
@@ -157,6 +183,9 @@ export default function ProfileScreen() {
               <CareModeSelector value={settings.careMode} onChange={changeMode} />
             </View>
           </Card>
+
+          <Text style={styles.sectionLabel}>MES ÉTAPES DE VIE</Text>
+          <LifeStageSettings />
 
           {settings.careMode === "cycle" ? (
             <>
@@ -272,6 +301,48 @@ export default function ProfileScreen() {
             <Text style={styles.resetText}>Supprimer mon compte et mes données</Text>
           </Pressable>
 
+          {deletePassword !== null ? (
+            <Card style={styles.deleteCard}>
+              <Text style={styles.deleteTitle}>Supprimer définitivement mon compte ?</Text>
+              <Text style={styles.deleteText}>
+                Votre compte en ligne (jardin, missions, récompenses) et toutes les données de santé de ce téléphone
+                seront supprimés. Cette action est irréversible. Confirmez avec votre mot de passe.
+              </Text>
+              <TextInput
+                accessibilityLabel="Mot de passe"
+                value={deletePassword}
+                onChangeText={setDeletePassword}
+                secureTextEntry
+                autoCapitalize="none"
+                placeholder="Mot de passe"
+                placeholderTextColor={colors.muted}
+                style={styles.deleteInput}
+              />
+              {deleteError ? (
+                <Text accessibilityRole="alert" style={styles.deleteError}>
+                  {deleteError}
+                </Text>
+              ) : null}
+              <View style={styles.deleteActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setDeletePassword(null)}
+                  style={styles.logoutButton}
+                >
+                  <Text style={styles.logoutText}>Annuler</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={!deletePassword}
+                  onPress={() => void deleteEverything()}
+                  style={[styles.deleteConfirm, !deletePassword && styles.disabledButton]}
+                >
+                  <Text style={styles.deleteConfirmText}>Supprimer définitivement</Text>
+                </Pressable>
+              </View>
+            </Card>
+          ) : null}
+
           <Text style={styles.version}>HawaeMD Patiente · version 0.1</Text>
         </ScrollView>
       </SafeAreaView>
@@ -361,6 +432,31 @@ function ProfileLink({
 }
 
 const styles = StyleSheet.create({
+  deleteCard: { marginTop: 12, borderWidth: 1, borderColor: colors.danger },
+  deleteTitle: { color: colors.danger, fontSize: 16, fontWeight: "900" },
+  deleteText: { marginTop: 6, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
+  deleteInput: {
+    marginTop: 12,
+    minHeight: 48,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.cream,
+    paddingHorizontal: 12,
+    color: colors.ink,
+    fontSize: 15,
+  },
+  deleteError: { marginTop: 8, color: colors.danger, fontSize: 13, fontWeight: "700" },
+  deleteActions: { marginTop: 12, gap: 8 },
+  deleteConfirm: {
+    minHeight: 48,
+    borderRadius: 15,
+    backgroundColor: colors.danger,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deleteConfirmText: { color: "#FFFFFF", fontSize: 15, fontWeight: "900" },
+  disabledButton: { opacity: 0.5 },
   privacyLink: { marginTop: 8, color: colors.teal, fontSize: 13, fontWeight: "900", textDecorationLine: "underline" },
   deleteButton: {
     marginTop: 10,

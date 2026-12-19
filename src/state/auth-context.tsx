@@ -19,7 +19,7 @@ type AuthContextValue = {
   hydrated: boolean;
   /** Whether an account already exists on this phone (only one is allowed). */
   accountExists: boolean;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<AuthUser>;
   signUp: (input: RegisterInput) => Promise<void>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
@@ -59,7 +59,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    setUser(await loginWithService(email, password));
+    const signedIn = await loginWithService(email, password);
+    setUser(signedIn);
+    return signedIn;
   }, []);
 
   const signUp = useCallback(async (input: RegisterInput) => {

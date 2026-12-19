@@ -20,6 +20,8 @@ const settings = (patch: Partial<CycleSettings>): CycleSettings => ({
   careMode: "cycle",
   lastPeriodStart: "2026-01-01",
   periodHistory: [],
+  pregnancyDatingSource: "lmp",
+  deliveredAt: null,
   cycleLength: 28,
   periodLength: 5,
   pregnancyTrimester: 1,

@@ -22,6 +22,10 @@ export type CycleSettings = {
   periodLength: number;
   /** First day of the last menstrual period used to date the pregnancy; null until dated. */
   pregnancyLastPeriodStart: string | null;
+  /** "clinician": dating confirmed by the care team (e.g. first-trimester ultrasound); it takes precedence. */
+  pregnancyDatingSource: "lmp" | "clinician";
+  /** Date of birth confirmed by the user (pregnancy → postpartum transition). Stays on the phone. */
+  deliveredAt: string | null;
   /** Derived from pregnancyLastPeriodStart (1 while the pregnancy is not dated). */
   pregnancyTrimester: 1 | 2 | 3;
   pmaStage: 1 | 2 | 3 | 4 | 5 | 6;
