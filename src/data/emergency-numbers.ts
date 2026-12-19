@@ -1,3 +1,5 @@
+import { tEmergency as t } from "@/src/i18n/texts/emergency";
+
 /**
  * Emergency numbers by country. Every number shown or dialled by the app must
  * come from here, never be hard-coded in a screen.
@@ -20,22 +22,22 @@ export type EmergencyNumbers = {
 
 export const EMERGENCY_NUMBERS: Record<EmergencyCountry, EmergencyNumbers> = {
   TN: {
-    countryLabel: "Tunisie",
+    countryLabel: t("tunisia"),
     medical: "190",
-    medicalLabel: "SAMU 190",
+    medicalLabel: t("samu", { number: "190" }),
     police: "197",
-    policeLabel: "Police 197",
+    policeLabel: t("police", { number: "197" }),
     violenceHelpline: "1899",
-    violenceHelplineLabel: "Ligne verte violences faites aux femmes 1899",
+    violenceHelplineLabel: t("helplineTN", { number: "1899" }),
   },
   FR: {
-    countryLabel: "France",
+    countryLabel: t("france"),
     medical: "15",
-    medicalLabel: "SAMU 15",
+    medicalLabel: t("samu", { number: "15" }),
     police: "17",
-    policeLabel: "Police 17",
+    policeLabel: t("police", { number: "17" }),
     violenceHelpline: "3919",
-    violenceHelplineLabel: "Violences Femmes Info 3919",
+    violenceHelplineLabel: t("helplineFR", { number: "3919" }),
   },
 };
 

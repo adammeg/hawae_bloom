@@ -8,6 +8,7 @@ import { usePatientData } from "@/src/state/patient-data-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tMessages as t } from "@/src/i18n/texts/messages";
 
 export default function MessagesScreen() {
   const { data, sendMessage } = usePatientData();
@@ -28,22 +29,19 @@ export default function MessagesScreen() {
           <View style={styles.header}>
             <View>
               <BrandMark compact />
-              <Text style={styles.title}>Messagerie</Text>
-              <Text style={styles.subtitle}>Bientôt reliée à votre équipe HawaeMD</Text>
+              <Text style={styles.title}>{t("title")}</Text>
+              <Text style={styles.subtitle}>{t("subtitle")}</Text>
             </View>
           </View>
 
           <View style={styles.notices}>
-            <DemoNotice title="Messagerie en démonstration">
-              Vos messages restent sur ce téléphone : ils ne sont envoyés à personne et personne n’y répondra. Pour
-              toute question médicale, contactez directement votre professionnelle de santé.
-            </DemoNotice>
+            <DemoNotice title={t("demoTitle")}>{t("demoText")}</DemoNotice>
           </View>
 
           <View style={styles.urgentBanner}>
             <Ionicons name="alert-circle-outline" size={18} color={colors.danger} />
             <Text style={styles.urgentText}>
-              Pour une urgence, appelez le {emergency.medicalLabel} ({emergency.countryLabel}).
+              {t("urgent", { label: emergency.medicalLabel, country: emergency.countryLabel })}
             </Text>
           </View>
 
@@ -74,14 +72,14 @@ export default function MessagesScreen() {
             <TextInput
               value={draft}
               onChangeText={setDraft}
-              placeholder="Note personnelle (non transmise)…"
+              placeholder={t("placeholder")}
               placeholderTextColor={colors.muted}
               multiline
               style={styles.input}
             />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Enregistrer la note"
+              accessibilityLabel={t("save")}
               onPress={submit}
               style={[styles.send, !draft.trim() && styles.sendDisabled]}
             >
