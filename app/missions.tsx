@@ -71,7 +71,12 @@ export default function MissionsScreen() {
         <ActiveMission
           key={`${active.id}-${active.state}`}
           view={active}
-          onAccept={() => act(() => bloom.missionAction(active.id, "accept"))}
+          onAccept={() =>
+            act(async () => {
+              const accepted = await bloom.missionAction(active.id, "accept");
+              if (extra && accepted) setExtra(accepted);
+            })
+          }
           onPostpone={() =>
             act(async () => {
               await bloom.missionAction(active.id, "postpone");
@@ -351,7 +356,7 @@ const styles = StyleSheet.create({
   missionTitle: { marginTop: 4, color: colors.ink, fontSize: 20, lineHeight: 26, fontWeight: "900" },
   objective: { marginTop: 6, color: colors.inkSoft, fontSize: 14, lineHeight: 21 },
   actions: { marginTop: 18, gap: 8 },
-  actionRow: { flexDirection: "row", gap: 8, marginTop: 4 },
+  actionRow: { alignSelf: "stretch", flexDirection: "row", gap: 8, marginTop: 4 },
   primary: {
     minHeight: 50,
     borderRadius: 15,

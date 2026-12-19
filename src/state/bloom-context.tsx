@@ -91,7 +91,7 @@ type BloomContextValue = Cache & {
   syncMessage: string | null;
   refresh: () => Promise<void>;
   link: (password: string) => Promise<void>;
-  missionAction: (id: string, event: "accept" | "start" | "skip" | "postpone") => Promise<void>;
+  missionAction: (id: string, event: "accept" | "start" | "skip" | "postpone") => Promise<MissionView | null>;
   completeMission: (id: string, proof: CompletionProof) => Promise<GrantedReward>;
   drawExtraMission: () => Promise<MissionView | null>;
   applyGarden: (operations: GardenOperation[]) => Promise<void>;
@@ -279,12 +279,16 @@ export function BloomProvider({ children }: { children: ReactNode }) {
     async (id: string, event: "accept" | "start" | "skip" | "postpone") => {
       try {
         const result = await api<{ mission: MissionView }>(`/v1/missions/${id}/${event}`, { method: "POST" });
-        update({
-          today: result.mission.state === "SKIPPED" || result.mission.state === "AVAILABLE" ? null : result.mission,
-        });
+        // An extra mission is not today's mission: only today's one is kept in the cache.
+        if (cacheRef.current.today?.id === id) {
+          update({
+            today: result.mission.state === "SKIPPED" || result.mission.state === "AVAILABLE" ? null : result.mission,
+          });
+        }
         if (event === "skip" || event === "postpone") await refresh();
+        return result.mission;
       } catch (error) {
-        handleError(error);
+        return handleError(error);
       }
     },
     [handleError, refresh, update],

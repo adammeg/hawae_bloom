@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { DemoNotice, Eyebrow } from "@/components/ui";
+import { TRANSLATION_AUTHOR } from "@/shared/catalog/translations";
 import type { EducationContent } from "@/shared/types";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
@@ -106,7 +107,9 @@ export function ContentReader({ content }: { content: EducationContent }) {
       <Text style={styles.meta}>
         {reviewed && content.reviewer
           ? `${t("reviewedBy", { reviewer: content.reviewer, date: formatDate(content.validatedAt) })} `
-          : `${t("writtenBy", { author: content.author })} `}
+          : content.author === TRANSLATION_AUTHOR
+            ? `${t("translatedBy")} `
+            : `${t("writtenBy", { author: content.author })} `}
         {t("versionMeta", { version: content.version, date: formatDate(content.reviewDueAt) })}
       </Text>
     </View>
