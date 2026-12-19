@@ -13,6 +13,7 @@ import { useCycle } from "@/src/state/cycle-context";
 import { useJournals } from "@/src/state/journals-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
+import { tJourneys as t } from "@/src/i18n/texts/journeys";
 
 export default function PostpartumJourneyScreen() {
   const { settings, updateSettings } = useCycle();
@@ -49,7 +50,7 @@ export default function PostpartumJourneyScreen() {
 
   function setBirth() {
     const date = parseFrenchDate(birthInput);
-    if (!date || date > new Date()) return setBirthError("Indiquez la date de naissance au format JJ/MM/AAAA.");
+    if (!date || date > new Date()) return setBirthError(t("birthDateError"));
     updateSettings({ deliveredAt: localDateKey(date) });
     setBirthError("");
   }
@@ -59,18 +60,16 @@ export default function PostpartumJourneyScreen() {
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ScreenHeader eyebrow="PARCOURS POST-PARTUM" title="Prendre soin de vous," accent="aussi." />
+          <ScreenHeader eyebrow={t("ppEyebrow")} title={t("ppTitle")} accent={t("ppAccent")} />
 
           {weeks === null ? (
             <Card style={styles.top}>
-              <Text style={styles.text}>
-                Indiquez la date de naissance pour adapter les repères (elle reste sur votre téléphone).
-              </Text>
+              <Text style={styles.text}>{t("ppBirthIntro")}</Text>
               <TextInput
-                accessibilityLabel="Date de naissance"
+                accessibilityLabel={t("birthDate")}
                 value={birthInput}
                 onChangeText={setBirthInput}
-                placeholder="JJ/MM/AAAA"
+                placeholder={t("datePlaceholder")}
                 placeholderTextColor={colors.muted}
                 keyboardType="numbers-and-punctuation"
                 style={styles.input}
@@ -80,122 +79,101 @@ export default function PostpartumJourneyScreen() {
                   {birthError}
                 </Text>
               ) : null}
-              <PrimaryButton label="Enregistrer" onPress={setBirth} />
+              <PrimaryButton label={t("save")} onPress={setBirth} />
             </Card>
           ) : (
             <Card style={styles.hero}>
-              <Text style={styles.heroLabel}>DEPUIS LA NAISSANCE</Text>
-              <Text style={styles.heroValue}>
-                {weeks === 0 ? "Première semaine" : `${weeks} semaine${weeks > 1 ? "s" : ""}`}
-              </Text>
-              <Text style={styles.heroText}>
-                {weeks < 6
-                  ? "Les lochies (saignements) diminuent progressivement sur 4 à 6 semaines. Reposez-vous dès que possible et acceptez l’aide proposée."
-                  : weeks < 12
-                    ? "C’est la période de la visite postnatale : récupération, contraception, périnée et moral sont au programme."
-                    : "Chaque récupération a son rythme. N’hésitez pas à reparler de vos douleurs, de votre périnée ou de votre moral."}
-              </Text>
+              <Text style={styles.heroLabel}>{t("sinceBirth")}</Text>
+              <Text style={styles.heroValue}>{weeks === 0 ? t("firstWeek") : t("weeks", { weeks })}</Text>
+              <Text style={styles.heroText}>{weeks < 6 ? t("ppEarly") : weeks < 12 ? t("ppVisit") : t("ppLater")}</Text>
             </Card>
           )}
 
-          <Label>MON JOURNAL (PRIVÉ)</Label>
+          <Label>{t("ppJournal")}</Label>
           <Card>
-            <Text style={styles.text}>
-              Il n’y a pas de bonne ou de mauvaise réponse. Vos notes restent sur ce téléphone.
-            </Text>
+            <Text style={styles.text}>{t("ppJournalText")}</Text>
             <Scale
-              label="MON MORAL AUJOURD’HUI"
+              label={t("moodToday")}
               value={draft.mood}
               onChange={(mood) => setDraft((current) => ({ ...current, mood }))}
-              low="Très difficile"
-              high="Bien"
+              low={t("veryHard")}
+              high={t("well")}
             />
             <Options
-              label="SAIGNEMENTS (FACULTATIF)"
+              label={t("bleeding")}
               value={draft.bleeding}
               onChange={(bleeding) => setDraft((current) => ({ ...current, bleeding }))}
               options={[
-                { value: "none", label: "Aucun" },
-                { value: "light", label: "Légers" },
-                { value: "moderate", label: "Modérés" },
-                { value: "heavy", label: "Très abondants" },
+                { value: "none", label: t("bleedingNone") },
+                { value: "light", label: t("bleedingLight") },
+                { value: "moderate", label: t("bleedingModerate") },
+                { value: "heavy", label: t("bleedingHeavy") },
               ]}
             />
             <Options
-              label="DOULEUR (FACULTATIF)"
+              label={t("pain")}
               value={draft.pain === undefined ? undefined : String(draft.pain >= 8 ? 8 : draft.pain >= 4 ? 4 : 0)}
               onChange={(value) =>
                 setDraft((current) => ({ ...current, pain: value === undefined ? undefined : Number(value) }))
               }
               options={[
-                { value: "0", label: "Peu ou pas" },
-                { value: "4", label: "Modérée" },
-                { value: "8", label: "Forte" },
+                { value: "0", label: t("painLow") },
+                { value: "4", label: t("painModerate") },
+                { value: "8", label: t("painStrong") },
               ]}
             />
             <Options
-              label="SOMMEIL LA NUIT DERNIÈRE (FACULTATIF)"
+              label={t("sleepLastNight")}
               value={draft.sleepHours === undefined ? undefined : String(draft.sleepHours)}
               onChange={(value) =>
                 setDraft((current) => ({ ...current, sleepHours: value === undefined ? undefined : Number(value) }))
               }
               options={[
-                { value: "3", label: "Moins de 4 h" },
-                { value: "5", label: "4 à 6 h" },
-                { value: "7", label: "Plus de 6 h" },
+                { value: "3", label: t("sleepUnder4") },
+                { value: "5", label: t("sleep4to6") },
+                { value: "7", label: t("sleepOver6") },
               ]}
             />
             <Options
-              label="ALIMENTATION DU BÉBÉ (FACULTATIF, SI VOUS LE SOUHAITEZ)"
+              label={t("feeding")}
               value={draft.feeding}
               onChange={(feeding) => setDraft((current) => ({ ...current, feeding }))}
               options={[
-                { value: "breast", label: "Allaitement" },
-                { value: "bottle", label: "Biberon" },
-                { value: "mixed", label: "Les deux" },
+                { value: "breast", label: t("breast") },
+                { value: "bottle", label: t("bottle") },
+                { value: "mixed", label: t("mixed") },
               ]}
             />
-            <Text style={styles.small}>Toutes les façons de nourrir son bébé méritent du soutien.</Text>
-            <Notes
-              label="NOTES (FACULTATIF)"
-              value={notes}
-              onChange={setNotes}
-              placeholder="Cicatrice, fatigue, aide reçue, ce qui vous ferait du bien…"
-            />
-            <PrimaryButton label="Enregistrer" disabled={!ready || !draft.mood} onPress={save} />
-            {saved ? <Text style={styles.saved}>Enregistré sur votre téléphone.</Text> : null}
+            <Text style={styles.small}>{t("feedingSupport")}</Text>
+            <Notes label={t("notesOptional")} value={notes} onChange={setNotes} placeholder={t("ppNotesPlaceholder")} />
+            <PrimaryButton label={t("save")} disabled={!ready || !draft.mood} onPress={save} />
+            {saved ? <Text style={styles.saved}>{t("saved")}</Text> : null}
             <Alerts alerts={postpartumAlerts(draft)} />
           </Card>
 
-          <Label>MORAL : VOUS N’ÊTES PAS SEULE</Label>
+          <Label>{t("notAlone")}</Label>
           <Card>
-            <Text style={styles.text}>
-              Le baby blues est fréquent et passe en général en moins de deux semaines. Une tristesse qui dure, un
-              épuisement, une anxiété importante ou la sensation de ne pas y arriver peuvent être une dépression du
-              post-partum : elle se soigne, et ce n’est la faute de personne.
-            </Text>
+            <Text style={styles.text}>{t("notAloneText")}</Text>
             <Pressable
               accessibilityRole="button"
               onPress={() => void Linking.openURL(`tel:${emergency.medical}`)}
               style={styles.call}
             >
-              <Text style={styles.callText}>
-                Idées noires ou envie de vous faire du mal : appelez le {emergency.medicalLabel}
-              </Text>
+              <Text style={styles.callText}>{t("darkThoughts", { label: emergency.medicalLabel })}</Text>
             </Pressable>
           </Card>
 
           <View style={styles.top}>
-            <AcademyLink slug="baby-blues-ppd" title="Baby blues et dépression du post-partum" />
-            <AcademyLink slug="postpartum-recovery" title="La récupération physique et les lochies" />
-            <AcademyLink slug="pelvic-floor" title="La rééducation du périnée" />
-            <AcademyLink slug="infant-feeding" title="Nourrir son bébé : allaitement, biberon ou les deux" />
+            <AcademyLink slug="baby-blues-ppd" title={t("linkBabyBlues")} />
+            <AcademyLink slug="postpartum-recovery" title={t("linkRecovery")} />
+            <AcademyLink slug="pelvic-floor" title={t("linkPelvic")} />
+            <AcademyLink slug="infant-feeding" title={t("linkFeeding")} />
           </View>
 
-          <Label>PRÉPARER LA VISITE POSTNATALE</Label>
+          <Label>{t("postnatalVisit")}</Label>
           <Card>
             <Notes
-              label="MES QUESTIONS"
+              label={t("myQuestions")}
               value={journals.consultationQuestions.postpartum}
               onChange={(value) =>
                 update((current) => ({
@@ -203,11 +181,11 @@ export default function PostpartumJourneyScreen() {
                   consultationQuestions: { ...current.consultationQuestions, postpartum: value },
                 }))
               }
-              placeholder="Cicatrice, saignements, périnée, contraception, sommeil, moral…"
+              placeholder={t("ppQuestionsPlaceholder")}
             />
           </Card>
 
-          <Label>SIGNES D’ALERTE : APPELEZ LES URGENCES</Label>
+          <Label>{t("ppWarning")}</Label>
           <Card style={styles.warning}>
             {warningSigns.map((sign) => (
               <Text key={sign} style={styles.text}>
@@ -221,7 +199,7 @@ export default function PostpartumJourneyScreen() {
             onPress={() => router.push("/(tabs)/profile" as Href)}
             style={styles.link}
           >
-            <Text style={styles.linkText}>Reprendre le suivi du cycle quand vous le souhaitez, depuis le profil.</Text>
+            <Text style={styles.linkText}>{t("resumeCycle")}</Text>
           </Pressable>
         </ScrollView>
       </SafeAreaView>

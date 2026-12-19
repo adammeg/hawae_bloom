@@ -6,25 +6,26 @@ import { ScreenHeader } from "@/components/content-reader";
 import { Card, DecorativeBackdrop, Page } from "@/components/ui";
 import { useCycle } from "@/src/state/cycle-context";
 import { colors } from "@/src/theme/colors";
+import { tJourneys as t } from "@/src/i18n/texts/journeys";
 
 const JOURNEYS = [
   {
     href: "/journeys/pregnancy",
     icon: "heart-outline",
-    title: "Grossesse",
-    text: "Semaines d'aménorrhée, guide de la semaine, journal, examens et signes d'alerte.",
+    title: t("hubPregnancy"),
+    text: t("hubPregnancyText"),
   },
   {
     href: "/journeys/postpartum",
     icon: "flower-outline",
-    title: "Post-partum",
-    text: "Récupération, périnée, alimentation du bébé, moral et visite postnatale.",
+    title: t("hubPostpartum"),
+    text: t("hubPostpartumText"),
   },
   {
     href: "/journeys/menopause",
     icon: "sunny-outline",
-    title: "Périménopause et ménopause",
-    text: "Transition, bouffées de chaleur, sommeil, santé osseuse et résumé pour la consultation.",
+    title: t("hubMenopause"),
+    text: t("hubMenopauseText"),
   },
 ] as const;
 
@@ -41,11 +42,8 @@ export default function JourneysScreen() {
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content}>
-          <ScreenHeader eyebrow="MES PARCOURS DE VIE" title="À chaque étape," accent="à vos côtés." />
-          <Text style={styles.intro}>
-            Choisissez librement les parcours qui vous concernent : ils peuvent se cumuler, et vos notes restent sur
-            votre téléphone.
-          </Text>
+          <ScreenHeader eyebrow={t("hubEyebrow")} title={t("hubTitle")} accent={t("hubAccent")} />
+          <Text style={styles.intro}>{t("hubIntro")}</Text>
           <View style={styles.list}>
             {JOURNEYS.map((journey) => (
               <Pressable
@@ -60,7 +58,7 @@ export default function JourneysScreen() {
                   <View style={styles.copy}>
                     <Text style={styles.title}>{journey.title}</Text>
                     <Text style={styles.text}>{journey.text}</Text>
-                    {current === journey.href ? <Text style={styles.badge}>Votre parcours actuel</Text> : null}
+                    {current === journey.href ? <Text style={styles.badge}>{t("currentJourney")}</Text> : null}
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={colors.muted} />
                 </Card>
@@ -68,7 +66,7 @@ export default function JourneysScreen() {
             ))}
           </View>
           <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/profile" as Href)}>
-            <Text style={styles.link}>Choisir mes étapes de vie pour les missions (profil)</Text>
+            <Text style={styles.link}>{t("chooseStages")}</Text>
           </Pressable>
         </ScrollView>
       </SafeAreaView>

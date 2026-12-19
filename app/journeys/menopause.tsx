@@ -12,20 +12,12 @@ import { localDateKey } from "@/src/lib/reminders";
 import { useCycle } from "@/src/state/cycle-context";
 import { useJournals } from "@/src/state/journals-context";
 import { colors } from "@/src/theme/colors";
+import { tJourneys as t } from "@/src/i18n/texts/journeys";
 
 const PHASES = [
-  {
-    title: "Périménopause",
-    text: "La transition : cycles irréguliers, bouffées de chaleur possibles. Elle dure souvent plusieurs années, et une grossesse reste possible.",
-  },
-  {
-    title: "Ménopause",
-    text: "Elle est confirmée après coup, au bout de 12 mois consécutifs sans règles (en moyenne vers 51 ans). L'âge seul ne permet pas de la diagnostiquer.",
-  },
-  {
-    title: "Post-ménopause",
-    text: "Les années qui suivent : la prévention osseuse et cardiovasculaire prend toute sa place. Tout saignement doit être signalé.",
-  },
+  { title: t("phasePeri"), text: t("phasePeriText") },
+  { title: t("phaseMeno"), text: t("phaseMenoText") },
+  { title: t("phasePost"), text: t("phasePostText") },
 ];
 
 export default function MenopauseJourneyScreen() {
@@ -75,7 +67,7 @@ export default function MenopauseJourneyScreen() {
         }),
       );
     } catch {
-      setReportError("Le résumé n'a pas pu être généré. Réessayez.");
+      setReportError(t("reportError"));
     }
   }
 
@@ -84,7 +76,7 @@ export default function MenopauseJourneyScreen() {
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ScreenHeader eyebrow="PÉRIMÉNOPAUSE ET MÉNOPAUSE" title="Une nouvelle saison," accent="en confiance." />
+          <ScreenHeader eyebrow={t("menoEyebrow")} title={t("menoTitle")} accent={t("menoAccent")} />
 
           <View style={styles.phases}>
             {PHASES.map((phase) => (
@@ -95,105 +87,100 @@ export default function MenopauseJourneyScreen() {
             ))}
           </View>
 
-          <Label>TRANSITION MENSTRUELLE</Label>
+          <Label>{t("transition")}</Label>
           <Card>
             <Text style={styles.text}>
               {lastPeriod
-                ? `Dernières règles enregistrées : ${formatFullDate(lastPeriod)} (${elapsedLabel(lastPeriod)}).`
-                : "Aucune date de règles enregistrée. Vous pouvez les noter dans le calendrier de l'onglet Suivi."}
+                ? t("lastPeriod", { date: formatFullDate(lastPeriod), elapsed: elapsedLabel(lastPeriod) })
+                : t("noPeriod")}
             </Text>
-            <Text style={styles.small}>
-              Ce repère vous aide à préparer la consultation : seule votre médecin peut confirmer la ménopause.
-            </Text>
-            <PrimaryButton label="Ouvrir le calendrier" onPress={() => router.push("/(tabs)/cycle" as Href)} />
+            <Text style={styles.small}>{t("onlyDoctor")}</Text>
+            <PrimaryButton label={t("openCalendar")} onPress={() => router.push("/(tabs)/cycle" as Href)} />
           </Card>
 
-          <Label>MON JOURNAL DU JOUR (PRIVÉ)</Label>
+          <Label>{t("dailyJournal")}</Label>
           <Card>
             <Options
-              label="BOUFFÉES DE CHALEUR AUJOURD'HUI"
+              label={t("hotFlashes")}
               value={String(draft.hotFlashes >= 10 ? 10 : draft.hotFlashes >= 5 ? 5 : draft.hotFlashes >= 1 ? 1 : 0)}
               onChange={(value) => set("hotFlashes", Number(value ?? 0))}
               options={[
-                { value: "0", label: "Aucune" },
-                { value: "1", label: "1 à 4" },
-                { value: "5", label: "5 à 9" },
-                { value: "10", label: "10 ou plus" },
+                { value: "0", label: t("none") },
+                { value: "1", label: t("range1to4") },
+                { value: "5", label: t("range5to9") },
+                { value: "10", label: t("range10") },
               ]}
             />
             <Options
-              label="INTENSITÉ"
+              label={t("intensity")}
               value={String(draft.hotFlashIntensity)}
               onChange={(value) => set("hotFlashIntensity", Number(value ?? 0))}
               options={[
                 { value: "0", label: "—" },
-                { value: "1", label: "Légère" },
-                { value: "2", label: "Gênante" },
-                { value: "3", label: "Très gênante" },
+                { value: "1", label: t("light") },
+                { value: "2", label: t("bothersome") },
+                { value: "3", label: t("veryBothersome") },
               ]}
             />
             <Scale
-              label="QUALITÉ DU SOMMEIL"
+              label={t("sleepQuality")}
               value={draft.sleepQuality}
               onChange={(value) => set("sleepQuality", value)}
-              low="Très mauvaise"
-              high="Très bonne"
+              low={t("veryBad")}
+              high={t("veryGood")}
             />
             <Scale
-              label="HUMEUR"
+              label={t("mood")}
               value={draft.mood}
               onChange={(value) => set("mood", value)}
-              low="Difficile"
-              high="Bien"
+              low={t("hard")}
+              high={t("well")}
             />
-            <Label>SYMPTÔMES GÉNITO-URINAIRES (FACULTATIF)</Label>
+            <Label>{t("gsm")}</Label>
             <Check
-              label="Sécheresse vaginale"
+              label={t("dryness")}
               value={draft.vaginalDryness}
               onChange={(value) => set("vaginalDryness", value)}
             />
+            <Check label={t("painSex")} value={draft.painDuringSex} onChange={(value) => set("painDuringSex", value)} />
             <Check
-              label="Douleurs pendant les rapports"
-              value={draft.painDuringSex}
-              onChange={(value) => set("painDuringSex", value)}
-            />
-            <Check
-              label="Envies pressantes ou fréquentes d'uriner"
+              label={t("urgency")}
               value={draft.urinaryUrgency}
               onChange={(value) => set("urinaryUrgency", value)}
             />
-            <Check label="Saignement aujourd'hui" value={draft.bleeding} onChange={(value) => set("bleeding", value)} />
+            <Check label={t("bleedingToday")} value={draft.bleeding} onChange={(value) => set("bleeding", value)} />
             <Notes
-              label="NOTES (FACULTATIF)"
+              label={t("notesOptional")}
               value={notes}
               onChange={setNotes}
-              placeholder="Déclencheurs, ce qui aide, autres symptômes…"
+              placeholder={t("menoNotesPlaceholder")}
             />
-            <PrimaryButton label="Enregistrer" disabled={!ready} onPress={save} />
+            <PrimaryButton label={t("save")} disabled={!ready} onPress={save} />
             {saved ? (
               <>
-                <Text style={styles.saved}>Enregistré sur votre téléphone.</Text>
+                <Text style={styles.saved}>{t("saved")}</Text>
                 <Alerts alerts={menopauseAlerts(saved, monthsWithoutPeriod)} />
               </>
             ) : null}
           </Card>
 
-          <Label>MON RÉSUMÉ POUR MA GYNÉCOLOGUE</Label>
+          <Label>{t("summaryTitle")}</Label>
           <Card>
             {summary ? (
               <>
-                <Text style={styles.text}>Sur les {summary.days} jours renseignés depuis 90 jours :</Text>
-                <Text style={styles.text}>• {summary.averageHotFlashes} bouffée(s) de chaleur par jour en moyenne</Text>
+                <Text style={styles.text}>{t("summaryDays", { days: summary.days })}</Text>
+                <Text style={styles.text}>{t("summaryFlashes", { value: summary.averageHotFlashes })}</Text>
                 <Text style={styles.text}>
-                  • Sommeil {summary.averageSleepQuality}/5 · humeur {summary.averageMood}/5
+                  {t("summarySleep", { sleep: summary.averageSleepQuality, mood: summary.averageMood })}
                 </Text>
                 <Text style={styles.text}>
-                  • Symptômes génito-urinaires :{" "}
-                  {summary.daysWithVaginalDryness + summary.daysWithPainDuringSex + summary.daysWithUrinaryUrgency}{" "}
-                  jour(s) noté(s)
+                  {t("summaryGsm", {
+                    days:
+                      summary.daysWithVaginalDryness + summary.daysWithPainDuringSex + summary.daysWithUrinaryUrgency,
+                  })}
                 </Text>
                 <Notes
-                  label="MES QUESTIONS"
+                  label={t("myQuestions")}
                   value={journals.consultationQuestions.menopause}
                   onChange={(value) =>
                     update((current) => ({
@@ -201,36 +188,28 @@ export default function MenopauseJourneyScreen() {
                       consultationQuestions: { ...current.consultationQuestions, menopause: value },
                     }))
                   }
-                  placeholder="Ce qui me gêne le plus, mes antécédents, les options de prise en charge…"
+                  placeholder={t("menoQuestionsPlaceholder")}
                 />
-                <PrimaryButton label="Générer et partager le résumé (PDF)" onPress={() => void shareReport()} />
+                <PrimaryButton label={t("shareReport")} onPress={() => void shareReport()} />
                 {reportError ? <Text style={styles.error}>{reportError}</Text> : null}
-                <Text style={styles.small}>
-                  Vous choisissez avec qui le partager. Le résumé décrit vos notes, sans interprétation médicale.
-                </Text>
+                <Text style={styles.small}>{t("reportNote")}</Text>
               </>
             ) : (
-              <Text style={styles.text}>Remplissez votre journal quelques jours pour générer un résumé.</Text>
+              <Text style={styles.text}>{t("fillJournal")}</Text>
             )}
           </Card>
 
-          <Label>COMPRENDRE ET PRÉPARER</Label>
-          <AcademyLink slug="perimenopause-hormones" title="Les changements hormonaux de la périménopause" />
-          <AcademyLink slug="hot-flashes" title="Les bouffées de chaleur" />
-          <AcademyLink slug="menopause-sleep" title="Mieux dormir pendant la transition" />
-          <AcademyLink slug="bone-health" title="Prendre soin de ses os" />
-          <AcademyLink slug="cardiovascular-prevention" title="Protéger son cœur" />
-          <AcademyLink slug="genitourinary-symptoms" title="Les symptômes génito-urinaires" />
-          <AcademyLink slug="sexual-wellness-menopause" title="Vie intime et ménopause" />
-          <AcademyLink
-            slug="menopause-treatments"
-            title="Les options de prise en charge (à discuter en consultation)"
-          />
-          <AcademyLink slug="physical-activity" title="Bouger au quotidien" />
-          <Text style={styles.small}>
-            Hawae Bloom ne recommande aucun traitement : leur choix se fait avec votre médecin, après une évaluation de
-            votre santé.
-          </Text>
+          <Label>{t("understand")}</Label>
+          <AcademyLink slug="perimenopause-hormones" title={t("linkHormones")} />
+          <AcademyLink slug="hot-flashes" title={t("linkHotFlashes")} />
+          <AcademyLink slug="menopause-sleep" title={t("linkSleep")} />
+          <AcademyLink slug="bone-health" title={t("linkBones")} />
+          <AcademyLink slug="cardiovascular-prevention" title={t("linkHeart")} />
+          <AcademyLink slug="genitourinary-symptoms" title={t("linkGsm")} />
+          <AcademyLink slug="sexual-wellness-menopause" title={t("linkIntimacy")} />
+          <AcademyLink slug="menopause-treatments" title={t("linkTreatments")} />
+          <AcademyLink slug="physical-activity" title={t("linkActivity")} />
+          <Text style={styles.small}>{t("noTreatment")}</Text>
         </ScrollView>
       </SafeAreaView>
     </Page>
@@ -252,7 +231,7 @@ const styles = StyleSheet.create({
 /** "aujourd'hui", "il y a 12 jours", "il y a environ 3 mois": never "0 mois". */
 function elapsedLabel(isoDate: string): string {
   const days = Math.max(0, daysBetween(fromIsoDate(isoDate), new Date()));
-  if (days === 0) return "aujourd’hui";
-  if (days < 45) return `il y a ${days} jour${days > 1 ? "s" : ""}`;
-  return `il y a environ ${Math.round(days / 30.44)} mois`;
+  if (days === 0) return t("elapsedToday");
+  if (days < 45) return t("elapsedDays", { days });
+  return t("elapsedMonths", { months: Math.round(days / 30.44) });
 }

@@ -20,6 +20,7 @@ import { useCycle } from "@/src/state/cycle-context";
 import { useJournals } from "@/src/state/journals-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
+import { tJourneys as t } from "@/src/i18n/texts/journeys";
 
 export default function PregnancyJourneyScreen() {
   const { settings, updateSettings } = useCycle();
@@ -53,7 +54,7 @@ export default function PregnancyJourneyScreen() {
 
   function confirmClinicianDating() {
     const dueDate = parseFrenchDate(dueDateInput);
-    if (!dueDate) return setDatingError("Indiquez la date prévue d’accouchement au format JJ/MM/AAAA.");
+    if (!dueDate) return setDatingError(t("dueDateError"));
     const derivedLmp = addDays(dueDate, -280);
     const error = pregnancyLmpError(derivedLmp);
     if (error) return setDatingError(error);
@@ -74,14 +75,14 @@ export default function PregnancyJourneyScreen() {
         notes: notes.trim() || undefined,
       }),
     }));
-    setSaved("Enregistré sur votre téléphone.");
+    setSaved(t("saved"));
   }
 
   async function endPregnancy() {
     setEndError("");
     if (ending === "birth") {
       const date = parseFrenchDate(birthDate);
-      if (!date || date > new Date()) return setEndError("Indiquez la date de naissance au format JJ/MM/AAAA.");
+      if (!date || date > new Date()) return setEndError(t("birthDateError"));
       updateSettings({
         deliveredAt: localDateKey(date),
         pregnancyLastPeriodStart: null,
@@ -111,51 +112,40 @@ export default function PregnancyJourneyScreen() {
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ScreenHeader eyebrow="PARCOURS GROSSESSE" title="Semaine après semaine," accent="à votre rythme." />
+          <ScreenHeader eyebrow={t("pregEyebrow")} title={t("pregTitle")} accent={t("pregAccent")} />
 
           {!progress ? (
             <Card style={styles.top}>
-              <Text style={styles.text}>
-                Votre grossesse n’est pas encore datée. Indiquez le premier jour de vos dernières règles dans l’onglet
-                Suivi, ou la date confirmée par votre équipe ci-dessous.
-              </Text>
-              <PrimaryButton label="Dater ma grossesse" onPress={() => router.push("/(tabs)/cycle" as Href)} />
+              <Text style={styles.text}>{t("notDated")}</Text>
+              <PrimaryButton label={t("datePregnancy")} onPress={() => router.push("/(tabs)/cycle" as Href)} />
             </Card>
           ) : (
             <Card style={styles.dating}>
-              <Text style={styles.datingLabel}>ÂGE GESTATIONNEL</Text>
+              <Text style={styles.datingLabel}>{t("gestationalAge")}</Text>
               <Text style={styles.datingValue}>
-                {progress.weeks} SA + {progress.extraDays} j · T{progress.trimester}
+                {t("gestationalValue", {
+                  weeks: progress.weeks,
+                  days: progress.extraDays,
+                  trimester: progress.trimester,
+                })}
               </Text>
-              <Text style={styles.datingText}>
-                Soit environ {Math.max(0, progress.weeks - 2)} semaines de développement de l’embryon ou du fœtus (âge
-                embryonnaire : environ 2 semaines de moins que les semaines d’aménorrhée).
-              </Text>
-              <Text style={styles.datingText}>
-                Date prévue d’accouchement estimée : {formatFullDate(progress.estimatedDueDate)}.
-              </Text>
+              <Text style={styles.datingText}>{t("embryonicAge", { weeks: Math.max(0, progress.weeks - 2) })}</Text>
+              <Text style={styles.datingText}>{t("dueDate", { date: formatFullDate(progress.estimatedDueDate) })}</Text>
               <Text style={styles.source}>
-                {settings.pregnancyDatingSource === "clinician"
-                  ? "Datation confirmée par votre équipe."
-                  : "Calcul à partir de vos dernières règles : la datation de votre équipe (échographie) fait foi."}
+                {settings.pregnancyDatingSource === "clinician" ? t("datingClinician") : t("datingLmp")}
               </Text>
-              {progress.beyondTerm ? (
-                <Text style={styles.warn}>Cette datation dépasse 42 semaines : mettez-la à jour.</Text>
-              ) : null}
+              {progress.beyondTerm ? <Text style={styles.warn}>{t("beyond42")}</Text> : null}
             </Card>
           )}
 
-          <Label>DATATION CONFIRMÉE PAR MON ÉQUIPE (FACULTATIF)</Label>
+          <Label>{t("confirmedDating")}</Label>
           <Card>
-            <Text style={styles.text}>
-              Si votre médecin ou sage-femme vous a donné une date prévue d’accouchement (par exemple après
-              l’échographie du premier trimestre), indiquez-la : elle remplace le calcul.
-            </Text>
+            <Text style={styles.text}>{t("confirmedDatingText")}</Text>
             <TextInput
-              accessibilityLabel="Date prévue d’accouchement confirmée"
+              accessibilityLabel={t("confirmedDueDate")}
               value={dueDateInput}
               onChangeText={setDueDateInput}
-              placeholder="JJ/MM/AAAA"
+              placeholder={t("datePlaceholder")}
               placeholderTextColor={colors.muted}
               keyboardType="numbers-and-punctuation"
               style={styles.input}
@@ -165,67 +155,66 @@ export default function PregnancyJourneyScreen() {
                 {datingError}
               </Text>
             ) : null}
-            <PrimaryButton label="Utiliser cette date" disabled={!dueDateInput} onPress={confirmClinicianDating} />
+            <PrimaryButton label={t("useDate")} disabled={!dueDateInput} onPress={confirmClinicianDating} />
           </Card>
 
           {guide ? (
             <>
-              <Label>{`CETTE SEMAINE (${guide.fromWeek}–${guide.toWeek} SA)`}</Label>
+              <Label>{t("thisWeek", { from: guide.fromWeek, to: guide.toWeek })}</Label>
               {guideReview ? (
                 <Text style={styles.small}>
-                  Repères relus par {guideReview.reviewer}
-                  {guideReview.validatedAt ? ` le ${formatFullDate(guideReview.validatedAt)}` : ""}. Ils ne remplacent
-                  pas vos consultations.
+                  {t("reviewedBy", {
+                    reviewer: guideReview.reviewer ?? "",
+                    date: guideReview.validatedAt
+                      ? t("reviewedOn", { date: formatFullDate(guideReview.validatedAt) })
+                      : "",
+                  })}
                 </Text>
               ) : (
-                <DemoNotice title="Guide en cours de relecture médicale">
-                  Repères généraux, à valider par l’équipe médicale. Ils ne remplacent pas vos consultations.
-                </DemoNotice>
+                <DemoNotice title={t("guideInReview")}>{t("guideInReviewText")}</DemoNotice>
               )}
               <Card style={styles.top}>
-                <Text style={styles.subtitle}>Le développement</Text>
+                <Text style={styles.subtitle}>{t("development")}</Text>
                 <Text style={styles.text}>{guide.development}</Text>
-                <Text style={styles.subtitle}>Pour vous</Text>
+                <Text style={styles.subtitle}>{t("forYou")}</Text>
                 <Text style={styles.text}>{guide.forYou}</Text>
-                <Text style={styles.subtitle}>Votre suivi</Text>
+                <Text style={styles.subtitle}>{t("followUp")}</Text>
                 <Text style={styles.text}>{guide.followUp}</Text>
                 <Text style={styles.references}>
-                  Sources : {guide.references.map((reference) => reference.organisation).join(", ")}
+                  {t("sources", { list: guide.references.map((reference) => reference.organisation).join(", ") })}
                 </Text>
               </Card>
             </>
           ) : null}
 
-          <Label>MON JOURNAL DE BIEN-ÊTRE (PRIVÉ)</Label>
+          <Label>{t("wellbeingJournal")}</Label>
           <Card>
-            <Text style={styles.text}>
-              Vos notes restent sur ce téléphone. Elles ne sont jamais envoyées ni récompensées.
-            </Text>
+            <Text style={styles.text}>{t("wellbeingJournalText")}</Text>
             <Scale
-              label="COMMENT VOUS SENTEZ-VOUS AUJOURD’HUI ?"
+              label={t("howFeel")}
               value={wellbeing}
               onChange={setWellbeing}
-              low="Difficile"
-              high="Très bien"
+              low={t("hard")}
+              high={t("veryWell")}
             />
-            <Scale label="ÉNERGIE (FACULTATIF)" value={energy} onChange={setEnergy} low="Épuisée" high="En forme" />
+            <Scale label={t("energy")} value={energy} onChange={setEnergy} low={t("exhausted")} high={t("fit")} />
             <Notes
-              label="NOTES (FACULTATIF)"
+              label={t("notesOptional")}
               value={notes}
               onChange={setNotes}
-              placeholder="Ce qui vous fait du bien, ce qui vous préoccupe…"
+              placeholder={t("pregNotesPlaceholder")}
             />
-            <PrimaryButton label="Enregistrer" disabled={!ready || !wellbeing} onPress={saveEntry} />
+            <PrimaryButton label={t("save")} disabled={!ready || !wellbeing} onPress={saveEntry} />
             {saved ? <Text style={styles.saved}>{saved}</Text> : null}
             {journals.pregnancy.length ? (
-              <Text style={styles.small}>{journals.pregnancy.length} jour(s) noté(s).</Text>
+              <Text style={styles.small}>{t("daysNoted", { count: journals.pregnancy.length })}</Text>
             ) : null}
           </Card>
 
-          <Label>PRÉPARER MA PROCHAINE CONSULTATION</Label>
+          <Label>{t("prepareNext")}</Label>
           <Card>
             <Notes
-              label="MES QUESTIONS"
+              label={t("myQuestions")}
               value={journals.consultationQuestions.pregnancy}
               onChange={(value) =>
                 update((current) => ({
@@ -233,17 +222,17 @@ export default function PregnancyJourneyScreen() {
                   consultationQuestions: { ...current.consultationQuestions, pregnancy: value },
                 }))
               }
-              placeholder="Examens à venir, douleurs, alimentation, travail, préparation à la naissance…"
+              placeholder={t("pregQuestionsPlaceholder")}
             />
           </Card>
           <View style={styles.top}>
-            <AcademyLink slug="prenatal-exams" title="Les examens prénataux" />
-            <AcademyLink slug="pregnancy-changes" title="Les changements du corps" />
-            <AcademyLink slug="childbirth-preparation" title="Se préparer à l’accouchement" />
-            <AcademyLink slug="breastfeeding-information" title="Nourrir son bébé : s’informer librement" />
+            <AcademyLink slug="prenatal-exams" title={t("linkPrenatal")} />
+            <AcademyLink slug="pregnancy-changes" title={t("linkChanges")} />
+            <AcademyLink slug="childbirth-preparation" title={t("linkBirthPrep")} />
+            <AcademyLink slug="breastfeeding-information" title={t("linkFeedingInfo")} />
           </View>
 
-          <Label>SIGNES D’ALERTE : APPELEZ LA MATERNITÉ SANS ATTENDRE</Label>
+          <Label>{t("pregWarning")}</Label>
           <Card style={styles.warning}>
             {warningSigns.map((sign) => (
               <Text key={sign} style={styles.text}>
@@ -251,34 +240,31 @@ export default function PregnancyJourneyScreen() {
               </Text>
             ))}
             <Text style={styles.small}>
-              En urgence : {emergency.medicalLabel} ({emergency.countryLabel}).
+              {t("inEmergency", { label: emergency.medicalLabel, country: emergency.countryLabel })}
             </Text>
           </Card>
 
-          <Label>FIN DU SUIVI DE GROSSESSE</Label>
+          <Label>{t("endPregnancy")}</Label>
           <Card>
             {ending === null ? (
               <View style={styles.endActions}>
                 <Pressable accessibilityRole="button" onPress={() => setEnding("birth")} style={styles.endButton}>
                   <Ionicons name="heart-outline" size={18} color={colors.teal} />
-                  <Text style={styles.endText}>J’ai accouché</Text>
+                  <Text style={styles.endText}>{t("gaveBirth")}</Text>
                 </Pressable>
                 <Pressable accessibilityRole="button" onPress={() => setEnding("stop")} style={styles.endButton}>
                   <Ionicons name="pause-circle-outline" size={18} color={colors.teal} />
-                  <Text style={styles.endText}>Arrêter le suivi de grossesse</Text>
+                  <Text style={styles.endText}>{t("stopPregnancy")}</Text>
                 </Pressable>
               </View>
             ) : ending === "birth" ? (
               <View>
-                <Text style={styles.text}>
-                  Votre accompagnement passera au parcours post-partum. Vos objets du jardin et vos notes sont
-                  conservés.
-                </Text>
+                <Text style={styles.text}>{t("toPostpartumText")}</Text>
                 <TextInput
-                  accessibilityLabel="Date de naissance"
+                  accessibilityLabel={t("birthDate")}
                   value={birthDate}
                   onChangeText={setBirthDate}
-                  placeholder="JJ/MM/AAAA"
+                  placeholder={t("datePlaceholder")}
                   placeholderTextColor={colors.muted}
                   keyboardType="numbers-and-punctuation"
                   style={styles.input}
@@ -288,21 +274,17 @@ export default function PregnancyJourneyScreen() {
                     {endError}
                   </Text>
                 ) : null}
-                <PrimaryButton label="Confirmer et passer au post-partum" onPress={() => void endPregnancy()} />
+                <PrimaryButton label={t("confirmPostpartum")} onPress={() => void endPregnancy()} />
                 <Pressable accessibilityRole="button" onPress={() => setEnding(null)} style={styles.cancel}>
-                  <Text style={styles.endText}>Annuler</Text>
+                  <Text style={styles.endText}>{t("cancel")}</Text>
                 </Pressable>
               </View>
             ) : (
               <View>
-                <Text style={styles.text}>
-                  Le suivi de grossesse s’arrêtera, sans autre question. Si vous traversez une perte de grossesse,
-                  prenez soin de vous : votre médecin, votre sage-femme ou un psychologue peuvent vous accompagner, et
-                  vos proches aussi.
-                </Text>
-                <PrimaryButton label="Arrêter le suivi" onPress={() => void endPregnancy()} />
+                <Text style={styles.text}>{t("stopText")}</Text>
+                <PrimaryButton label={t("stop")} onPress={() => void endPregnancy()} />
                 <Pressable accessibilityRole="button" onPress={() => setEnding(null)} style={styles.cancel}>
-                  <Text style={styles.endText}>Annuler</Text>
+                  <Text style={styles.endText}>{t("cancel")}</Text>
                 </Pressable>
               </View>
             )}

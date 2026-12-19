@@ -5,6 +5,7 @@ import { Card } from "@/components/ui";
 import type { JournalAlert } from "@/src/lib/journals";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
+import { tJourneys as t } from "@/src/i18n/texts/journeys";
 
 /** Small building blocks shared by the pregnancy, postpartum and menopause journeys. */
 export function Label({ children }: { children: string }) {
@@ -32,7 +33,7 @@ export function Scale({
           <Pressable
             key={step}
             accessibilityRole="radio"
-            accessibilityLabel={`${label} : ${step} sur 5`}
+            accessibilityLabel={t("scaleLabel", { label, step })}
             accessibilityState={{ selected: value === step }}
             onPress={() => onChange(step)}
             style={[styles.step, value === step && styles.stepActive]}
@@ -152,7 +153,7 @@ export function Alerts({ alerts }: { alerts: JournalAlert[] }) {
         style={styles.call}
       >
         <Ionicons name="call" size={16} color={colors.danger} />
-        <Text style={styles.callText}>Appeler le {emergency.medicalLabel}</Text>
+        <Text style={styles.callText}>{t("call", { label: emergency.medicalLabel })}</Text>
       </Pressable>
     </View>
   );

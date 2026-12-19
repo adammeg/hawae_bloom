@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { tJourneys as t } from "@/src/i18n/texts/journeys";
 
 /**
  * Life-stage journals (pregnancy, postpartum, menopause). Stored only on the
@@ -101,18 +102,18 @@ export function postpartumAlerts(entry: Partial<PostpartumEntry>): JournalAlert[
     alerts.push({
       level: "urgent",
       message:
-        "Un saignement très abondant après l'accouchement est un signe d'alerte : appelez les urgences ou votre maternité sans attendre.",
+        t("alertHeavyBleeding"),
     });
   if (entry.pain !== undefined && entry.pain >= 8)
     alerts.push({
       level: "contact",
-      message: "Une douleur forte doit être évaluée rapidement par votre sage-femme ou votre médecin.",
+      message: t("alertStrongPain"),
     });
   if (entry.mood !== undefined && entry.mood <= 2)
     alerts.push({
       level: "contact",
       message:
-        "Si ce moral difficile dure plus de deux semaines, ou si vous avez des idées noires, parlez-en sans attendre. Vous n'êtes pas seule, et cela se soigne.",
+        t("alertPpMood"),
     });
   return alerts;
 }
@@ -122,13 +123,13 @@ export function menopauseAlerts(entry: MenopauseEntry, monthsWithoutPeriod: numb
   if (entry.bleeding && monthsWithoutPeriod !== null && monthsWithoutPeriod >= 12) {
     alerts.push({
       level: "contact",
-      message: "Un saignement après 12 mois sans règles doit toujours être signalé à votre médecin.",
+      message: t("alertPostmenoBleeding"),
     });
   }
   if (entry.mood <= 2)
     alerts.push({
       level: "contact",
-      message: "Si votre moral reste bas, parlez-en à votre médecin. En cas d'idées noires, appelez les urgences.",
+      message: t("alertMenoMood"),
     });
   return alerts;
 }
