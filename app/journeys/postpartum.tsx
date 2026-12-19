@@ -5,7 +5,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/content-reader";
 import { AcademyLink, Alerts, Label, Notes, Options, PrimaryButton, Scale } from "@/components/journey-ui";
 import { Card, DecorativeBackdrop, Page } from "@/components/ui";
-import { EDUCATION_CONTENTS_BY_SLUG } from "@/shared/catalog";
 import { daysBetween, fromIsoDate } from "@/src/lib/dates";
 import { postpartumAlerts, upsertEntry, type PostpartumEntry } from "@/src/lib/journals";
 import { formatFrenchInputDate, localDateKey, parseFrenchDate } from "@/src/lib/reminders";
@@ -14,6 +13,7 @@ import { useJournals } from "@/src/state/journals-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import { tJourneys as t } from "@/src/i18n/texts/journeys";
+import { localizedWarningSigns } from "@/src/lib/localized-contents";
 
 export default function PostpartumJourneyScreen() {
   const { settings, updateSettings } = useCycle();
@@ -30,7 +30,7 @@ export default function PostpartumJourneyScreen() {
   const weeks = settings.deliveredAt
     ? Math.floor(daysBetween(fromIsoDate(settings.deliveredAt), new Date()) / 7)
     : null;
-  const warningSigns = EDUCATION_CONTENTS_BY_SLUG.get("postpartum-warning-signs")?.warningSigns ?? [];
+  const warningSigns = localizedWarningSigns("postpartum-warning-signs");
 
   function save() {
     if (!draft.mood) return;

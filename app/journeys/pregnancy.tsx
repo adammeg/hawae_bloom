@@ -6,8 +6,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/content-reader";
 import { AcademyLink, Label, Notes, PrimaryButton, Scale } from "@/components/journey-ui";
 import { Card, DecorativeBackdrop, DemoNotice, Page } from "@/components/ui";
-import { EDUCATION_CONTENTS_BY_SLUG } from "@/shared/catalog";
-import { PREGNANCY_GUIDE_SLUG, pregnancyGuideSections, pregnancyWeekGuide } from "@/shared/catalog/pregnancy-weeks";
+import { PREGNANCY_GUIDE_SLUG } from "@/shared/catalog/pregnancy-weeks";
+import {
+  localizedGuideSections,
+  localizedPregnancyWeekGuide,
+  localizedWarningSigns,
+} from "@/src/lib/localized-contents";
 import type { EducationContent } from "@/shared/types";
 import { useApiResource } from "@/src/lib/use-api";
 import { transitionToPostpartum } from "@/shared/life-stages";
@@ -42,17 +46,17 @@ export default function PregnancyJourneyScreen() {
 
   const lmp = settings.pregnancyLastPeriodStart;
   const progress = lmp ? pregnancyProgress(lmp) : null;
-  const guide = progress ? pregnancyWeekGuide(progress.weeks) : undefined;
+  const guide = progress ? localizedPregnancyWeekGuide(progress.weeks) : undefined;
   // The guide counts as reviewed only if the published content is exactly the text bundled in this app.
   const published = useApiResource<{ content: EducationContent }>(academyContentPath(PREGNANCY_GUIDE_SLUG)).data
     ?.content;
   const guideReview =
     published?.status === "published" &&
     published.reviewer &&
-    sameSections(published.sections, pregnancyGuideSections())
+    sameSections(published.sections, localizedGuideSections())
       ? published
       : null;
-  const warningSigns = EDUCATION_CONTENTS_BY_SLUG.get("pregnancy-warning-signs")?.warningSigns ?? [];
+  const warningSigns = localizedWarningSigns("pregnancy-warning-signs");
 
   function confirmClinicianDating() {
     const dueDate = parseFrenchDate(dueDateInput);
