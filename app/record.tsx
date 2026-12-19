@@ -8,6 +8,7 @@ import { useAuth } from "@/src/state/auth-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tPrivacy as t } from "@/src/i18n/texts/privacy";
 
 export default function RecordScreen() {
   const auth = useAuth();
@@ -28,32 +29,33 @@ export default function RecordScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Retour"
+            accessibilityLabel={t("back")}
             onPress={() => router.back()}
             style={styles.back}
           >
             <Ionicons name="arrow-back" size={20} color={colors.teal} />
           </Pressable>
-          <Eyebrow>MON DOSSIER</Eyebrow>
+          <Eyebrow>{t("recordEyebrow")}</Eyebrow>
           <Text style={styles.title}>
-            Vos informations,{`\n`}en toute <Text style={styles.accent}>clarté.</Text>
+            {t("recordTitleStart")}
+            <Text style={styles.accent}>{t("recordTitleAccent")}</Text>
           </Text>
           <View style={styles.readOnly}>
             <Ionicons name="eye-outline" size={16} color={colors.teal} />
-            <Text style={styles.readOnlyText}>Dossier médical en lecture seule</Text>
+            <Text style={styles.readOnlyText}>{t("readOnly")}</Text>
           </View>
-          <RecordSection icon="water-outline" title="Groupe sanguin" values={[data.record.bloodType]} />
-          <RecordSection icon="alert-circle-outline" title="Allergies" values={data.record.allergies} />
-          <RecordSection icon="document-text-outline" title="Antécédents" values={data.record.history} />
-          <RecordSection icon="medkit-outline" title="Traitements actuels" values={data.record.currentTreatments} />
+          <RecordSection icon="water-outline" title={t("bloodType")} values={[data.record.bloodType]} />
+          <RecordSection icon="alert-circle-outline" title={t("allergies")} values={data.record.allergies} />
+          <RecordSection icon="document-text-outline" title={t("history")} values={data.record.history} />
+          <RecordSection icon="medkit-outline" title={t("treatments")} values={data.record.currentTreatments} />
           <View style={styles.attachHeader}>
             <View>
-              <Text style={styles.sectionTitle}>Mes pièces jointes</Text>
-              <Text style={styles.sectionHint}>Documents ajoutés par vous</Text>
+              <Text style={styles.sectionTitle}>{t("attachments")}</Text>
+              <Text style={styles.sectionHint}>{t("attachmentsHint")}</Text>
             </View>
             <Pressable accessibilityRole="button" onPress={() => void pickDocument()} style={styles.add}>
               <Ionicons name="attach" size={18} color={colors.paper} />
-              <Text style={styles.addText}>Ajouter</Text>
+              <Text style={styles.addText}>{t("add")}</Text>
             </Pressable>
           </View>
           {data.attachments.length ? (
@@ -73,7 +75,7 @@ export default function RecordScreen() {
               </Card>
             ))
           ) : (
-            <Text style={styles.empty}>Aucune pièce jointe.</Text>
+            <Text style={styles.empty}>{t("noAttachments")}</Text>
           )}
         </ScrollView>
       </SafeAreaView>
@@ -98,7 +100,7 @@ function RecordSection({
         <Text style={styles.sectionTitle}>{title}</Text>
         {values.map((value) => (
           <Text key={value} style={styles.value}>
-            • {value}
+            • {value.startsWith("Non renseign") ? t("notProvided") : value}
           </Text>
         ))}
       </View>

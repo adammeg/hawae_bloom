@@ -9,12 +9,16 @@ import { useAuth } from "@/src/state/auth-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { useWipeDevice } from "@/src/state/use-wipe-device";
 import { colors } from "@/src/theme/colors";
-import { DATE_LOCALE } from "@/src/i18n/core";
+import { DATE_LOCALE, LANGUAGE } from "@/src/i18n/core";
+import { POLICY_TEXTS, tPrivacy as t } from "@/src/i18n/texts/privacy";
 
 /**
  * Privacy policy. Readable by anyone; a signed-in patient who has not accepted
  * the current version is sent here and must accept it to use the app.
  */
+/** French is the reference; other languages show an informative translation. */
+const POLICY = LANGUAGE === "fr" ? PRIVACY_POLICY : POLICY_TEXTS[LANGUAGE];
+
 export default function PrivacyScreen() {
   const auth = useAuth();
   const { settings } = useCycle();
@@ -35,23 +39,18 @@ export default function PrivacyScreen() {
   }
 
   function decline() {
-    const message =
-      "Sans votre accord, l’application ne peut pas enregistrer vos données de santé. Vous pouvez vous déconnecter, ou supprimer définitivement votre compte et toutes les données de ce téléphone.";
+    const message = t("declineText");
     const remove = () => void wipeDevice().then(() => router.replace("/auth" as Href));
     const signOut = () => void auth.signOut().then(() => router.replace("/auth" as Href));
     if (Platform.OS === "web") {
-      if (
-        typeof window !== "undefined" &&
-        window.confirm(`${message}\n\nOK : supprimer mon compte et mes données. Annuler : me déconnecter.`)
-      )
-        remove();
+      if (typeof window !== "undefined" && window.confirm(`${message}\n\n${t("declineWeb")}`)) remove();
       else signOut();
       return;
     }
-    Alert.alert("Refuser la politique de confidentialité", message, [
-      { text: "Annuler", style: "cancel" },
-      { text: "Me déconnecter", onPress: signOut },
-      { text: "Supprimer mes données", style: "destructive", onPress: remove },
+    Alert.alert(t("declineTitle"), message, [
+      { text: t("cancel"), style: "cancel" },
+      { text: t("signOut"), onPress: signOut },
+      { text: t("deleteData"), style: "destructive", onPress: remove },
     ]);
   }
 
@@ -63,35 +62,35 @@ export default function PrivacyScreen() {
           {!mustAccept ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Retour"
+              accessibilityLabel={t("back")}
               onPress={() => (router.canGoBack() ? router.back() : router.replace("/" as Href))}
               style={styles.back}
             >
               <Ionicons name="arrow-back" size={20} color={colors.teal} />
             </Pressable>
           ) : null}
-          <Eyebrow>CONFIDENTIALITÉ</Eyebrow>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text accessibilityRole="header" style={styles.title}>
-            Vos données de santé{`\n`}vous <Text style={styles.accent}>appartiennent.</Text>
+            {t("titleStart")}
+            <Text style={styles.accent}>{t("titleAccent")}</Text>
           </Text>
           <Text style={styles.version}>
-            Version du{" "}
-            {new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "long" }).format(
-              new Date(`${PRIVACY_POLICY_VERSION}T12:00:00`),
-            )}
+            {t("version", {
+              date: new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "long" }).format(
+                new Date(`${PRIVACY_POLICY_VERSION}T12:00:00`),
+              ),
+            })}
           </Text>
 
           {mustAccept ? (
             <Card style={styles.notice}>
               <Ionicons name="shield-checkmark-outline" size={22} color={colors.teal} />
-              <Text style={styles.noticeText}>
-                Pour continuer, lisez et acceptez cette politique. Elle explique comment vos données de santé sont
-                traitées.
-              </Text>
+              <Text style={styles.noticeText}>{t("mustAccept")}</Text>
             </Card>
           ) : null}
 
-          {PRIVACY_POLICY.map((section) => (
+          {t("translationNote") ? <Text style={styles.version}>{t("translationNote")}</Text> : null}
+          {POLICY.map((section) => (
             <View key={section.title} style={styles.section}>
               <Text accessibilityRole="header" style={styles.sectionTitle}>
                 {section.title}
@@ -107,23 +106,23 @@ export default function PrivacyScreen() {
           {mustAccept ? (
             <View style={styles.actions}>
               <ActionButton
-                label={saving ? "Enregistrement…" : "J’accepte"}
+                label={saving ? t("saving") : t("accept")}
                 icon="checkmark"
                 onPress={() => {
                   if (!saving) void accept();
                 }}
               />
               <Pressable accessibilityRole="button" onPress={decline} style={styles.decline}>
-                <Text style={styles.declineText}>Je refuse</Text>
+                <Text style={styles.declineText}>{t("decline")}</Text>
               </Pressable>
             </View>
           ) : auth.privacyConsent ? (
             <Text style={styles.accepted}>
-              Acceptée le{" "}
-              {new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "long", timeStyle: "short" }).format(
-                new Date(auth.privacyConsent.acceptedAt),
-              )}
-              .
+              {t("acceptedOn", {
+                date: new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "long", timeStyle: "short" }).format(
+                  new Date(auth.privacyConsent.acceptedAt),
+                ),
+              })}
             </Text>
           ) : null}
         </ScrollView>
