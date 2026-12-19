@@ -6,7 +6,9 @@ export default function NotFound() {
   return (
     <View style={styles.page}>
       <Text style={styles.title}>Cette page s’est égarée.</Text>
-      <Link href="/" style={styles.link}>Retour à mon espace</Link>
+      <Link href="/" style={styles.link}>
+        Retour à mon espace
+      </Link>
     </View>
   );
 }

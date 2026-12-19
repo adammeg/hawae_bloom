@@ -10,14 +10,33 @@
  */
 export type HormoneKey = "lhMiUml" | "fshMiUml" | "progesteroneNgMl" | "estradiolPgMl" | "prolactinNgMl";
 
-export type LabUnit = { label: string; /** Multiply a value in this unit by `toStored` to get the stored unit. */ toStored: number };
+export type LabUnit = {
+  label: string;
+  /** Multiply a value in this unit by `toStored` to get the stored unit. */
+  toStored: number;
+};
 
 export const HORMONE_UNITS: Record<HormoneKey, LabUnit[]> = {
-  lhMiUml: [{ label: "mUI/mL", toStored: 1 }, { label: "UI/L", toStored: 1 }],
-  fshMiUml: [{ label: "mUI/mL", toStored: 1 }, { label: "UI/L", toStored: 1 }],
-  progesteroneNgMl: [{ label: "ng/mL", toStored: 1 }, { label: "nmol/L", toStored: 1 / 3.18 }],
-  estradiolPgMl: [{ label: "pg/mL", toStored: 1 }, { label: "pmol/L", toStored: 1 / 3.671 }],
-  prolactinNgMl: [{ label: "ng/mL", toStored: 1 }, { label: "mUI/L", toStored: 1 / 21.2 }],
+  lhMiUml: [
+    { label: "mUI/mL", toStored: 1 },
+    { label: "UI/L", toStored: 1 },
+  ],
+  fshMiUml: [
+    { label: "mUI/mL", toStored: 1 },
+    { label: "UI/L", toStored: 1 },
+  ],
+  progesteroneNgMl: [
+    { label: "ng/mL", toStored: 1 },
+    { label: "nmol/L", toStored: 1 / 3.18 },
+  ],
+  estradiolPgMl: [
+    { label: "pg/mL", toStored: 1 },
+    { label: "pmol/L", toStored: 1 / 3.671 },
+  ],
+  prolactinNgMl: [
+    { label: "ng/mL", toStored: 1 },
+    { label: "mUI/L", toStored: 1 / 21.2 },
+  ],
 };
 
 export function storedUnitLabel(key: HormoneKey): string {

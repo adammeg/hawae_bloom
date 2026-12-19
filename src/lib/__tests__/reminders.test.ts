@@ -1,7 +1,15 @@
 import { isReminderDueOn, parseFrenchDate, reminderDateTime } from "@/src/lib/reminders";
 import type { DailyReminder } from "@/src/types/patient";
 
-const base: DailyReminder = { id: "r", title: "Acide folique", time: "08:30", type: "medication", frequency: "daily", startDate: "2026-03-02", enabled: true };
+const base: DailyReminder = {
+  id: "r",
+  title: "Acide folique",
+  time: "08:30",
+  type: "medication",
+  frequency: "daily",
+  startDate: "2026-03-02",
+  enabled: true,
+};
 
 describe("parseFrenchDate", () => {
   it("parses JJ/MM/AAAA", () => {

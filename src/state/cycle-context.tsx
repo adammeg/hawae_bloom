@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { derivePmaStage, pregnancyProgress } from "@/src/lib/care-timeline";
 import { addPeriodStart, removePeriodStart } from "@/src/lib/cycle-history";
 import { toIsoDate } from "@/src/lib/dates";
@@ -40,7 +32,6 @@ export type CycleSettings = {
   pmaResultDate: string;
 };
 
-
 type CycleContextValue = {
   settings: CycleSettings;
   hydrated: boolean;
@@ -64,14 +55,13 @@ function normalize(value: CycleSettings): CycleSettings {
     // Not trimmed here: this runs on every keystroke and would prevent typing
     // compound first names ("Nour El Houda"). Screens trim when editing ends.
     firstName: value.firstName.slice(0, 40),
-    careMode:
-      value.careMode === "pregnancy" || value.careMode === "pma"
-        ? value.careMode
-        : "cycle",
+    careMode: value.careMode === "pregnancy" || value.careMode === "pma" ? value.careMode : "cycle",
     lastPeriodStart: value.periodHistory[0] ?? value.lastPeriodStart,
     cycleLength: clamp(value.cycleLength, 20, 45),
     periodLength: clamp(value.periodLength, 2, 10),
-    pregnancyTrimester: value.pregnancyLastPeriodStart ? pregnancyProgress(value.pregnancyLastPeriodStart).trimester : 1,
+    pregnancyTrimester: value.pregnancyLastPeriodStart
+      ? pregnancyProgress(value.pregnancyLastPeriodStart).trimester
+      : 1,
     pmaTimelineEnabled: Boolean(value.pmaTimelineEnabled),
     pmaProtocolType: value.pmaProtocolType === "tec" || value.pmaProtocolType === "iiu" ? value.pmaProtocolType : "fiv",
     pmaTreatmentStart: value.pmaTreatmentStart || toIsoDate(new Date()),
@@ -134,8 +124,26 @@ export function CycleProvider({ children }: { children: ReactNode }) {
 
   const effectiveSettings = useMemo(() => normalize(settings), [settings]);
   const value = useMemo(
-    () => ({ settings: effectiveSettings, hydrated, loadFailed, retryLoad, updateSettings, markPeriodStart, removePeriodStart: removePeriodStartFromHistory, reset }),
-    [effectiveSettings, hydrated, loadFailed, retryLoad, updateSettings, markPeriodStart, removePeriodStartFromHistory, reset],
+    () => ({
+      settings: effectiveSettings,
+      hydrated,
+      loadFailed,
+      retryLoad,
+      updateSettings,
+      markPeriodStart,
+      removePeriodStart: removePeriodStartFromHistory,
+      reset,
+    }),
+    [
+      effectiveSettings,
+      hydrated,
+      loadFailed,
+      retryLoad,
+      updateSettings,
+      markPeriodStart,
+      removePeriodStartFromHistory,
+      reset,
+    ],
   );
 
   return <CycleContext.Provider value={value}>{children}</CycleContext.Provider>;

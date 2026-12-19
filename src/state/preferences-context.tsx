@@ -1,7 +1,13 @@
 import { getLocales } from "expo-localization";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Appearance, DevSettings, I18nManager, Platform, useColorScheme } from "react-native";
-import { defaultEmergencyCountry, EMERGENCY_NUMBERS, isEmergencyCountry, type EmergencyCountry, type EmergencyNumbers } from "@/src/data/emergency-numbers";
+import {
+  defaultEmergencyCountry,
+  EMERGENCY_NUMBERS,
+  isEmergencyCountry,
+  type EmergencyCountry,
+  type EmergencyNumbers,
+} from "@/src/data/emergency-numbers";
 import { getLocalValue, setLocalValue } from "@/src/lib/local-storage";
 import { clearWriteFailure, reportWriteFailure } from "@/src/lib/storage-status";
 import { PREFERENCES_STORAGE_KEY, type ThemeMode } from "@/src/theme/colors";
@@ -49,26 +55,35 @@ const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const systemScheme = useColorScheme();
   const [theme, setThemeState] = useState<ThemeMode>("system");
-  const [emergencyCountry, setEmergencyCountry] = useState<EmergencyCountry>(() => defaultEmergencyCountry(getLocales()[0]?.regionCode));
+  const [emergencyCountry, setEmergencyCountry] = useState<EmergencyCountry>(() =>
+    defaultEmergencyCountry(getLocales()[0]?.regionCode),
+  );
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    getLocalValue(PREFERENCES_STORAGE_KEY).then((raw) => {
-      if (raw) {
-        const stored = JSON.parse(raw) as { theme?: ThemeMode; emergencyCountry?: unknown };
-        if (stored.theme === "light" || stored.theme === "dark" || stored.theme === "system") setThemeState(stored.theme);
-        if (isEmergencyCountry(stored.emergencyCountry)) setEmergencyCountry(stored.emergencyCountry);
-      }
-      // Persisting is only enabled after a successful read, so a failed read
-      // cannot overwrite the saved preferences with defaults.
-      setHydrated(true);
-    }).catch((error: unknown) => {
-      if (__DEV__) console.warn("[storage] preferences read failed", error);
-    });
+    getLocalValue(PREFERENCES_STORAGE_KEY)
+      .then((raw) => {
+        if (raw) {
+          const stored = JSON.parse(raw) as { theme?: ThemeMode; emergencyCountry?: unknown };
+          if (stored.theme === "light" || stored.theme === "dark" || stored.theme === "system")
+            setThemeState(stored.theme);
+          if (isEmergencyCountry(stored.emergencyCountry)) setEmergencyCountry(stored.emergencyCountry);
+        }
+        // Persisting is only enabled after a successful read, so a failed read
+        // cannot overwrite the saved preferences with defaults.
+        setHydrated(true);
+      })
+      .catch((error: unknown) => {
+        if (__DEV__) console.warn("[storage] preferences read failed", error);
+      });
   }, []);
 
   useEffect(() => {
-    if (hydrated) setLocalValue(PREFERENCES_STORAGE_KEY, JSON.stringify({ language: "fr", theme, emergencyCountry })).then(clearWriteFailure, reportWriteFailure);
+    if (hydrated)
+      setLocalValue(PREFERENCES_STORAGE_KEY, JSON.stringify({ language: "fr", theme, emergencyCountry })).then(
+        clearWriteFailure,
+        reportWriteFailure,
+      );
   }, [hydrated, theme, emergencyCountry]);
 
   useEffect(() => {
@@ -88,28 +103,42 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     if (Platform.OS !== "web") Appearance.setColorScheme(theme === "system" ? "unspecified" : theme);
   }, [theme]);
 
-  const setTheme = useCallback(async (value: ThemeMode): Promise<ThemeChangeResult> => {
-    if (value === theme) return "applied";
-    setThemeState(value);
-    await setLocalValue(PREFERENCES_STORAGE_KEY, JSON.stringify({ language: "fr", theme: value, emergencyCountry }));
-    if (Platform.OS === "web" && typeof window !== "undefined") {
-      window.location.reload();
-      return "applied";
-    }
-    if (__DEV__) {
-      DevSettings.reload();
-      return "applied";
-    }
-    // DevSettings.reload() does nothing in release builds and the stylesheets
-    // are built at launch: the new theme is applied at the next start.
-    return "next-launch";
-  }, [theme, emergencyCountry]);
+  const setTheme = useCallback(
+    async (value: ThemeMode): Promise<ThemeChangeResult> => {
+      if (value === theme) return "applied";
+      setThemeState(value);
+      await setLocalValue(PREFERENCES_STORAGE_KEY, JSON.stringify({ language: "fr", theme: value, emergencyCountry }));
+      if (Platform.OS === "web" && typeof window !== "undefined") {
+        window.location.reload();
+        return "applied";
+      }
+      if (__DEV__) {
+        DevSettings.reload();
+        return "applied";
+      }
+      // DevSettings.reload() does nothing in release builds and the stylesheets
+      // are built at launch: the new theme is applied at the next start.
+      return "next-launch";
+    },
+    [theme, emergencyCountry],
+  );
 
   const resolvedTheme = theme === "system" ? (systemScheme === "dark" ? "dark" : "light") : theme;
   const t = useCallback((key: TranslationKey) => STRINGS[key], []);
   const emergency = EMERGENCY_NUMBERS[emergencyCountry];
   const value = useMemo(
-    () => ({ language: "fr" as const, theme, resolvedTheme, isRTL: false, hydrated, setTheme, emergencyCountry, emergency, setEmergencyCountry, t }),
+    () => ({
+      language: "fr" as const,
+      theme,
+      resolvedTheme,
+      isRTL: false,
+      hydrated,
+      setTheme,
+      emergencyCountry,
+      emergency,
+      setEmergencyCountry,
+      t,
+    }),
     [theme, resolvedTheme, hydrated, setTheme, emergencyCountry, emergency, t],
   );
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;

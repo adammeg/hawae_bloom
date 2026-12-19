@@ -1,4 +1,10 @@
-import { combinedSymptomAssessment, SYMPTOM_CATALOG, symptomAlertLevel, symptomsForSettings, type SymptomDefinition } from "@/src/data/symptoms";
+import {
+  combinedSymptomAssessment,
+  SYMPTOM_CATALOG,
+  symptomAlertLevel,
+  symptomsForSettings,
+  type SymptomDefinition,
+} from "@/src/data/symptoms";
 import type { CycleSettings } from "@/src/state/cycle-context";
 
 const byId = (id: string): SymptomDefinition => {
@@ -91,7 +97,9 @@ describe("symptomsForSettings", () => {
   });
 
   it("offers urinary symptoms during pregnancy", () => {
-    expect(ids({ careMode: "pregnancy", pregnancyLastPeriodStart: "2026-01-01", pregnancyTrimester: 2 })).toContain("preg-urinary");
+    expect(ids({ careMode: "pregnancy", pregnancyLastPeriodStart: "2026-01-01", pregnancyTrimester: 2 })).toContain(
+      "preg-urinary",
+    );
   });
 
   it("filters PMA symptoms by protocol stage", () => {

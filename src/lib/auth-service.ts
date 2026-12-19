@@ -39,7 +39,9 @@ export type RegisterInput = AuthUser & {
 
 export class AccountExistsError extends Error {
   constructor() {
-    super("Un compte existe déjà sur ce téléphone. Connectez-vous, ou effacez les données de ce téléphone pour créer un nouveau compte.");
+    super(
+      "Un compte existe déjà sur ce téléphone. Connectez-vous, ou effacez les données de ce téléphone pour créer un nouveau compte.",
+    );
     this.name = "AccountExistsError";
   }
 }
@@ -67,7 +69,9 @@ function constantTimeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-async function createCredentials(password: string): Promise<Required<Pick<StoredAccount, "passwordHash" | "salt" | "iterations">>> {
+async function createCredentials(
+  password: string,
+): Promise<Required<Pick<StoredAccount, "passwordHash" | "salt" | "iterations">>> {
   const salt = toHex(Crypto.getRandomBytes(16));
   return { salt, iterations: HASH_ITERATIONS, passwordHash: await hashPassword(password, salt, HASH_ITERATIONS) };
 }
@@ -148,7 +152,9 @@ export async function getPrivacyConsent(): Promise<PrivacyConsent | null> {
   if (!raw) return null;
   try {
     const value = JSON.parse(raw) as Partial<PrivacyConsent>;
-    return typeof value.version === "string" && typeof value.acceptedAt === "string" ? { version: value.version, acceptedAt: value.acceptedAt } : null;
+    return typeof value.version === "string" && typeof value.acceptedAt === "string"
+      ? { version: value.version, acceptedAt: value.acceptedAt }
+      : null;
   } catch {
     return null;
   }

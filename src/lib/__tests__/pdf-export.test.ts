@@ -11,8 +11,22 @@ describe("follow-up report", () => {
 
   it("includes measurements, symptoms and a readable care mode", () => {
     const data = defaultPatientData();
-    data.measurements.push({ id: "m", measuredAt: "2026-03-01T08:00:00.000Z", systolic: 145, diastolic: 92, glucoseMgDl: 95, glucoseTiming: "fasting" });
-    data.symptoms.push({ id: "s", createdAt: "2026-03-01T08:00:00.000Z", symptom: "Maux de tête <b>", severity: 7, notes: "", alertLevel: "contact" });
+    data.measurements.push({
+      id: "m",
+      measuredAt: "2026-03-01T08:00:00.000Z",
+      systolic: 145,
+      diastolic: 92,
+      glucoseMgDl: 95,
+      glucoseTiming: "fasting",
+    });
+    data.symptoms.push({
+      id: "s",
+      createdAt: "2026-03-01T08:00:00.000Z",
+      symptom: "Maux de tête <b>",
+      severity: 7,
+      notes: "",
+      alertLevel: "contact",
+    });
     const html = buildFollowUpHtml({ ...defaultCycleSettings(), careMode: "pregnancy", firstName: "Nour" }, data);
     expect(html).toContain("145/92");
     expect(html).toContain("0,95 g/L");

@@ -40,7 +40,10 @@ export function formatGlucose(mgDl: number): string {
 
 type Context = { careMode: CareMode };
 
-export function assessMeasurement(measurement: Omit<Measurement, "id" | "measuredAt">, { careMode }: Context): MeasurementAlert[] {
+export function assessMeasurement(
+  measurement: Omit<Measurement, "id" | "measuredAt">,
+  { careMode }: Context,
+): MeasurementAlert[] {
   const alerts: MeasurementAlert[] = [];
   const pregnant = careMode === "pregnancy";
   const { systolic, diastolic, glucoseMgDl, glucoseTiming } = measurement;
@@ -79,7 +82,8 @@ export function assessMeasurement(measurement: Omit<Measurement, "id" | "measure
         message: `${value} est une valeur basse. Suivez les consignes reçues de votre équipe et contactez-la si cela se répète ou si vous vous sentez mal.`,
       });
     } else if (pregnant) {
-      const target = glucoseTiming === "fasting" ? 95 : glucoseTiming === "1h" ? 140 : glucoseTiming === "2h" ? 120 : 200;
+      const target =
+        glucoseTiming === "fasting" ? 95 : glucoseTiming === "1h" ? 140 : glucoseTiming === "2h" ? 120 : 200;
       if (glucoseMgDl >= target) {
         alerts.push({
           level: "contact",

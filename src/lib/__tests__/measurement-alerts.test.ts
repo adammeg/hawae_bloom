@@ -1,6 +1,7 @@
 import { assessMeasurement, formatGlucose, glucoseToMgDl } from "@/src/lib/measurement-alerts";
 
-const levels = (...args: Parameters<typeof assessMeasurement>) => assessMeasurement(...args).map((alert) => alert.level);
+const levels = (...args: Parameters<typeof assessMeasurement>) =>
+  assessMeasurement(...args).map((alert) => alert.level);
 const pregnancy = { careMode: "pregnancy" as const };
 const cycle = { careMode: "cycle" as const };
 
@@ -56,6 +57,9 @@ describe("glucose alerts", () => {
   });
 
   it("can raise both a pressure and a glucose alert", () => {
-    expect(levels({ systolic: 162, diastolic: 105, glucoseMgDl: 98, glucoseTiming: "fasting" }, pregnancy)).toEqual(["urgent", "contact"]);
+    expect(levels({ systolic: 162, diastolic: 105, glucoseMgDl: 98, glucoseTiming: "fasting" }, pregnancy)).toEqual([
+      "urgent",
+      "contact",
+    ]);
   });
 });

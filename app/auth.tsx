@@ -43,7 +43,9 @@ export default function AuthScreen() {
 
   if (!auth.hydrated) return <LoadingView />;
   if (auth.user) {
-    const destination = (!auth.privacyAccepted ? "/privacy" : settings.onboardingComplete ? "/(tabs)" : "/welcome") as Href;
+    const destination = (
+      !auth.privacyAccepted ? "/privacy" : settings.onboardingComplete ? "/(tabs)" : "/welcome"
+    ) as Href;
     return <Redirect href={destination} />;
   }
 
@@ -54,13 +56,16 @@ export default function AuthScreen() {
   }
 
   function confirmWipe() {
-    const message = "Le compte et toutes les données de santé enregistrées sur ce téléphone (cycle, grossesse, PMA, symptômes, mesures, rappels, pièces jointes) seront définitivement supprimés. Cette action est irréversible.";
+    const message =
+      "Le compte et toutes les données de santé enregistrées sur ce téléphone (cycle, grossesse, PMA, symptômes, mesures, rappels, pièces jointes) seront définitivement supprimés. Cette action est irréversible.";
     const run = () => {
-      void wipeDevice().then(() => {
-        setMode("register");
-        setPassword("");
-        setError("");
-      }).catch(() => setError("L’effacement a échoué. Réessayez."));
+      void wipeDevice()
+        .then(() => {
+          setMode("register");
+          setPassword("");
+          setError("");
+        })
+        .catch(() => setError("L’effacement a échoué. Réessayez."));
     };
     if (Platform.OS === "web") {
       if (typeof window !== "undefined" && window.confirm(message)) run();
@@ -148,11 +153,23 @@ export default function AuthScreen() {
               </Text>
 
               <View style={styles.switcher}>
-                <Pressable accessibilityRole="button" accessibilityState={{ selected: Boolean(mode === "login") }} onPress={() => changeMode("login")} style={[styles.switchButton, mode === "login" && styles.switchButtonActive]}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: Boolean(mode === "login") }}
+                  onPress={() => changeMode("login")}
+                  style={[styles.switchButton, mode === "login" && styles.switchButtonActive]}
+                >
                   <Text style={[styles.switchText, mode === "login" && styles.switchTextActive]}>Connexion</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityState={{ selected: Boolean(mode === "register") }} onPress={() => changeMode("register")} style={[styles.switchButton, mode === "register" && styles.switchButtonActive]}>
-                  <Text style={[styles.switchText, mode === "register" && styles.switchTextActive]}>Créer un compte</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: Boolean(mode === "register") }}
+                  onPress={() => changeMode("register")}
+                  style={[styles.switchButton, mode === "register" && styles.switchButtonActive]}
+                >
+                  <Text style={[styles.switchText, mode === "register" && styles.switchTextActive]}>
+                    Créer un compte
+                  </Text>
                 </Pressable>
               </View>
 
@@ -160,119 +177,139 @@ export default function AuthScreen() {
                 <View style={styles.blockedBox}>
                   <Ionicons name="information-circle-outline" size={20} color={colors.teal} />
                   <Text style={styles.blockedText}>
-                    Un compte existe déjà sur ce téléphone et protège les données qui y sont enregistrées. Connectez-vous avec ce compte. Pour créer un nouveau compte, il faut d’abord effacer toutes les données de ce téléphone.
+                    Un compte existe déjà sur ce téléphone et protège les données qui y sont enregistrées.
+                    Connectez-vous avec ce compte. Pour créer un nouveau compte, il faut d’abord effacer toutes les
+                    données de ce téléphone.
                   </Text>
                 </View>
               ) : (
-              <>
-              {mode === "register" ? (
-                <AuthField
-                  icon="person-outline"
-                  label="PRÉNOM"
-                  value={firstName}
-                  onChangeText={setFirstName}
-                  placeholder="Votre prénom"
-                  autoCapitalize="words"
-                  textContentType="givenName"
-                />
-              ) : null}
+                <>
+                  {mode === "register" ? (
+                    <AuthField
+                      icon="person-outline"
+                      label="PRÉNOM"
+                      value={firstName}
+                      onChangeText={setFirstName}
+                      placeholder="Votre prénom"
+                      autoCapitalize="words"
+                      textContentType="givenName"
+                    />
+                  ) : null}
 
-              <AuthField
-                icon="mail-outline"
-                label="ADRESSE E-MAIL"
-                value={email}
-                onChangeText={setEmail}
-                placeholder="vous@exemple.com"
-                autoCapitalize="none"
-                keyboardType="email-address"
-                textContentType="emailAddress"
-              />
-
-              <View style={styles.fieldBlock}>
-                <Text style={styles.label}>MOT DE PASSE</Text>
-                <View style={[styles.inputWrap, error ? styles.inputWrapError : null]}>
-                  <Ionicons name="lock-closed-outline" size={19} color={colors.teal} />
-                  <TextInput
-                    value={password}
-                    onChangeText={setPassword}
-                    placeholder="8 caractères minimum"
-                    placeholderTextColor={colors.muted}
-                    secureTextEntry={!showPassword}
+                  <AuthField
+                    icon="mail-outline"
+                    label="ADRESSE E-MAIL"
+                    value={email}
+                    onChangeText={setEmail}
+                    placeholder="vous@exemple.com"
                     autoCapitalize="none"
-                    autoCorrect={false}
-                    textContentType={mode === "register" ? "newPassword" : "password"}
-                    returnKeyType="done"
-                    onSubmitEditing={() => void submit()}
-                    style={styles.input}
+                    keyboardType="email-address"
+                    textContentType="emailAddress"
                   />
+
+                  <View style={styles.fieldBlock}>
+                    <Text style={styles.label}>MOT DE PASSE</Text>
+                    <View style={[styles.inputWrap, error ? styles.inputWrapError : null]}>
+                      <Ionicons name="lock-closed-outline" size={19} color={colors.teal} />
+                      <TextInput
+                        value={password}
+                        onChangeText={setPassword}
+                        placeholder="8 caractères minimum"
+                        placeholderTextColor={colors.muted}
+                        secureTextEntry={!showPassword}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        textContentType={mode === "register" ? "newPassword" : "password"}
+                        returnKeyType="done"
+                        onSubmitEditing={() => void submit()}
+                        style={styles.input}
+                      />
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                        onPress={() => setShowPassword((value) => !value)}
+                        hitSlop={10}
+                      >
+                        <Ionicons
+                          name={showPassword ? "eye-off-outline" : "eye-outline"}
+                          size={20}
+                          color={colors.muted}
+                        />
+                      </Pressable>
+                    </View>
+                  </View>
+
+                  {mode === "register" ? (
+                    <View style={styles.consentRow}>
+                      <Pressable
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: privacyChecked }}
+                        accessibilityLabel="J’accepte la politique de confidentialité et le traitement de mes données de santé sur ce téléphone"
+                        onPress={() => setPrivacyChecked((value) => !value)}
+                        hitSlop={6}
+                        style={[styles.checkbox, privacyChecked && styles.checkboxChecked]}
+                      >
+                        {privacyChecked ? <Ionicons name="checkmark" size={16} color={colors.paper} /> : null}
+                      </Pressable>
+                      <Text style={styles.consentText}>
+                        J’accepte la{" "}
+                        <Text
+                          accessibilityRole="link"
+                          onPress={() => router.push("/privacy" as Href)}
+                          style={styles.consentLink}
+                        >
+                          politique de confidentialité
+                        </Text>{" "}
+                        et le traitement de mes données de santé sur ce téléphone.
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  {error ? (
+                    <View style={styles.errorBox}>
+                      <Ionicons name="alert-circle-outline" size={17} color={colors.danger} />
+                      <Text style={styles.errorText}>{error}</Text>
+                    </View>
+                  ) : null}
+
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                    onPress={() => setShowPassword((value) => !value)}
-                    hitSlop={10}
+                    disabled={submitting}
+                    onPress={() => void submit()}
+                    style={({ pressed }) => [styles.submit, (pressed || submitting) && styles.submitPressed]}
                   >
-                    <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={colors.muted} />
+                    {submitting ? (
+                      <ActivityIndicator color={colors.paper} />
+                    ) : (
+                      <>
+                        <Text style={styles.submitText}>{mode === "login" ? "Me connecter" : "Créer mon espace"}</Text>
+                        <Ionicons
+                          name={mode === "login" ? "arrow-forward" : "sparkles-outline"}
+                          size={18}
+                          color={colors.paper}
+                        />
+                      </>
+                    )}
                   </Pressable>
-                </View>
-              </View>
-
-              {mode === "register" ? (
-                <View style={styles.consentRow}>
-                  <Pressable
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: privacyChecked }}
-                    accessibilityLabel="J’accepte la politique de confidentialité et le traitement de mes données de santé sur ce téléphone"
-                    onPress={() => setPrivacyChecked((value) => !value)}
-                    hitSlop={6}
-                    style={[styles.checkbox, privacyChecked && styles.checkboxChecked]}
-                  >
-                    {privacyChecked ? <Ionicons name="checkmark" size={16} color={colors.paper} /> : null}
-                  </Pressable>
-                  <Text style={styles.consentText}>
-                    J’accepte la{" "}
-                    <Text accessibilityRole="link" onPress={() => router.push("/privacy" as Href)} style={styles.consentLink}>politique de confidentialité</Text>
-                    {" "}et le traitement de mes données de santé sur ce téléphone.
-                  </Text>
-                </View>
-              ) : null}
-
-              {error ? (
-                <View style={styles.errorBox}>
-                  <Ionicons name="alert-circle-outline" size={17} color={colors.danger} />
-                  <Text style={styles.errorText}>{error}</Text>
-                </View>
-              ) : null}
-
-              <Pressable
-                accessibilityRole="button"
-                disabled={submitting}
-                onPress={() => void submit()}
-                style={({ pressed }) => [styles.submit, (pressed || submitting) && styles.submitPressed]}
-              >
-                {submitting ? (
-                  <ActivityIndicator color={colors.paper} />
-                ) : (
-                  <>
-                    <Text style={styles.submitText}>{mode === "login" ? "Me connecter" : "Créer mon espace"}</Text>
-                    <Ionicons name={mode === "login" ? "arrow-forward" : "sparkles-outline"} size={18} color={colors.paper} />
-                  </>
-                )}
-              </Pressable>
-              </>
+                </>
               )}
             </View>
 
             {auth.accountExists ? (
               <Pressable accessibilityRole="button" onPress={confirmWipe} style={styles.wipeLink}>
                 <Text style={styles.wipeText}>
-                  {mode === "login" ? "Mot de passe oublié ? Effacer ce téléphone" : "Effacer ce téléphone et créer un nouveau compte"}
+                  {mode === "login"
+                    ? "Mot de passe oublié ? Effacer ce téléphone"
+                    : "Effacer ce téléphone et créer un nouveau compte"}
                 </Text>
               </Pressable>
             ) : null}
 
             <View style={styles.privacyRow}>
               <Ionicons name="lock-closed-outline" size={15} color={colors.teal} />
-              <Text accessibilityRole="link" onPress={() => router.push("/privacy" as Href)} style={styles.privacyText}>Vos données restent chiffrées sur ce téléphone · Confidentialité</Text>
+              <Text accessibilityRole="link" onPress={() => router.push("/privacy" as Href)} style={styles.privacyText}>
+                Vos données restent chiffrées sur ce téléphone · Confidentialité
+              </Text>
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -304,34 +341,145 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, padding: 20, paddingBottom: 30 },
   brandRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  secureBadge: { flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 999, backgroundColor: colors.tealMist, borderWidth: 1, borderColor: colors.tealSoft, paddingHorizontal: 9, paddingVertical: 6 },
+  secureBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderRadius: 999,
+    backgroundColor: colors.tealMist,
+    borderWidth: 1,
+    borderColor: colors.tealSoft,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+  },
   secureText: { color: colors.teal, fontSize: 12, fontWeight: "900", letterSpacing: 0.7 },
-  heroIcon: { alignSelf: "center", width: 76, height: 76, marginTop: 27, marginBottom: -27, borderRadius: 38, zIndex: 2, alignItems: "center", justifyContent: "center", backgroundColor: colors.roseSoft, borderWidth: 7, borderColor: "rgba(255,255,255,0.75)" },
-  panel: { paddingTop: 44, paddingHorizontal: 20, paddingBottom: 20, borderRadius: 28, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.border, ...shadows.card },
+  heroIcon: {
+    alignSelf: "center",
+    width: 76,
+    height: 76,
+    marginTop: 27,
+    marginBottom: -27,
+    borderRadius: 38,
+    zIndex: 2,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.roseSoft,
+    borderWidth: 7,
+    borderColor: "rgba(255,255,255,0.75)",
+  },
+  panel: {
+    paddingTop: 44,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    borderRadius: 28,
+    backgroundColor: colors.paper,
+    borderWidth: 1,
+    borderColor: colors.border,
+    ...shadows.card,
+  },
   eyebrow: { textAlign: "center", color: colors.roseDeep, fontSize: 12, fontWeight: "900", letterSpacing: 1.2 },
-  title: { marginTop: 8, textAlign: "center", color: colors.ink, fontSize: 27, lineHeight: 32, fontWeight: "900", letterSpacing: -0.8 },
-  subtitle: { marginTop: 9, marginHorizontal: 8, textAlign: "center", color: colors.inkSoft, fontSize: 14, lineHeight: 20 },
-  switcher: { flexDirection: "row", marginTop: 20, marginBottom: 5, padding: 4, borderRadius: 14, backgroundColor: colors.cream },
+  title: {
+    marginTop: 8,
+    textAlign: "center",
+    color: colors.ink,
+    fontSize: 27,
+    lineHeight: 32,
+    fontWeight: "900",
+    letterSpacing: -0.8,
+  },
+  subtitle: {
+    marginTop: 9,
+    marginHorizontal: 8,
+    textAlign: "center",
+    color: colors.inkSoft,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  switcher: {
+    flexDirection: "row",
+    marginTop: 20,
+    marginBottom: 5,
+    padding: 4,
+    borderRadius: 14,
+    backgroundColor: colors.cream,
+  },
   switchButton: { flex: 1, minHeight: 38, borderRadius: 11, alignItems: "center", justifyContent: "center" },
-  switchButtonActive: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.border, ...shadows.card, shadowOpacity: 0.04 },
+  switchButtonActive: {
+    backgroundColor: colors.paper,
+    borderWidth: 1,
+    borderColor: colors.border,
+    ...shadows.card,
+    shadowOpacity: 0.04,
+  },
   switchText: { color: colors.muted, fontSize: 14, fontWeight: "800" },
   switchTextActive: { color: colors.teal },
   fieldBlock: { marginTop: 14 },
   label: { marginBottom: 6, color: colors.ink, fontSize: 12, fontWeight: "900", letterSpacing: 0.8 },
-  inputWrap: { height: 51, borderRadius: 15, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cream, paddingHorizontal: 13, flexDirection: "row", alignItems: "center", gap: 9 },
+  inputWrap: {
+    height: 51,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.cream,
+    paddingHorizontal: 13,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+  },
   inputWrapError: { borderColor: "#E5A9B6" },
   input: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: "700" },
-  errorBox: { marginTop: 12, flexDirection: "row", alignItems: "center", gap: 7, paddingHorizontal: 11, paddingVertical: 9, borderRadius: 12, backgroundColor: "#FFF1F4" },
+  errorBox: {
+    marginTop: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+    borderRadius: 12,
+    backgroundColor: "#FFF1F4",
+  },
   errorText: { flex: 1, color: colors.danger, fontSize: 13, lineHeight: 19, fontWeight: "700" },
-  submit: { minHeight: 50, marginTop: 16, borderRadius: 15, backgroundColor: colors.teal, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 },
+  submit: {
+    minHeight: 50,
+    marginTop: 16,
+    borderRadius: 15,
+    backgroundColor: colors.teal,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+  },
   submitPressed: { opacity: 0.76 },
   submitText: { color: colors.paper, fontSize: 14, fontWeight: "900" },
-  blockedBox: { marginTop: 16, padding: 13, borderRadius: 14, backgroundColor: colors.tealMist, flexDirection: "row", alignItems: "flex-start", gap: 9 },
+  blockedBox: {
+    marginTop: 16,
+    padding: 13,
+    borderRadius: 14,
+    backgroundColor: colors.tealMist,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 9,
+  },
   blockedText: { flex: 1, color: colors.ink, fontSize: 13, lineHeight: 19 },
   wipeLink: { marginTop: 16, alignSelf: "center", paddingVertical: 8, paddingHorizontal: 12 },
-  wipeText: { color: colors.danger, fontSize: 13, fontWeight: "800", textAlign: "center", textDecorationLine: "underline" },
+  wipeText: {
+    color: colors.danger,
+    fontSize: 13,
+    fontWeight: "800",
+    textAlign: "center",
+    textDecorationLine: "underline",
+  },
   consentRow: { marginTop: 16, flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  checkbox: { width: 24, height: 24, marginTop: 1, borderRadius: 7, borderWidth: 1.5, borderColor: colors.teal, alignItems: "center", justifyContent: "center" },
+  checkbox: {
+    width: 24,
+    height: 24,
+    marginTop: 1,
+    borderRadius: 7,
+    borderWidth: 1.5,
+    borderColor: colors.teal,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   checkboxChecked: { backgroundColor: colors.teal },
   consentText: { flex: 1, color: colors.ink, fontSize: 13, lineHeight: 19 },
   consentLink: { color: colors.teal, fontWeight: "900", textDecorationLine: "underline" },

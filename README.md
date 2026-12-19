@@ -44,11 +44,11 @@ Aperçu web : `npm.cmd run web`. Sur le web, les données restent dans le `local
 
 ## Stockage et sécurité
 
-| Donnée | Mobile | Web (aperçu) |
-|---|---|---|
+| Donnée                                                   | Mobile                                               | Web (aperçu)   |
+| -------------------------------------------------------- | ---------------------------------------------------- | -------------- |
 | Cycle, grossesse, PMA, symptômes, mesures, rappels, RDV… | SQLite chiffré SQLCipher (`src/lib/health-store.ts`) | `localStorage` |
-| Clé de chiffrement (256 bits, générée sur le téléphone) | Keychain / Keystore via SecureStore | — |
-| Compte local (mot de passe haché), session, préférences | SecureStore | `localStorage` |
+| Clé de chiffrement (256 bits, générée sur le téléphone)  | Keychain / Keystore via SecureStore                  | —              |
+| Compte local (mot de passe haché), session, préférences  | SecureStore                                          | `localStorage` |
 
 - Les données sont validées (zod) et versionnées à chaque lecture (`src/lib/persisted-state.ts`). Une lecture en échec n'écrase jamais les données.
 - Les données des versions précédentes, stockées dans SecureStore, sont déplacées automatiquement dans la base chiffrée à la première lecture.

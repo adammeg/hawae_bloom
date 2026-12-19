@@ -67,13 +67,17 @@ const cycleMigrations: Record<number, (data: Record<string, unknown>) => Record<
   // cycle's last period was reused for pregnancy dating (and vice versa).
   1: (data) => ({
     ...data,
-    pregnancyLastPeriodStart: data.careMode === "pregnancy" && typeof data.lastPeriodStart === "string" ? data.lastPeriodStart : null,
+    pregnancyLastPeriodStart:
+      data.careMode === "pregnancy" && typeof data.lastPeriodStart === "string" ? data.lastPeriodStart : null,
   }),
   // v2 → v3: keep a history of period starts so the cycle length is learned.
   // Only a period actually entered (cycle mode, onboarding done) seeds it.
   2: (data) => ({
     ...data,
-    periodHistory: data.careMode === "cycle" && data.onboardingComplete === true && typeof data.lastPeriodStart === "string" ? [data.lastPeriodStart] : [],
+    periodHistory:
+      data.careMode === "cycle" && data.onboardingComplete === true && typeof data.lastPeriodStart === "string"
+        ? [data.lastPeriodStart]
+        : [],
   }),
 };
 
@@ -159,10 +163,25 @@ const patientDataSchema = z.object({
   reminders: z.array(reminderSchema),
   symptoms: z.array(symptomSchema),
   measurements: z.array(measurementSchema),
-  messages: z.array(z.object({ id: z.string(), body: z.string(), sentAt: dateTime, sender: z.enum(["patient", "care-team"]) })),
-  attachments: z.array(z.object({ id: z.string(), name: z.string(), uri: z.string(), mimeType: z.string().optional(), addedAt: dateTime })),
-  consent: z.object({ careTeam: z.boolean(), documents: z.boolean(), measurements: z.boolean(), symptoms: z.boolean(), updatedAt: dateTime.nullable() }),
-  record: z.object({ bloodType: z.string(), allergies: z.array(z.string()), history: z.array(z.string()), currentTreatments: z.array(z.string()) }),
+  messages: z.array(
+    z.object({ id: z.string(), body: z.string(), sentAt: dateTime, sender: z.enum(["patient", "care-team"]) }),
+  ),
+  attachments: z.array(
+    z.object({ id: z.string(), name: z.string(), uri: z.string(), mimeType: z.string().optional(), addedAt: dateTime }),
+  ),
+  consent: z.object({
+    careTeam: z.boolean(),
+    documents: z.boolean(),
+    measurements: z.boolean(),
+    symptoms: z.boolean(),
+    updatedAt: dateTime.nullable(),
+  }),
+  record: z.object({
+    bloodType: z.string(),
+    allergies: z.array(z.string()),
+    history: z.array(z.string()),
+    currentTreatments: z.array(z.string()),
+  }),
   notificationsEnabled: z.boolean(),
   notificationDetails: z.boolean(),
 });
@@ -170,9 +189,16 @@ const patientDataSchema = z.object({
 // Demo entries shipped by version 0.1.0 and stored as if they were the
 // patient's own data.
 const LEGACY_DEMO_IDS = new Set(["appointment-initial", "measure-1", "measure-2", "measure-3", "message-welcome"]);
-const LEGACY_DEMO_RECORD_VALUES = new Set(["Aucune allergie connue", "Dossier médical synchronisé avec HawaeMD", "Aucun traitement renseigné"]);
+const LEGACY_DEMO_RECORD_VALUES = new Set([
+  "Aucune allergie connue",
+  "Dossier médical synchronisé avec HawaeMD",
+  "Aucun traitement renseigné",
+]);
 
-type LegacyReminder = Partial<DailyReminder> & { kind?: "treatment" | "appointment" | "wellbeing"; completed?: boolean };
+type LegacyReminder = Partial<DailyReminder> & {
+  kind?: "treatment" | "appointment" | "wellbeing";
+  completed?: boolean;
+};
 
 function migrateLegacyReminder(reminder: LegacyReminder): Partial<DailyReminder> {
   const { kind, completed: _completed, ...rest } = reminder;
@@ -190,7 +216,8 @@ const patientMigrations: Record<number, (data: Record<string, unknown>) => Recor
   // v1 → v2: drop the 0.1.0 demo entries, migrate legacy reminders, add the
   // lock-screen privacy setting (details hidden by default).
   1: (data) => {
-    const withoutDemo = (value: unknown) => (Array.isArray(value) ? value.filter((item: { id?: unknown }) => !LEGACY_DEMO_IDS.has(String(item?.id))) : value);
+    const withoutDemo = (value: unknown) =>
+      Array.isArray(value) ? value.filter((item: { id?: unknown }) => !LEGACY_DEMO_IDS.has(String(item?.id))) : value;
     const defaults = defaultPatientData();
     const record = data.record as Partial<PatientData["record"]> | undefined;
     const cleanList = (values: unknown, fallback: string[]) => {
@@ -203,7 +230,9 @@ const patientMigrations: Record<number, (data: Record<string, unknown>) => Recor
       appointments: withoutDemo(data.appointments),
       measurements: withoutDemo(data.measurements),
       messages: withoutDemo(data.messages),
-      reminders: Array.isArray(data.reminders) ? (data.reminders as LegacyReminder[]).map(migrateLegacyReminder) : data.reminders,
+      reminders: Array.isArray(data.reminders)
+        ? (data.reminders as LegacyReminder[]).map(migrateLegacyReminder)
+        : data.reminders,
       record: record && {
         ...record,
         allergies: cleanList(record.allergies, defaults.record.allergies),
@@ -223,7 +252,12 @@ function unwrap(raw: string): { version: number; data: Record<string, unknown> }
   const parsed: unknown = JSON.parse(raw);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Stored value is not an object");
   const record = parsed as Record<string, unknown>;
-  if (typeof record.schemaVersion === "number" && record.data && typeof record.data === "object" && !Array.isArray(record.data)) {
+  if (
+    typeof record.schemaVersion === "number" &&
+    record.data &&
+    typeof record.data === "object" &&
+    !Array.isArray(record.data)
+  ) {
     return { version: record.schemaVersion, data: record.data as Record<string, unknown> };
   }
   return { version: 1, data: record };
@@ -235,7 +269,8 @@ function migrate(
   migrations: Record<number, (data: Record<string, unknown>) => Record<string, unknown>>,
 ): Record<string, unknown> {
   let { version, data } = unwrap(raw);
-  if (version > currentVersion) throw new Error(`Stored schema version ${version} is newer than supported version ${currentVersion}`);
+  if (version > currentVersion)
+    throw new Error(`Stored schema version ${version} is newer than supported version ${currentVersion}`);
   while (version < currentVersion) {
     const step = migrations[version];
     if (!step) throw new Error(`No migration from schema version ${version}`);

@@ -11,6 +11,15 @@ module.exports = defineConfig([
   },
   {
     files: ["**/__tests__/**", "**/*.test.ts", "**/*.test.tsx"],
-    languageOptions: { globals: { jest: "readonly", describe: "readonly", it: "readonly", expect: "readonly", beforeEach: "readonly", afterEach: "readonly" } },
+    languageOptions: {
+      globals: {
+        jest: "readonly",
+        describe: "readonly",
+        it: "readonly",
+        expect: "readonly",
+        beforeEach: "readonly",
+        afterEach: "readonly",
+      },
+    },
   },
 ]);

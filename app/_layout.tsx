@@ -14,7 +14,9 @@ export { ErrorBoundary } from "expo-router";
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <PreferencesProvider><RootProviders /></PreferencesProvider>
+      <PreferencesProvider>
+        <RootProviders />
+      </PreferencesProvider>
     </SafeAreaProvider>
   );
 }
@@ -27,7 +29,12 @@ function RootProviders() {
         <PatientDataProvider>
           <StatusBar style={resolvedTheme === "dark" ? "light" : "dark"} />
           <StorageGate>
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: resolvedTheme === "dark" ? "#102526" : colors.cream } }} />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: resolvedTheme === "dark" ? "#102526" : colors.cream },
+              }}
+            />
           </StorageGate>
         </PatientDataProvider>
       </CycleProvider>

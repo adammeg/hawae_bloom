@@ -67,7 +67,9 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
         if (__DEV__) console.warn("[storage] patient data read failed", error);
         if (active) setLoadFailed(true);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [loadAttempt]);
 
   useEffect(() => {
@@ -87,16 +89,29 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateAppointment = useCallback((id: string, patch: Partial<Omit<Appointment, "id">>) => {
-    setData((current) => ({ ...current, appointments: current.appointments.map((item) => item.id === id ? { ...item, ...patch } : item) }));
+    setData((current) => ({
+      ...current,
+      appointments: current.appointments.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+    }));
   }, []);
 
   const cancelAppointment = useCallback((id: string) => {
-    setData((current) => ({ ...current, appointments: current.appointments.map((item) => item.id === id ? { ...item, status: "cancelled", notificationId: undefined } : item) }));
+    setData((current) => ({
+      ...current,
+      appointments: current.appointments.map((item) =>
+        item.id === id ? { ...item, status: "cancelled", notificationId: undefined } : item,
+      ),
+    }));
   }, []);
 
   const toggleReminder = useCallback((id: string) => {
     const today = localDateKey();
-    setData((current) => ({ ...current, reminders: current.reminders.map((item) => item.id === id ? { ...item, lastCompletedDate: item.lastCompletedDate === today ? undefined : today } : item) }));
+    setData((current) => ({
+      ...current,
+      reminders: current.reminders.map((item) =>
+        item.id === id ? { ...item, lastCompletedDate: item.lastCompletedDate === today ? undefined : today } : item,
+      ),
+    }));
   }, []);
 
   const addReminder = useCallback((reminder: Omit<DailyReminder, "id">) => {
@@ -106,7 +121,10 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateReminder = useCallback((id: string, patch: Partial<DailyReminder>) => {
-    setData((current) => ({ ...current, reminders: current.reminders.map((item) => item.id === id ? { ...item, ...patch } : item) }));
+    setData((current) => ({
+      ...current,
+      reminders: current.reminders.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+    }));
   }, []);
 
   const deleteReminder = useCallback((id: string) => {
@@ -114,26 +132,49 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addSymptom = useCallback((entry: Omit<SymptomEntry, "id" | "createdAt">) => {
-    setData((current) => ({ ...current, symptoms: [{ ...entry, id: newId("symptom"), createdAt: new Date().toISOString() }, ...current.symptoms] }));
+    setData((current) => ({
+      ...current,
+      symptoms: [{ ...entry, id: newId("symptom"), createdAt: new Date().toISOString() }, ...current.symptoms],
+    }));
   }, []);
 
   const addMeasurement = useCallback((entry: Omit<Measurement, "id" | "measuredAt">) => {
-    setData((current) => ({ ...current, measurements: [...current.measurements, { ...entry, id: newId("measurement"), measuredAt: new Date().toISOString() }] }));
+    setData((current) => ({
+      ...current,
+      measurements: [
+        ...current.measurements,
+        { ...entry, id: newId("measurement"), measuredAt: new Date().toISOString() },
+      ],
+    }));
   }, []);
 
   const sendMessage = useCallback((body: string) => {
     const trimmed = body.trim();
     if (!trimmed) return;
-    const message: ChatMessage = { id: newId("message"), body: trimmed, sentAt: new Date().toISOString(), sender: "patient" };
+    const message: ChatMessage = {
+      id: newId("message"),
+      body: trimmed,
+      sentAt: new Date().toISOString(),
+      sender: "patient",
+    };
     setData((current) => ({ ...current, messages: [...current.messages, message] }));
   }, []);
 
   const addAttachment = useCallback((attachment: Omit<PatientAttachment, "id" | "addedAt">) => {
-    setData((current) => ({ ...current, attachments: [{ ...attachment, id: newId("attachment"), addedAt: new Date().toISOString() }, ...current.attachments] }));
+    setData((current) => ({
+      ...current,
+      attachments: [
+        { ...attachment, id: newId("attachment"), addedAt: new Date().toISOString() },
+        ...current.attachments,
+      ],
+    }));
   }, []);
 
   const updateConsent = useCallback((patch: Partial<Omit<SharingConsent, "updatedAt">>) => {
-    setData((current) => ({ ...current, consent: { ...current.consent, ...patch, updatedAt: new Date().toISOString() } }));
+    setData((current) => ({
+      ...current,
+      consent: { ...current.consent, ...patch, updatedAt: new Date().toISOString() },
+    }));
   }, []);
 
   const setNotificationsEnabled = useCallback((notificationsEnabled: boolean) => {
@@ -157,28 +198,52 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
     setData(defaultPatientData());
   }, []);
 
-  const value = useMemo(() => ({
-    data,
-    hydrated,
-    loadFailed,
-    retryLoad,
-    addAppointment,
-    updateAppointment,
-    cancelAppointment,
-    toggleReminder,
-    addReminder,
-    updateReminder,
-    deleteReminder,
-    addSymptom,
-    addMeasurement,
-    sendMessage,
-    addAttachment,
-    updateConsent,
-    setNotificationsEnabled,
-    setNotificationDetails,
-    clearNotificationIds,
-    resetPatientData,
-  }), [data, hydrated, loadFailed, retryLoad, addAppointment, updateAppointment, setNotificationDetails, clearNotificationIds, cancelAppointment, toggleReminder, addReminder, updateReminder, deleteReminder, addSymptom, addMeasurement, sendMessage, addAttachment, updateConsent, setNotificationsEnabled, resetPatientData]);
+  const value = useMemo(
+    () => ({
+      data,
+      hydrated,
+      loadFailed,
+      retryLoad,
+      addAppointment,
+      updateAppointment,
+      cancelAppointment,
+      toggleReminder,
+      addReminder,
+      updateReminder,
+      deleteReminder,
+      addSymptom,
+      addMeasurement,
+      sendMessage,
+      addAttachment,
+      updateConsent,
+      setNotificationsEnabled,
+      setNotificationDetails,
+      clearNotificationIds,
+      resetPatientData,
+    }),
+    [
+      data,
+      hydrated,
+      loadFailed,
+      retryLoad,
+      addAppointment,
+      updateAppointment,
+      setNotificationDetails,
+      clearNotificationIds,
+      cancelAppointment,
+      toggleReminder,
+      addReminder,
+      updateReminder,
+      deleteReminder,
+      addSymptom,
+      addMeasurement,
+      sendMessage,
+      addAttachment,
+      updateConsent,
+      setNotificationsEnabled,
+      resetPatientData,
+    ],
+  );
 
   return <PatientDataContext.Provider value={value}>{children}</PatientDataContext.Provider>;
 }

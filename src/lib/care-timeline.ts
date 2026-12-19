@@ -38,11 +38,15 @@ export function pregnancyLmpError(lastPeriodStart: Date | null, today = new Date
   if (!lastPeriodStart) return "Indiquez la date du premier jour des dernières règles au format JJ/MM/AAAA.";
   const days = daysBetween(lastPeriodStart, today);
   if (days < 0) return "Cette date est dans le futur.";
-  if (days > MAX_GESTATIONAL_DAYS) return "Cette date correspond à plus de 42 semaines d’aménorrhée. Vérifiez-la avec votre sage-femme ou votre médecin.";
+  if (days > MAX_GESTATIONAL_DAYS)
+    return "Cette date correspond à plus de 42 semaines d’aménorrhée. Vérifiez-la avec votre sage-femme ou votre médecin.";
   return null;
 }
 
-export function derivePmaStage(settings: Pick<CycleSettings, "pmaTimelineEnabled" | "pmaTreatmentStart" | "pmaProcedureDate" | "pmaResultDate">, today = new Date()): 1 | 2 | 3 | 4 | 5 | 6 {
+export function derivePmaStage(
+  settings: Pick<CycleSettings, "pmaTimelineEnabled" | "pmaTreatmentStart" | "pmaProcedureDate" | "pmaResultDate">,
+  today = new Date(),
+): 1 | 2 | 3 | 4 | 5 | 6 {
   if (!settings.pmaTimelineEnabled) return 1;
   const current = toIsoDate(today);
   if (current < settings.pmaTreatmentStart) return 2;

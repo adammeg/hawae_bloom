@@ -1,11 +1,14 @@
 import type { CareMode, CareTip } from "@/src/types/content";
 
-export const CARE_MODE_CONTENT: Record<CareMode, {
-  label: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-}> = {
+export const CARE_MODE_CONTENT: Record<
+  CareMode,
+  {
+    label: string;
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+  }
+> = {
   cycle: {
     label: "Cycle & gynécologie",
     eyebrow: "SUIVI GYNÉCOLOGIQUE",
@@ -37,7 +40,8 @@ export const CARE_TIPS: CareTip[] = [
     icon: "medical",
     featured: true,
     sourceLabel: "HAS · Dépistage HPV",
-    sourceUrl: "https://www.has-sante.fr/jcms/p_3192618/fr/depistage-du-cancer-du-col-de-l-uterus-le-test-hpv-recommande-chez-les-femmes-de-plus-de-30-ans",
+    sourceUrl:
+      "https://www.has-sante.fr/jcms/p_3192618/fr/depistage-du-cancer-du-col-de-l-uterus-le-test-hpv-recommande-chez-les-femmes-de-plus-de-30-ans",
   },
   {
     id: "cycle-hpv",
@@ -48,7 +52,8 @@ export const CARE_TIPS: CareTip[] = [
     body: "La HAS recommande la vaccination HPV dès 11 ans, avec rattrapage jusqu’à 26 ans révolus. Même vaccinée, une personne concernée poursuit le dépistage recommandé.",
     icon: "heart",
     sourceLabel: "HAS · Vaccination HPV",
-    sourceUrl: "https://www.has-sante.fr/jcms/p_3605077/fr/papillomavirus-hpv-le-rattrapage-vaccinal-recommande-chez-les-femmes-et-les-hommes-jusqu-a-26-ans-revolus",
+    sourceUrl:
+      "https://www.has-sante.fr/jcms/p_3605077/fr/papillomavirus-hpv-le-rattrapage-vaccinal-recommande-chez-les-femmes-et-les-hommes-jusqu-a-26-ans-revolus",
   },
   {
     id: "cycle-estimates",
@@ -72,7 +77,8 @@ export const CARE_TIPS: CareTip[] = [
     icon: "medical",
     featured: true,
     sourceLabel: "Assurance Maladie · Suivi de grossesse",
-    sourceUrl: "https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse/grossesse-soins-dentaires-dentiste-consultation",
+    sourceUrl:
+      "https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse/grossesse-soins-dentaires-dentiste-consultation",
   },
   {
     id: "pregnancy-monthly",
@@ -98,7 +104,8 @@ export const CARE_TIPS: CareTip[] = [
     icon: "heart",
     featured: true,
     sourceLabel: "HAS · Chronologie du suivi",
-    sourceUrl: "https://www.has-sante.fr/upload/docs/application/pdf/2024-02/reco411_grossesse_vulnerabilite_recommandations_cd_2024_01_11_vd.pdf",
+    sourceUrl:
+      "https://www.has-sante.fr/upload/docs/application/pdf/2024-02/reco411_grossesse_vulnerabilite_recommandations_cd_2024_01_11_vd.pdf",
   },
   {
     id: "pregnancy-warning",
@@ -122,7 +129,8 @@ export const CARE_TIPS: CareTip[] = [
     icon: "medical",
     featured: true,
     sourceLabel: "Agence de la biomédecine · Étapes de l’AMP",
-    sourceUrl: "https://www.agence-biomedecine.fr/fr/don-de-gametes-et-assistance-medicale-a-la-procreation/quelles-sont-les-differentes-etapes-des-parcours-d-assistance-medicale-a-la-procreation",
+    sourceUrl:
+      "https://www.agence-biomedecine.fr/fr/don-de-gametes-et-assistance-medicale-a-la-procreation/quelles-sont-les-differentes-etapes-des-parcours-d-assistance-medicale-a-la-procreation",
   },
   {
     id: "pma-consent",
@@ -133,7 +141,8 @@ export const CARE_TIPS: CareTip[] = [
     body: "Posez vos questions et demandez des chiffres adaptés à votre situation. En France, le consentement intervient après l’évaluation médicale, avant l’organisation de la tentative.",
     icon: "heart",
     sourceLabel: "Agence de la biomédecine · Parcours AMP",
-    sourceUrl: "https://www.agence-biomedecine.fr/fr/don-de-gametes-et-assistance-medicale-a-la-procreation/quelles-sont-les-differentes-etapes-des-parcours-d-assistance-medicale-a-la-procreation",
+    sourceUrl:
+      "https://www.agence-biomedecine.fr/fr/don-de-gametes-et-assistance-medicale-a-la-procreation/quelles-sont-les-differentes-etapes-des-parcours-d-assistance-medicale-a-la-procreation",
   },
   {
     id: "pma-lifestyle",
@@ -144,7 +153,8 @@ export const CARE_TIPS: CareTip[] = [
     body: "L’Assurance Maladie conseille une alimentation équilibrée, l’arrêt du tabac, l’absence d’alcool en vue d’une grossesse et une supplémentation en acide folique à discuter avec votre professionnel.",
     icon: "nutrition",
     sourceLabel: "Assurance Maladie · Parcours infertilité",
-    sourceUrl: "https://www.ameli.fr/assure/sante/devenir-parent/concevoir-un-enfant/sterilite-pma-infertilite/prise-charge-infertilite",
+    sourceUrl:
+      "https://www.ameli.fr/assure/sante/devenir-parent/concevoir-un-enfant/sterilite-pma-infertilite/prise-charge-infertilite",
   },
   {
     id: "pma-addons",

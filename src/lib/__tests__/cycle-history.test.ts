@@ -1,4 +1,10 @@
-import { addPeriodStart, cycleStats, MAX_PERIOD_HISTORY, predictionCycleLength, removePeriodStart } from "@/src/lib/cycle-history";
+import {
+  addPeriodStart,
+  cycleStats,
+  MAX_PERIOD_HISTORY,
+  predictionCycleLength,
+  removePeriodStart,
+} from "@/src/lib/cycle-history";
 import { addDays, toIsoDate } from "@/src/lib/dates";
 
 describe("period history", () => {
@@ -14,7 +20,8 @@ describe("period history", () => {
 
   it("limits the history size", () => {
     let history: string[] = [];
-    for (let index = 0; index < 30; index += 1) history = addPeriodStart(history, toIsoDate(addDays("2024-01-01", index * 28)));
+    for (let index = 0; index < 30; index += 1)
+      history = addPeriodStart(history, toIsoDate(addDays("2024-01-01", index * 28)));
     expect(history).toHaveLength(MAX_PERIOD_HISTORY);
     expect(history[0]).toBe(toIsoDate(addDays("2024-01-01", 29 * 28)));
   });
@@ -49,7 +56,9 @@ describe("cycleStats", () => {
 
 describe("predictionCycleLength", () => {
   it("uses the learned average when available", () => {
-    expect(predictionCycleLength({ cycleLength: 28, periodHistory: ["2026-03-14", "2026-02-12", "2026-01-12"] })).toBe(31);
+    expect(predictionCycleLength({ cycleLength: 28, periodHistory: ["2026-03-14", "2026-02-12", "2026-01-12"] })).toBe(
+      31,
+    );
   });
 
   it("falls back to the length set by the patient", () => {

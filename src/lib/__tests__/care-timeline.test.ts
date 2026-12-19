@@ -43,7 +43,12 @@ describe("pregnancyLmpError", () => {
 });
 
 describe("derivePmaStage", () => {
-  const protocol = { pmaTimelineEnabled: true, pmaTreatmentStart: "2026-06-10", pmaProcedureDate: "2026-06-20", pmaResultDate: "2026-07-02" };
+  const protocol = {
+    pmaTimelineEnabled: true,
+    pmaTreatmentStart: "2026-06-10",
+    pmaProcedureDate: "2026-06-20",
+    pmaResultDate: "2026-07-02",
+  };
   const at = (iso: string) => derivePmaStage(protocol, new Date(`${iso}T10:00:00`));
 
   it("stays at stage 1 until the protocol is configured", () => {

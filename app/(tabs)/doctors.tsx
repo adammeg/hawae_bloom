@@ -31,10 +31,18 @@ export default function DoctorsScreen() {
     <Page>
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe} edges={["top"]}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           <Eyebrow>ANNUAIRE HAWAEMD</Eyebrow>
-          <Text style={styles.title}>Trouvez la spécialiste{`\n`}qui vous <Text style={styles.titleAccent}>correspond.</Text></Text>
-          <Text style={styles.subtitle}>Une sélection de professionnelles pour vous accompagner avec écoute et expertise.</Text>
+          <Text style={styles.title}>
+            Trouvez la spécialiste{`\n`}qui vous <Text style={styles.titleAccent}>correspond.</Text>
+          </Text>
+          <Text style={styles.subtitle}>
+            Une sélection de professionnelles pour vous accompagner avec écoute et expertise.
+          </Text>
 
           <View style={styles.search}>
             <Ionicons name="search-outline" size={19} color={colors.muted} />
@@ -48,7 +56,11 @@ export default function DoctorsScreen() {
               accessibilityLabel="Rechercher un médecin"
             />
             {query ? (
-              <Pressable onPress={() => setQuery("")} accessibilityRole="button" accessibilityLabel="Effacer la recherche">
+              <Pressable
+                onPress={() => setQuery("")}
+                accessibilityRole="button"
+                accessibilityLabel="Effacer la recherche"
+              >
                 <Ionicons name="close-circle" size={19} color={colors.muted} />
               </Pressable>
             ) : null}
@@ -69,8 +81,13 @@ export default function DoctorsScreen() {
           </ScrollView>
 
           <View style={styles.resultHeader}>
-            <Text style={styles.resultTitle}>{filtered.length} médecin{filtered.length > 1 ? "s" : ""}</Text>
-            <View style={styles.staticBadge}><View style={styles.staticDot} /><Text style={styles.staticText}>APERÇU</Text></View>
+            <Text style={styles.resultTitle}>
+              {filtered.length} médecin{filtered.length > 1 ? "s" : ""}
+            </Text>
+            <View style={styles.staticBadge}>
+              <View style={styles.staticDot} />
+              <Text style={styles.staticText}>APERÇU</Text>
+            </View>
           </View>
 
           <View style={styles.list}>
@@ -90,7 +107,9 @@ export default function DoctorsScreen() {
             <Ionicons name="cloud-done-outline" size={22} color={colors.teal} />
             <View style={styles.apiCopy}>
               <Text style={styles.apiTitle}>Prête pour l’annuaire HawaeMD</Text>
-              <Text style={styles.apiText}>Les profils sont statiques pour le moment. Ils seront synchronisés dès que l’API sera disponible.</Text>
+              <Text style={styles.apiText}>
+                Les profils sont statiques pour le moment. Ils seront synchronisés dès que l’API sera disponible.
+              </Text>
             </View>
           </Card>
         </ScrollView>
@@ -118,8 +137,16 @@ function DoctorCard({ doctor }: { doctor: Doctor }) {
         </View>
       </View>
       <View style={styles.doctorDetails}>
-        <View style={styles.detailRow}><Ionicons name="location-outline" size={15} color={colors.teal} /><Text style={styles.detailText}>{doctor.clinic} · {doctor.city}</Text></View>
-        <View style={styles.detailRow}><Ionicons name="calendar-outline" size={15} color={colors.roseDeep} /><Text style={styles.availability}>{doctor.nextAvailability}</Text></View>
+        <View style={styles.detailRow}>
+          <Ionicons name="location-outline" size={15} color={colors.teal} />
+          <Text style={styles.detailText}>
+            {doctor.clinic} · {doctor.city}
+          </Text>
+        </View>
+        <View style={styles.detailRow}>
+          <Ionicons name="calendar-outline" size={15} color={colors.roseDeep} />
+          <Text style={styles.availability}>{doctor.nextAvailability}</Text>
+        </View>
       </View>
       <Pressable
         accessibilityRole="button"
@@ -139,16 +166,42 @@ const styles = StyleSheet.create({
   title: { marginTop: 8, color: colors.ink, fontSize: 30, lineHeight: 36, fontWeight: "900", letterSpacing: -1 },
   titleAccent: { color: colors.roseDeep },
   subtitle: { marginTop: 10, color: colors.inkSoft, fontSize: 13, lineHeight: 20, maxWidth: 340 },
-  search: { marginTop: 21, height: 52, borderRadius: 17, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 15, flexDirection: "row", alignItems: "center", gap: 9 },
+  search: {
+    marginTop: 21,
+    height: 52,
+    borderRadius: 17,
+    backgroundColor: colors.paper,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 15,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+  },
   searchInput: { flex: 1, color: colors.ink, fontSize: 14 },
   filters: { paddingTop: 13, paddingBottom: 4, gap: 8 },
-  filter: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.border },
+  filter: {
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 999,
+    backgroundColor: colors.paper,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   filterActive: { backgroundColor: colors.teal, borderColor: colors.teal },
   filterText: { color: colors.inkSoft, fontSize: 14, fontWeight: "800" },
   filterTextActive: { color: colors.paper },
   resultHeader: { marginTop: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   resultTitle: { color: colors.ink, fontSize: 17, fontWeight: "900" },
-  staticBadge: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 999, backgroundColor: colors.roseSoft },
+  staticBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: colors.roseSoft,
+  },
   staticDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.rose },
   staticText: { color: colors.roseDeep, fontSize: 12, fontWeight: "900", letterSpacing: 0.8 },
   list: { marginTop: 12, gap: 13 },
@@ -156,7 +209,16 @@ const styles = StyleSheet.create({
   doctorTop: { flexDirection: "row", alignItems: "center" },
   doctorAvatar: { width: 58, height: 58, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   doctorInitials: { fontSize: 18, fontWeight: "900" },
-  availableDot: { position: "absolute", width: 12, height: 12, borderRadius: 6, backgroundColor: "#35AF79", borderWidth: 2, right: -1, bottom: 2 },
+  availableDot: {
+    position: "absolute",
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: "#35AF79",
+    borderWidth: 2,
+    right: -1,
+    bottom: 2,
+  },
   doctorIdentity: { flex: 1, marginLeft: 12 },
   doctorName: { color: colors.ink, fontSize: 15, fontWeight: "900" },
   specialty: { marginTop: 2, color: colors.teal, fontSize: 14, fontWeight: "800" },
@@ -167,12 +229,28 @@ const styles = StyleSheet.create({
   detailRow: { flexDirection: "row", alignItems: "center", gap: 7 },
   detailText: { flex: 1, color: colors.inkSoft, fontSize: 14 },
   availability: { color: colors.roseDeep, fontSize: 14, fontWeight: "800" },
-  bookButton: { marginTop: 13, height: 43, borderRadius: 14, backgroundColor: colors.teal, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  bookButton: {
+    marginTop: 13,
+    height: 43,
+    borderRadius: 14,
+    backgroundColor: colors.teal,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
   bookText: { color: colors.paper, fontSize: 12, fontWeight: "900" },
   empty: { alignItems: "center", paddingVertical: 28 },
   emptyTitle: { marginTop: 9, color: colors.ink, fontSize: 15, fontWeight: "900" },
   emptyText: { marginTop: 4, color: colors.muted, fontSize: 14 },
-  apiNote: { marginTop: 19, backgroundColor: colors.tealMist, shadowOpacity: 0, flexDirection: "row", alignItems: "flex-start", gap: 11 },
+  apiNote: {
+    marginTop: 19,
+    backgroundColor: colors.tealMist,
+    shadowOpacity: 0,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 11,
+  },
   apiCopy: { flex: 1 },
   apiTitle: { color: colors.tealDeep, fontSize: 12, fontWeight: "900" },
   apiText: { marginTop: 3, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },

@@ -41,13 +41,19 @@ export async function enableLocalNotifications(): Promise<boolean> {
  * reminder is due. Medication names, doses, doctors and clinics (a fertility
  * centre reveals a PMA journey) are only shown if the patient opted in.
  */
-export function appointmentNotificationContent(appointment: Appointment, showDetails: boolean): { title: string; body: string } {
+export function appointmentNotificationContent(
+  appointment: Appointment,
+  showDetails: boolean,
+): { title: string; body: string } {
   return showDetails
     ? { title: "Rendez-vous HawaeMD demain", body: `${appointment.doctorName} · ${appointment.clinic}` }
     : { title: "HawaeMD", body: "Vous avez un rendez-vous demain. Ouvrez l’application pour voir le détail." };
 }
 
-export function healthReminderNotificationContent(reminder: DailyReminder, showDetails: boolean): { title: string; body: string } {
+export function healthReminderNotificationContent(
+  reminder: DailyReminder,
+  showDetails: boolean,
+): { title: string; body: string } {
   if (!showDetails) return { title: "HawaeMD", body: "Vous avez un rappel. Ouvrez l’application pour le voir." };
   return {
     title: `${REMINDER_TYPE_LABELS[reminder.type]} · HawaeMD`,
@@ -56,7 +62,10 @@ export function healthReminderNotificationContent(reminder: DailyReminder, showD
 }
 
 /** Schedules the reminder sent 24 h before an appointment. Returns the notification id, or null if nothing was scheduled. */
-export async function scheduleAppointmentReminder(appointment: Appointment, showDetails: boolean): Promise<string | null> {
+export async function scheduleAppointmentReminder(
+  appointment: Appointment,
+  showDetails: boolean,
+): Promise<string | null> {
   if (Platform.OS === "web") return null;
   const Notifications = await nativeNotifications();
   const reminderDate = new Date(appointment.startsAt);
@@ -87,13 +96,28 @@ export async function scheduleHealthReminder(reminder: DailyReminder, showDetail
   } else if (reminder.frequency === "daily") {
     trigger = { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId };
   } else if (reminder.frequency === "weekly") {
-    trigger = { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: date.getDay() + 1, hour, minute, channelId };
+    trigger = {
+      type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+      weekday: date.getDay() + 1,
+      hour,
+      minute,
+      channelId,
+    };
   } else {
-    trigger = { type: Notifications.SchedulableTriggerInputTypes.MONTHLY, day: date.getDate(), hour, minute, channelId };
+    trigger = {
+      type: Notifications.SchedulableTriggerInputTypes.MONTHLY,
+      day: date.getDate(),
+      hour,
+      minute,
+      channelId,
+    };
   }
 
   return Notifications.scheduleNotificationAsync({
-    content: { ...healthReminderNotificationContent(reminder, showDetails), data: { reminderId: reminder.id, reminderType: reminder.type } },
+    content: {
+      ...healthReminderNotificationContent(reminder, showDetails),
+      data: { reminderId: reminder.id, reminderType: reminder.type },
+    },
     trigger,
   });
 }

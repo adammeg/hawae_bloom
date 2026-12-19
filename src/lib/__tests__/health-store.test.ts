@@ -15,7 +15,6 @@ const mockState: { secure: Map<string, string>; db: MockDb; opened: number } = {
   opened: 0,
 };
 
-
 jest.mock("expo-crypto", () => ({
   getRandomBytes: (count: number) => new Uint8Array(count).fill(171),
 }));
@@ -32,7 +31,8 @@ jest.mock("expo-sqlite", () => ({
     mockState.opened += 1;
     let connectionKey: string | null = null;
     const assertReadable = () => {
-      if (mockState.db.fileKey !== null && mockState.db.fileKey !== connectionKey) throw new Error("file is not a database");
+      if (mockState.db.fileKey !== null && mockState.db.fileKey !== connectionKey)
+        throw new Error("file is not a database");
     };
     return {
       execAsync: async (sql: string) => {
@@ -77,12 +77,12 @@ beforeEach(() => {
 
 describe("encrypted health store", () => {
   it("creates a 256-bit key, keeps it in SecureStore and stores values in the database", async () => {
-    await setHealthValue("hawae-patient-data-v1", "{\"a\":1}");
+    await setHealthValue("hawae-patient-data-v1", '{"a":1}');
     expect(mockState.secure.get(DB_KEY_ITEM)).toMatch(/^[0-9a-f]{64}$/);
     expect(mockState.db.fileKey).toBe(mockState.secure.get(DB_KEY_ITEM));
-    expect(mockState.db.rows.get("hawae-patient-data-v1")).toBe("{\"a\":1}");
+    expect(mockState.db.rows.get("hawae-patient-data-v1")).toBe('{"a":1}');
     expect(mockState.secure.has("hawae-patient-data-v1")).toBe(false);
-    expect(await getHealthValue("hawae-patient-data-v1")).toBe("{\"a\":1}");
+    expect(await getHealthValue("hawae-patient-data-v1")).toBe('{"a":1}');
   });
 
   it("reuses one connection", async () => {
@@ -116,9 +116,9 @@ describe("encrypted health store", () => {
 
 describe("migration from SecureStore", () => {
   it("moves a value written by an earlier version into the database, then deletes it", async () => {
-    mockState.secure.set("hawae-patient-cycle-v1", "{\"careMode\":\"pregnancy\"}");
-    expect(await getHealthValue("hawae-patient-cycle-v1")).toBe("{\"careMode\":\"pregnancy\"}");
-    expect(mockState.db.rows.get("hawae-patient-cycle-v1")).toBe("{\"careMode\":\"pregnancy\"}");
+    mockState.secure.set("hawae-patient-cycle-v1", '{"careMode":"pregnancy"}');
+    expect(await getHealthValue("hawae-patient-cycle-v1")).toBe('{"careMode":"pregnancy"}');
+    expect(mockState.db.rows.get("hawae-patient-cycle-v1")).toBe('{"careMode":"pregnancy"}');
     expect(mockState.secure.has("hawae-patient-cycle-v1")).toBe(false);
   });
 

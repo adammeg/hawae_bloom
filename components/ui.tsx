@@ -1,14 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { colors, shadows } from "@/src/theme/colors";
 import { usePreferences } from "@/src/state/preferences-context";
 
@@ -75,11 +67,7 @@ export function ActionButton({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        secondary && styles.buttonSecondary,
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.button, secondary && styles.buttonSecondary, pressed && styles.pressed]}
     >
       <Text style={[styles.buttonText, secondary && styles.buttonTextSecondary]}>{label}</Text>
       <Ionicons name={icon} size={18} color={secondary ? colors.teal : colors.paper} />
@@ -113,7 +101,16 @@ export function LoadingView() {
 }
 
 const styles = StyleSheet.create({
-  demo: { padding: 13, borderRadius: 15, borderWidth: 1, borderColor: "#E8C77A", backgroundColor: "#FFF6DE", flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  demo: {
+    padding: 13,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: "#E8C77A",
+    backgroundColor: "#FFF6DE",
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+  },
   demoCopy: { flex: 1 },
   demoTitle: { color: "#5C3B00", fontSize: 14, fontWeight: "900" },
   demoText: { marginTop: 3, color: "#5C3B00", fontSize: 13, lineHeight: 19 },

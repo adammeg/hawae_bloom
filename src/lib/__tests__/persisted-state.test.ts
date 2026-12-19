@@ -13,8 +13,22 @@ const now = "2026-03-01T08:00:00.000Z";
 // Exactly what version 0.1.0 of the app stored (bare object, demo entries, legacy reminder).
 const legacyPatientData = {
   appointments: [
-    { id: "appointment-initial", doctorName: "Dr Sarah Benali", specialty: "x", clinic: "Cabinet HawaeMD", startsAt: now, status: "upcoming" },
-    { id: "appointment-1", doctorName: "Dr Lina Haddad", specialty: "Gynécologie", clinic: "Centre", startsAt: now, status: "upcoming" },
+    {
+      id: "appointment-initial",
+      doctorName: "Dr Sarah Benali",
+      specialty: "x",
+      clinic: "Cabinet HawaeMD",
+      startsAt: now,
+      status: "upcoming",
+    },
+    {
+      id: "appointment-1",
+      doctorName: "Dr Lina Haddad",
+      specialty: "Gynécologie",
+      clinic: "Centre",
+      startsAt: now,
+      status: "upcoming",
+    },
   ],
   reminders: [{ id: "reminder-old", title: "Traitement", time: "09:00", kind: "treatment", completed: true }],
   symptoms: [{ id: "symptom-1", createdAt: now, symptom: "Nausées", severity: 4, notes: "", alertLevel: "none" }],
@@ -50,7 +64,12 @@ describe("patient data migrations", () => {
   });
 
   it("migrates legacy reminders", () => {
-    expect(data.reminders[0]).toMatchObject({ id: "reminder-old", type: "medication", frequency: "daily", enabled: true });
+    expect(data.reminders[0]).toMatchObject({
+      id: "reminder-old",
+      type: "medication",
+      frequency: "daily",
+      enabled: true,
+    });
     expect(data.reminders[0]).not.toHaveProperty("kind");
     expect(data.reminders[0]).not.toHaveProperty("completed");
   });
@@ -76,18 +95,24 @@ describe("patient data validation", () => {
   });
 
   it("refuses data written by a newer version of the app", () => {
-    expect(() => parsePatientData(JSON.stringify({ schemaVersion: PATIENT_SCHEMA_VERSION + 1, data: defaultPatientData() }))).toThrow(/newer/);
+    expect(() =>
+      parsePatientData(JSON.stringify({ schemaVersion: PATIENT_SCHEMA_VERSION + 1, data: defaultPatientData() })),
+    ).toThrow(/newer/);
   });
 });
 
 describe("cycle settings migrations", () => {
   it("gives an existing pregnancy its own dating", () => {
-    const settings = parseCycleSettings(JSON.stringify({ careMode: "pregnancy", lastPeriodStart: "2026-01-10", onboardingComplete: true }));
+    const settings = parseCycleSettings(
+      JSON.stringify({ careMode: "pregnancy", lastPeriodStart: "2026-01-10", onboardingComplete: true }),
+    );
     expect(settings.pregnancyLastPeriodStart).toBe("2026-01-10");
   });
 
   it("seeds the period history with the period entered at onboarding", () => {
-    const settings = parseCycleSettings(JSON.stringify({ careMode: "cycle", lastPeriodStart: "2026-01-10", onboardingComplete: true }));
+    const settings = parseCycleSettings(
+      JSON.stringify({ careMode: "cycle", lastPeriodStart: "2026-01-10", onboardingComplete: true }),
+    );
     expect(settings.periodHistory).toEqual(["2026-01-10"]);
     const notOnboarded = parseCycleSettings(JSON.stringify({ careMode: "cycle", lastPeriodStart: "2026-01-10" }));
     expect(notOnboarded.periodHistory).toEqual([]);

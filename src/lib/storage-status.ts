@@ -32,5 +32,9 @@ function subscribe(listener: () => void) {
 }
 
 export function useStorageWriteFailure(): boolean {
-  return useSyncExternalStore(subscribe, () => writeFailed, () => false);
+  return useSyncExternalStore(
+    subscribe,
+    () => writeFailed,
+    () => false,
+  );
 }

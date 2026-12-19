@@ -1,12 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   deleteAccount as deleteAccountWithService,
   getPrivacyConsent,
@@ -47,7 +39,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    void Promise.all([restoreSession().catch(() => null), hasAccount().catch(() => true), getPrivacyConsent().catch(() => null)])
+    void Promise.all([
+      restoreSession().catch(() => null),
+      hasAccount().catch(() => true),
+      getPrivacyConsent().catch(() => null),
+    ])
       .then(([session, exists, consent]) => {
         if (!active) return;
         setUser(session);
@@ -90,8 +86,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const privacyAccepted = privacyConsent?.version === PRIVACY_POLICY_VERSION;
   const value = useMemo(
-    () => ({ user, hydrated, accountExists, signIn, signUp, signOut, deleteAccount, privacyAccepted, privacyConsent, acceptPrivacy }),
-    [user, hydrated, accountExists, signIn, signUp, signOut, deleteAccount, privacyAccepted, privacyConsent, acceptPrivacy],
+    () => ({
+      user,
+      hydrated,
+      accountExists,
+      signIn,
+      signUp,
+      signOut,
+      deleteAccount,
+      privacyAccepted,
+      privacyConsent,
+      acceptPrivacy,
+    }),
+    [
+      user,
+      hydrated,
+      accountExists,
+      signIn,
+      signUp,
+      signOut,
+      deleteAccount,
+      privacyAccepted,
+      privacyConsent,
+      acceptPrivacy,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

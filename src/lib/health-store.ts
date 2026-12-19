@@ -55,7 +55,9 @@ async function openEncryptedDatabase(): Promise<SQLite.SQLiteDatabase> {
     await db.execAsync(`PRAGMA key = "x'${key}'";`);
     const cipher = await db.getFirstAsync<{ cipher_version?: string }>("PRAGMA cipher_version;");
     if (!cipher?.cipher_version) {
-      throw new HealthStoreUnavailableError("SQLCipher is not available: refusing to store health data unencrypted. Use a development build, not Expo Go.");
+      throw new HealthStoreUnavailableError(
+        "SQLCipher is not available: refusing to store health data unencrypted. Use a development build, not Expo Go.",
+      );
     }
     // Fails ("file is not a database") if the file was encrypted with another key.
     await db.getFirstAsync("SELECT count(*) AS count FROM sqlite_master;");
@@ -107,7 +109,8 @@ export async function getHealthValue(key: string): Promise<string | null> {
   const legacy = await SecureStore.getItemAsync(key);
   if (legacy === null) return null;
   await writeRow(db, key, legacy);
-  if ((await readRow(db, key)) !== legacy) throw new HealthStoreUnavailableError(`Migration of ${key} could not be verified`);
+  if ((await readRow(db, key)) !== legacy)
+    throw new HealthStoreUnavailableError(`Migration of ${key} could not be verified`);
   await SecureStore.deleteItemAsync(key);
   return legacy;
 }
