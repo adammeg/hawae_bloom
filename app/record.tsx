@@ -7,6 +7,7 @@ import { Card, DecorativeBackdrop, Eyebrow, LoadingView, Page } from "@/componen
 import { useAuth } from "@/src/state/auth-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { colors } from "@/src/theme/colors";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 export default function RecordScreen() {
   const auth = useAuth();
@@ -65,7 +66,9 @@ export default function RecordScreen() {
                   <Text numberOfLines={1} style={styles.fileName}>
                     {item.name}
                   </Text>
-                  <Text style={styles.fileMeta}>{new Intl.DateTimeFormat("fr-FR").format(new Date(item.addedAt))}</Text>
+                  <Text style={styles.fileMeta}>
+                    {new Intl.DateTimeFormat(DATE_LOCALE).format(new Date(item.addedAt))}
+                  </Text>
                 </View>
               </Card>
             ))

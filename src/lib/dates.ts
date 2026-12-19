@@ -1,3 +1,4 @@
+import { DATE_LOCALE } from "@/src/i18n/core";
 export function toIsoDate(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -24,7 +25,7 @@ export function daysBetween(from: Date, to: Date): number {
 
 export function formatShortDate(value: string | Date): string {
   const date = typeof value === "string" ? fromIsoDate(value) : value;
-  return new Intl.DateTimeFormat("fr-FR", {
+  return new Intl.DateTimeFormat(DATE_LOCALE, {
     day: "numeric",
     month: "long",
   }).format(date);
@@ -33,11 +34,11 @@ export function formatShortDate(value: string | Date): string {
 /** Day, month and year, e.g. "15 juin 2027": for dates that can fall in another year. */
 export function formatFullDate(value: string | Date): string {
   const date = typeof value === "string" ? fromIsoDate(value) : value;
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(DATE_LOCALE, { day: "numeric", month: "long", year: "numeric" }).format(date);
 }
 
 export function formatMonth(date: Date): string {
-  const text = new Intl.DateTimeFormat("fr-FR", {
+  const text = new Intl.DateTimeFormat(DATE_LOCALE, {
     month: "long",
     year: "numeric",
   }).format(date);

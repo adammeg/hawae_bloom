@@ -6,6 +6,7 @@ import { DemoNotice, Eyebrow } from "@/components/ui";
 import type { EducationContent } from "@/shared/types";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 /** Back button + eyebrow + title, shared by the Bloom screens. */
 export function ScreenHeader({
@@ -42,7 +43,7 @@ export function ScreenHeader({
 }
 
 const formatDate = (iso?: string) =>
-  iso ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date(`${iso}T12:00:00`)) : "";
+  iso ? new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "long" }).format(new Date(`${iso}T12:00:00`)) : "";
 
 /**
  * Educational content: summary, sections, warning signs (with the emergency

@@ -12,6 +12,7 @@ import { useApiResource } from "@/src/lib/use-api";
 import { useBloom, type GrantedReward, type MissionView } from "@/src/state/bloom-context";
 import { colors } from "@/src/theme/colors";
 import { RARITY_COLORS, RARITY_LABELS } from "@/components/garden/rarity";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 const REASONS: Record<string, string> = {
   daily_done: "Mission du jour accomplie. Revenez demain, ou choisissez une découverte supplémentaire.",
@@ -132,7 +133,7 @@ export default function MissionsScreen() {
                 <Text style={styles.historyTitle}>{mission.mission.title}</Text>
                 <Text style={styles.historyMeta}>
                   {CATEGORY_LABELS[mission.mission.category]} ·{" "}
-                  {new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" }).format(
+                  {new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "medium" }).format(
                     new Date(`${mission.offeredOn}T12:00:00`),
                   )}
                 </Text>

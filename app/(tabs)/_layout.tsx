@@ -6,6 +6,7 @@ import { useAuth } from "@/src/state/auth-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { usePatientData } from "@/src/state/patient-data-context";
+import { tTabs } from "@/src/i18n/texts/tabs";
 import { colors } from "@/src/theme/colors";
 
 const icons = {
@@ -24,7 +25,7 @@ const icons = {
 export default function TabsLayout() {
   const auth = useAuth();
   const cycle = useCycle();
-  const { t, resolvedTheme } = usePreferences();
+  const { resolvedTheme } = usePreferences();
   const patientData = usePatientData();
 
   if (!auth.hydrated || !cycle.hydrated || !patientData.hydrated) return <LoadingView />;
@@ -52,14 +53,14 @@ export default function TabsLayout() {
         },
       })}
     >
-      <Tabs.Screen name="index" options={{ title: t("home") }} />
-      <Tabs.Screen name="cycle" options={{ title: t("followUp") }} />
-      <Tabs.Screen name="symptoms" options={{ title: t("journal") }} />
-      <Tabs.Screen name="garden" options={{ title: t("garden") }} />
-      <Tabs.Screen name="appointments" options={{ title: t("appointments") }} />
+      <Tabs.Screen name="index" options={{ title: tTabs("home") }} />
+      <Tabs.Screen name="cycle" options={{ title: tTabs("followUp") }} />
+      <Tabs.Screen name="symptoms" options={{ title: tTabs("journal") }} />
+      <Tabs.Screen name="garden" options={{ title: tTabs("garden") }} />
+      <Tabs.Screen name="appointments" options={{ title: tTabs("appointments") }} />
       {/* The (demonstration) messaging stays reachable from the home screen and the profile. */}
       <Tabs.Screen name="messages" options={{ href: null }} />
-      <Tabs.Screen name="sexual-health" options={{ title: t("sexology") }} />
+      <Tabs.Screen name="sexual-health" options={{ title: tTabs("sexology") }} />
       <Tabs.Screen name="doctors" options={{ href: null }} />
       <Tabs.Screen name="tips" options={{ href: null }} />
       <Tabs.Screen name="profile" options={{ href: null }} />

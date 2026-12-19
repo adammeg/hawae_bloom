@@ -1,4 +1,5 @@
 import type { DailyReminder, ReminderFrequency, ReminderType } from "@/src/types/patient";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 export const REMINDER_TYPE_LABELS: Record<ReminderType, string> = {
   appointment: "Rendez-vous",
@@ -33,7 +34,7 @@ export function parseFrenchDate(value: string): Date | null {
 }
 
 export function formatFrenchInputDate(date: Date): string {
-  return new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(DATE_LOCALE, { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
 }
 
 export function reminderDateTime(reminder: Pick<DailyReminder, "startDate" | "time">): Date {
@@ -58,9 +59,9 @@ export function isReminderDueOn(reminder: DailyReminder, date = new Date()): boo
 export function recurrenceDetail(reminder: Pick<DailyReminder, "frequency" | "startDate">): string {
   const date = new Date(`${reminder.startDate}T12:00:00`);
   if (reminder.frequency === "weekly")
-    return `Chaque ${new Intl.DateTimeFormat("fr-FR", { weekday: "long" }).format(date)}`;
+    return `Chaque ${new Intl.DateTimeFormat(DATE_LOCALE, { weekday: "long" }).format(date)}`;
   if (reminder.frequency === "monthly") return `Le ${date.getDate()} de chaque mois`;
   if (reminder.frequency === "once")
-    return `Le ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(date)}`;
+    return `Le ${new Intl.DateTimeFormat(DATE_LOCALE, { day: "numeric", month: "long", year: "numeric" }).format(date)}`;
   return REMINDER_FREQUENCY_LABELS.daily;
 }

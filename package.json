@@ -67,8 +67,7 @@
   "jest": {
     "preset": "jest-expo",
     "testPathIgnorePatterns": [
-      "<rootDir>/node_modules/",
-      "<rootDir>/.claude/"
+      "<rootDir>/node_modules/"
     ],
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/$1"
@@ -77,6 +76,15 @@
       "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|three/))",
       "/node_modules/react-native-reanimated/plugin/",
       "/node_modules/@react-native/babel-preset/"
+    ],
+    "setupFiles": [
+      "<rootDir>/test/jest-setup.ts"
+    ],
+    "roots": [
+      "<rootDir>/app",
+      "<rootDir>/components",
+      "<rootDir>/src",
+      "<rootDir>/shared"
     ]
   }
 }

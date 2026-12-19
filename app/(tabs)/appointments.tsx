@@ -8,6 +8,7 @@ import { cancelScheduledNotification, scheduleAppointmentReminder } from "@/src/
 import { usePatientData } from "@/src/state/patient-data-context";
 import type { Appointment } from "@/src/types/patient";
 import { colors } from "@/src/theme/colors";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 const AVAILABLE_SLOTS = [
   { days: 7, hour: 9, minute: 30, doctorName: "Dr Lina Haddad", specialty: "Gynécologie", clinic: "Centre HawaeMD" },
@@ -37,7 +38,7 @@ function slotDate(now: Date, days: number, hour: number, minute: number): Date {
 }
 
 function formatDate(value: string | Date): string {
-  return new Intl.DateTimeFormat("fr-FR", {
+  return new Intl.DateTimeFormat(DATE_LOCALE, {
     weekday: "short",
     day: "numeric",
     month: "long",
@@ -157,7 +158,7 @@ export default function AppointmentsScreen() {
                   <View style={styles.dateBadge}>
                     <Text style={styles.dateDay}>{new Date(appointment.startsAt).getDate()}</Text>
                     <Text style={styles.dateMonth}>
-                      {new Intl.DateTimeFormat("fr-FR", { month: "short" })
+                      {new Intl.DateTimeFormat(DATE_LOCALE, { month: "short" })
                         .format(new Date(appointment.startsAt))
                         .toUpperCase()}
                     </Text>

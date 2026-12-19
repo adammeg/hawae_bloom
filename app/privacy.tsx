@@ -9,6 +9,7 @@ import { useAuth } from "@/src/state/auth-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { useWipeDevice } from "@/src/state/use-wipe-device";
 import { colors } from "@/src/theme/colors";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 /**
  * Privacy policy. Readable by anyone; a signed-in patient who has not accepted
@@ -75,7 +76,7 @@ export default function PrivacyScreen() {
           </Text>
           <Text style={styles.version}>
             Version du{" "}
-            {new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(
+            {new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "long" }).format(
               new Date(`${PRIVACY_POLICY_VERSION}T12:00:00`),
             )}
           </Text>
@@ -119,7 +120,7 @@ export default function PrivacyScreen() {
           ) : auth.privacyConsent ? (
             <Text style={styles.accepted}>
               Acceptée le{" "}
-              {new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" }).format(
+              {new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "long", timeStyle: "short" }).format(
                 new Date(auth.privacyConsent.acceptedAt),
               )}
               .

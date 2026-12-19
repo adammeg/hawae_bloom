@@ -14,6 +14,7 @@ import { isReminderDueOn, localDateKey } from "@/src/lib/reminders";
 import { useCycle, type CycleSettings } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { colors } from "@/src/theme/colors";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 export default function HomeScreen() {
   const { settings } = useCycle();
@@ -29,7 +30,7 @@ export default function HomeScreen() {
     .filter((item) => isReminderDueOn(item))
     .sort((a, b) => a.time.localeCompare(b.time));
   const remainingReminders = todayReminders.filter((item) => item.lastCompletedDate !== todayKey).length;
-  const dayLabel = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(
+  const dayLabel = new Intl.DateTimeFormat(DATE_LOCALE, { weekday: "long", day: "numeric", month: "long" }).format(
     new Date(),
   );
 
@@ -87,7 +88,7 @@ export default function HomeScreen() {
                   <View style={styles.appointmentCopy}>
                     <Text style={styles.appointmentDoctor}>{nextAppointment.doctorName}</Text>
                     <Text style={styles.appointmentMeta}>
-                      {new Intl.DateTimeFormat("fr-FR", {
+                      {new Intl.DateTimeFormat(DATE_LOCALE, {
                         weekday: "short",
                         day: "numeric",
                         month: "short",

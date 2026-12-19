@@ -14,6 +14,7 @@ import { useCycle } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 const DURATIONS = ["Aujourd’hui", "2–3 jours", "4–7 jours", "> 1 semaine"];
 
@@ -336,7 +337,7 @@ export default function SymptomsScreen() {
                       ) : null}
                     </View>
                     <Text style={styles.entryMeta}>
-                      {new Intl.DateTimeFormat("fr-FR", {
+                      {new Intl.DateTimeFormat(DATE_LOCALE, {
                         day: "numeric",
                         month: "short",
                         hour: "2-digit",

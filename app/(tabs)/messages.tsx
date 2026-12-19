@@ -7,6 +7,7 @@ import { DecorativeBackdrop, DemoNotice, Page } from "@/components/ui";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 export default function MessagesScreen() {
   const { data, sendMessage } = usePatientData();
@@ -59,7 +60,7 @@ export default function MessagesScreen() {
                   <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTeam]}>
                     <Text style={[styles.body, mine && styles.bodyMine]}>{message.body}</Text>
                     <Text style={[styles.time, mine && styles.timeMine]}>
-                      {new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" }).format(
+                      {new Intl.DateTimeFormat(DATE_LOCALE, { hour: "2-digit", minute: "2-digit" }).format(
                         new Date(message.sentAt),
                       )}
                     </Text>

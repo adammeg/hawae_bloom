@@ -6,6 +6,7 @@ import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
 import { listDoctors } from "@/src/data/doctors";
 import type { Doctor } from "@/src/types/content";
 import { colors } from "@/src/theme/colors";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 const FILTERS = ["Tous", "Gynécologie", "Obstétrique", "Fertilité"] as const;
 
@@ -19,10 +20,10 @@ export default function DoctorsScreen() {
   }, []);
 
   const filtered = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase("fr");
+    const normalized = query.trim().toLocaleLowerCase(DATE_LOCALE);
     return doctors.filter((doctor) => {
       const matchesFilter = filter === "Tous" || doctor.specialty === filter;
-      const haystack = `${doctor.name} ${doctor.city} ${doctor.clinic}`.toLocaleLowerCase("fr");
+      const haystack = `${doctor.name} ${doctor.city} ${doctor.clinic}`.toLocaleLowerCase(DATE_LOCALE);
       return matchesFilter && (!normalized || haystack.includes(normalized));
     });
   }, [doctors, filter, query]);

@@ -6,6 +6,7 @@ import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
 import { SEXUAL_HEALTH_ARTICLES, type SexualHealthArticle, type SexualHealthAudience } from "@/src/data/sexual-health";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 const AUDIENCES: {
   value: SexualHealthAudience;
@@ -37,13 +38,13 @@ export default function SexualHealthScreen() {
   const [expanded, setExpanded] = useState<string | null>(null);
 
   const articles = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase("fr-FR");
+    const normalized = query.trim().toLocaleLowerCase(DATE_LOCALE);
     return SEXUAL_HEALTH_ARTICLES.filter((article) => {
       const matchesAudience = article.audiences.includes(audience);
       const matchesCategory = category === "Tout" || article.category === category;
       const matchesQuery =
         !normalized ||
-        `${article.title} ${article.summary} ${article.body}`.toLocaleLowerCase("fr-FR").includes(normalized);
+        `${article.title} ${article.summary} ${article.body}`.toLocaleLowerCase(DATE_LOCALE).includes(normalized);
       return matchesAudience && matchesCategory && matchesQuery;
     });
   }, [audience, category, query]);

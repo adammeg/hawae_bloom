@@ -1,5 +1,6 @@
 import type { CareMode } from "@/src/types/content";
 import type { Measurement } from "@/src/types/patient";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 /**
  * Alert thresholds for self-measurements.
@@ -34,7 +35,7 @@ export function glucoseToMgDl(value: number, unit: GlucoseUnit): number {
 }
 
 export function formatGlucose(mgDl: number): string {
-  const gL = (mgDl / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const gL = (mgDl / 100).toLocaleString(DATE_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return `${gL} g/L (${Math.round(mgDl)} mg/dL)`;
 }
 

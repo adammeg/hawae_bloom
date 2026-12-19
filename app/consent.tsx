@@ -6,6 +6,7 @@ import { Card, DecorativeBackdrop, DemoNotice, Eyebrow, LoadingView, Page } from
 import { useAuth } from "@/src/state/auth-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { colors } from "@/src/theme/colors";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 const ITEMS = [
   {
@@ -95,7 +96,7 @@ export default function ConsentScreen() {
             <Ionicons name="time-outline" size={17} color={colors.teal} />
             <Text style={styles.auditText}>
               {data.consent.updatedAt
-                ? `Dernière modification : ${new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.consent.updatedAt))}`
+                ? `Dernière modification : ${new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.consent.updatedAt))}`
                 : "Aucun consentement enregistré pour le moment."}
             </Text>
           </View>

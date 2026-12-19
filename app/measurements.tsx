@@ -20,6 +20,7 @@ import { usePatientData } from "@/src/state/patient-data-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import type { Measurement } from "@/src/types/patient";
+import { DATE_LOCALE } from "@/src/i18n/core";
 
 type NumericField = keyof Pick<
   Measurement,
@@ -56,7 +57,7 @@ function parseNumber(value: string): number | undefined {
 }
 
 function formatNumber(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+  return Number.isInteger(value) ? String(value) : value.toLocaleString(DATE_LOCALE, { maximumFractionDigits: 2 });
 }
 
 export default function MeasurementsScreen() {
@@ -457,7 +458,7 @@ function MetricChart({
                   <Text style={styles.barValue}>{formatNumber(item.value)}</Text>
                   <View style={[styles.bar, { height, backgroundColor: color }]} />
                   <Text style={styles.barDate}>
-                    {new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit" }).format(
+                    {new Intl.DateTimeFormat(DATE_LOCALE, { day: "2-digit", month: "2-digit" }).format(
                       new Date(item.measuredAt),
                     )}
                   </Text>
@@ -550,7 +551,7 @@ function BloodPressureChart({ values }: { values: { systolic: number; diastolic:
                   <View style={[styles.bpBar, { height: scale(item.diastolic), backgroundColor: colors.rose }]} />
                 </View>
                 <Text style={styles.bpDate}>
-                  {new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit" }).format(
+                  {new Intl.DateTimeFormat(DATE_LOCALE, { day: "2-digit", month: "2-digit" }).format(
                     new Date(item.measuredAt),
                   )}
                 </Text>
@@ -586,7 +587,7 @@ function MeasurementRow({ item }: { item: Measurement }) {
       </View>
       <View style={styles.rowCopy}>
         <Text style={styles.rowDate}>
-          {new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(
+          {new Intl.DateTimeFormat(DATE_LOCALE, { day: "numeric", month: "long", year: "numeric" }).format(
             new Date(item.measuredAt),
           )}
         </Text>
