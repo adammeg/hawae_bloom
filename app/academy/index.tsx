@@ -10,6 +10,7 @@ import { MISSION_CATEGORIES, type MissionCategory } from "@/shared/types";
 import { useApiResource } from "@/src/lib/use-api";
 import { useBloom } from "@/src/state/bloom-context";
 import { colors } from "@/src/theme/colors";
+import { tBloom as t } from "@/src/i18n/texts/bloom";
 
 type AcademyItem = { slug: string; title: string; category: MissionCategory; summary: string; status: string };
 
@@ -36,17 +37,12 @@ export default function AcademyScreen() {
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content}>
-          <ScreenHeader eyebrow="BLOOM ACADEMY" title="Comprendre son corps," accent="à chaque âge." />
-          <Text style={styles.intro}>
-            Des fiches courtes, sourcées et relues par des professionnelles de santé. Elles sont toutes accessibles,
-            sans mission à accomplir.
-          </Text>
+          <ScreenHeader eyebrow={t("academyEyebrow")} title={t("academyTitle")} accent={t("academyAccent")} />
+          <Text style={styles.intro}>{t("academyIntro")}</Text>
 
           {!enabled ? (
             <Card>
-              <Text style={styles.muted}>
-                Activez votre jardin Bloom depuis l’onglet Jardin pour accéder aux fiches.
-              </Text>
+              <Text style={styles.muted}>{t("activateFirst")}</Text>
             </Card>
           ) : loading ? (
             <ActivityIndicator color={colors.rose} style={styles.loader} />
@@ -54,14 +50,12 @@ export default function AcademyScreen() {
             <Card>
               <Text style={styles.muted}>{error}</Text>
               <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
-                <Text style={styles.retryText}>Réessayer</Text>
+                <Text style={styles.retryText}>{t("retry")}</Text>
               </Pressable>
             </Card>
           ) : groups.length === 0 ? (
             <Card>
-              <Text style={styles.muted}>
-                Aucune fiche n’a encore été validée par l’équipe médicale. Elles apparaîtront ici dès leur publication.
-              </Text>
+              <Text style={styles.muted}>{t("academyEmpty")}</Text>
             </Card>
           ) : (
             groups.map((group) => (
@@ -79,7 +73,7 @@ export default function AcademyScreen() {
                         <Text style={styles.itemSummary} numberOfLines={2}>
                           {item.summary}
                         </Text>
-                        {item.status !== "published" ? <Text style={styles.draft}>En relecture</Text> : null}
+                        {item.status !== "published" ? <Text style={styles.draft}>{t("inReview")}</Text> : null}
                       </View>
                       <Ionicons name="chevron-forward" size={18} color={colors.muted} />
                     </Card>

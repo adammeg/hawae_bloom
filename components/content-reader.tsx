@@ -7,6 +7,7 @@ import type { EducationContent } from "@/shared/types";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tBloom as t } from "@/src/i18n/texts/bloom";
 
 /** Back button + eyebrow + title, shared by the Bloom screens. */
 export function ScreenHeader({
@@ -25,7 +26,7 @@ export function ScreenHeader({
       <View style={styles.topbar}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Retour"
+          accessibilityLabel={t("back")}
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
           style={styles.back}
         >
@@ -54,12 +55,7 @@ export function ContentReader({ content }: { content: EducationContent }) {
   const reviewed = content.status === "published";
   return (
     <View>
-      {!reviewed ? (
-        <DemoNotice title="Contenu en cours de relecture médicale">
-          Cette fiche n’a pas encore été validée par une professionnelle de santé. Elle n’est visible qu’en version de
-          développement.
-        </DemoNotice>
-      ) : null}
+      {!reviewed ? <DemoNotice title={t("reviewNoticeTitle")}>{t("reviewNoticeText")}</DemoNotice> : null}
       <Text style={styles.contentTitle}>{content.title}</Text>
       <Text style={styles.summary}>{content.summary}</Text>
       {content.sections.map((section) => (
@@ -74,7 +70,7 @@ export function ContentReader({ content }: { content: EducationContent }) {
         <View accessibilityRole="alert" style={styles.warning}>
           <View style={styles.warningHeader}>
             <Ionicons name="warning-outline" size={20} color={colors.danger} />
-            <Text style={styles.warningTitle}>Quand consulter sans attendre</Text>
+            <Text style={styles.warningTitle}>{t("whenToConsult")}</Text>
           </View>
           {content.warningSigns.map((sign) => (
             <Text key={sign} style={styles.warningItem}>
@@ -87,14 +83,12 @@ export function ContentReader({ content }: { content: EducationContent }) {
             style={styles.call}
           >
             <Ionicons name="call" size={16} color={colors.paper} />
-            <Text style={styles.callText}>Urgence : {emergency.medicalLabel}</Text>
+            <Text style={styles.callText}>{t("emergency", { label: emergency.medicalLabel })}</Text>
           </Pressable>
         </View>
       ) : null}
-      <Text style={styles.disclaimer}>
-        Information générale : elle ne remplace pas une consultation, un diagnostic ou un traitement.
-      </Text>
-      <Text style={styles.referencesTitle}>Références</Text>
+      <Text style={styles.disclaimer}>{t("disclaimer")}</Text>
+      <Text style={styles.referencesTitle}>{t("references")}</Text>
       {content.references.map((reference) => (
         <Pressable
           key={reference.url + reference.title}
@@ -111,9 +105,9 @@ export function ContentReader({ content }: { content: EducationContent }) {
       ))}
       <Text style={styles.meta}>
         {reviewed && content.reviewer
-          ? `Relu par ${content.reviewer} le ${formatDate(content.validatedAt)}. `
-          : `Rédaction : ${content.author}. `}
-        Version {content.version} · prochaine relecture le {formatDate(content.reviewDueAt)}.
+          ? `${t("reviewedBy", { reviewer: content.reviewer, date: formatDate(content.validatedAt) })} `
+          : `${t("writtenBy", { author: content.author })} `}
+        {t("versionMeta", { version: content.version, date: formatDate(content.reviewDueAt) })}
       </Text>
     </View>
   );

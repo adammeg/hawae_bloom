@@ -1,11 +1,7 @@
 import type { Rarity } from "@/shared/types";
 
-export const RARITY_LABELS: Record<Rarity, string> = {
-  common: "Commun",
-  rare: "Rare",
-  epic: "Épique",
-  legendary: "Légendaire",
-};
+/** Rarity names in the interface language. */
+export { rarityLabel } from "@/src/i18n/texts/catalog";
 
 /** Text colours with WCAG AA contrast on light backgrounds. */
 export const RARITY_COLORS: Record<Rarity, string> = {

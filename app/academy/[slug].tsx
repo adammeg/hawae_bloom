@@ -6,6 +6,7 @@ import { Card, DecorativeBackdrop, Page } from "@/components/ui";
 import type { EducationContent } from "@/shared/types";
 import { useApiResource } from "@/src/lib/use-api";
 import { colors } from "@/src/theme/colors";
+import { tBloom as t } from "@/src/i18n/texts/bloom";
 
 export default function AcademyContentScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -17,14 +18,14 @@ export default function AcademyContentScreen() {
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content}>
-          <ScreenHeader eyebrow="BLOOM ACADEMY" title="Fiche santé" />
+          <ScreenHeader eyebrow={t("academyEyebrow")} title={t("sheetTitle")} />
           {loading ? (
             <ActivityIndicator color={colors.rose} style={styles.loader} />
           ) : error || !data ? (
             <Card>
-              <Text style={styles.muted}>{error ?? "Contenu indisponible."}</Text>
+              <Text style={styles.muted}>{error ?? t("unavailableContent")}</Text>
               <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
-                <Text style={styles.retryText}>Réessayer</Text>
+                <Text style={styles.retryText}>{t("retry")}</Text>
               </Pressable>
             </Card>
           ) : (

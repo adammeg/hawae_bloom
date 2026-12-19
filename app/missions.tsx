@@ -11,14 +11,15 @@ import type { EducationContent } from "@/shared/types";
 import { useApiResource } from "@/src/lib/use-api";
 import { useBloom, type GrantedReward, type MissionView } from "@/src/state/bloom-context";
 import { colors } from "@/src/theme/colors";
-import { RARITY_COLORS, RARITY_LABELS } from "@/components/garden/rarity";
+import { RARITY_COLORS, rarityLabel } from "@/components/garden/rarity";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tBloom as t } from "@/src/i18n/texts/bloom";
+import { objectDescription, objectName } from "@/src/i18n/texts/catalog";
 
-const REASONS: Record<string, string> = {
-  daily_done: "Mission du jour accomplie. Revenez demain, ou choisissez une découverte supplémentaire.",
-  limit_reached: "Vous avez atteint le nombre de missions de la semaine. Votre jardin vous attend !",
-  no_eligible_mission:
-    "Aucune mission n’est disponible pour l’instant : les fiches sont en cours de relecture médicale.",
+const REASONS: Record<string, () => string> = {
+  daily_done: () => t("reasonDailyDone"),
+  limit_reached: () => t("reasonLimit"),
+  no_eligible_mission: () => t("reasonNone"),
 };
 
 export default function MissionsScreen() {
@@ -37,7 +38,7 @@ export default function MissionsScreen() {
       await action();
       if (done) setMessage(done);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Action impossible. Réessayez.");
+      setMessage(error instanceof Error ? error.message : t("actionFailed"));
     }
   }
 
@@ -46,9 +47,7 @@ export default function MissionsScreen() {
       <Shell>
         <Card style={styles.row}>
           <Ionicons name="leaf-outline" size={22} color={colors.teal} />
-          <Text style={styles.muted}>
-            Activez votre jardin Bloom depuis l’onglet Jardin pour recevoir vos missions.
-          </Text>
+          <Text style={styles.muted}>{t("activateFirst")}</Text>
         </Card>
       </Shell>
     );
@@ -63,7 +62,7 @@ export default function MissionsScreen() {
         </Text>
       ) : null}
 
-      <Text style={styles.sectionLabel}>{extra ? "DÉCOUVERTE SUPPLÉMENTAIRE" : "MISSION DU JOUR"}</Text>
+      <Text style={styles.sectionLabel}>{extra ? t("extraLabel") : t("todayLabel")}</Text>
       {active && active.state !== "COMPLETED" ? (
         <ActiveMission
           key={`${active.id}-${active.state}`}
@@ -73,13 +72,13 @@ export default function MissionsScreen() {
             act(async () => {
               await bloom.missionAction(active.id, "postpone");
               setExtra(null);
-            }, "Mission reportée. Elle reviendra plus tard.")
+            }, t("postponed"))
           }
           onSkip={() =>
             act(async () => {
               await bloom.missionAction(active.id, "skip");
               setExtra(null);
-            }, "Mission passée, sans aucune conséquence.")
+            }, t("skipped"))
           }
           onComplete={(proof) =>
             act(async () => {
@@ -92,11 +91,11 @@ export default function MissionsScreen() {
       ) : active?.state === "COMPLETED" ? (
         <Card style={styles.row}>
           <Ionicons name="checkmark-circle" size={22} color={colors.teal} />
-          <Text style={styles.muted}>Mission du jour accomplie : « {active.mission.title} ». Bravo !</Text>
+          <Text style={styles.muted}>{t("completedToday", { title: active.mission.title })}</Text>
         </Card>
       ) : (
         <Card>
-          <Text style={styles.muted}>{REASONS[bloom.todayReason ?? ""] ?? "Aucune mission pour le moment."}</Text>
+          <Text style={styles.muted}>{REASONS[bloom.todayReason ?? ""]?.() ?? t("reasonDefault")}</Text>
         </Card>
       )}
 
@@ -107,22 +106,19 @@ export default function MissionsScreen() {
             act(async () => {
               const drawn = await bloom.drawExtraMission();
               if (drawn) setExtra(drawn);
-              else setMessage("Pas d’autre découverte disponible pour l’instant.");
+              else setMessage(t("noExtra"));
             })
           }
           style={styles.secondary}
         >
           <Ionicons name="shuffle-outline" size={18} color={colors.teal} />
-          <Text style={styles.secondaryText}>Une autre découverte, au hasard</Text>
+          <Text style={styles.secondaryText}>{t("drawExtra")}</Text>
         </Pressable>
       ) : null}
 
-      <Text style={styles.note}>
-        Les missions sont facultatives. Les passer ou les reporter n’a aucune conséquence, et elles ne remplacent jamais
-        une consultation.
-      </Text>
+      <Text style={styles.note}>{t("optionalNote")}</Text>
 
-      <Text style={styles.sectionLabel}>MES MISSIONS ACCOMPLIES</Text>
+      <Text style={styles.sectionLabel}>{t("historyLabel")}</Text>
       {history.data?.missions.filter((mission) => mission.state === "COMPLETED").length ? (
         history.data.missions
           .filter((mission) => mission.state === "COMPLETED")
@@ -142,7 +138,7 @@ export default function MissionsScreen() {
           ))
       ) : (
         <Card>
-          <Text style={styles.muted}>Vos missions accomplies apparaîtront ici.</Text>
+          <Text style={styles.muted}>{t("historyEmpty")}</Text>
         </Card>
       )}
     </Shell>
@@ -155,7 +151,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ScreenHeader eyebrow="MISSIONS" title="Une découverte" accent="à la fois." />
+          <ScreenHeader eyebrow={t("missionsEyebrow")} title={t("missionsTitle")} accent={t("missionsAccent")} />
           {children}
         </ScrollView>
       </SafeAreaView>
@@ -208,14 +204,14 @@ function ActiveMission({
       {!started ? (
         <View style={styles.actions}>
           <Pressable accessibilityRole="button" onPress={onAccept} style={styles.primary}>
-            <Text style={styles.primaryText}>Commencer</Text>
+            <Text style={styles.primaryText}>{t("start")}</Text>
           </Pressable>
           <View style={styles.actionRow}>
             <Pressable accessibilityRole="button" onPress={onPostpone} style={styles.ghost}>
-              <Text style={styles.ghostText}>Plus tard</Text>
+              <Text style={styles.ghostText}>{t("later")}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={onSkip} style={styles.ghost}>
-              <Text style={styles.ghostText}>Passer</Text>
+              <Text style={styles.ghostText}>{t("skip")}</Text>
             </Pressable>
           </View>
         </View>
@@ -250,9 +246,7 @@ function ActiveMission({
                   })}
                 </View>
               ))}
-              <Text style={styles.note}>
-                Pas de piège : si une réponse n’est pas juste, la fiche vous explique pourquoi et vous pouvez réessayer.
-              </Text>
+              <Text style={styles.note}>{t("quizNote")}</Text>
             </View>
           ) : null}
 
@@ -283,14 +277,14 @@ function ActiveMission({
             >
               <Text style={styles.primaryText}>
                 {remaining > 0
-                  ? `Prenez le temps de lire (${remaining} s)`
+                  ? t("readTimer", { seconds: remaining })
                   : completion.type === "self_report"
-                    ? "C’est fait"
-                    : "Terminer la mission"}
+                    ? t("done")
+                    : t("finish")}
               </Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={onSkip} style={styles.ghost}>
-              <Text style={styles.ghostText}>Passer cette mission</Text>
+              <Text style={styles.ghostText}>{t("skipThis")}</Text>
             </Pressable>
           </View>
         </View>
@@ -307,15 +301,15 @@ function RewardReveal({ reward, onClose }: { reward: GrantedReward; onClose: () 
       {object && reward.outcome.type === "object" ? (
         <>
           <Text style={[styles.rewardRarity, { color: RARITY_COLORS[reward.outcome.rarity] }]}>
-            {RARITY_LABELS[reward.outcome.rarity]}
+            {rarityLabel(reward.outcome.rarity)}
           </Text>
-          <Text style={styles.rewardTitle}>{object.name} rejoint votre jardin</Text>
-          <Text style={styles.rewardText}>{object.description}</Text>
+          <Text style={styles.rewardTitle}>{t("rewardJoins", { name: objectName(object.slug) })}</Text>
+          <Text style={styles.rewardText}>{objectDescription(object.slug)}</Text>
         </>
       ) : (
         <>
-          <Text style={styles.rewardTitle}>Vous possédez déjà toute la collection !</Text>
-          <Text style={styles.rewardText}>Une nouvelle fiche de Bloom Academy vous attend.</Text>
+          <Text style={styles.rewardTitle}>{t("rewardAllOwned")}</Text>
+          <Text style={styles.rewardText}>{t("rewardAcademy")}</Text>
         </>
       )}
       <View style={styles.actionRow}>
@@ -324,10 +318,10 @@ function RewardReveal({ reward, onClose }: { reward: GrantedReward; onClose: () 
           onPress={() => router.push("/(tabs)/garden" as Href)}
           style={styles.primarySmall}
         >
-          <Text style={styles.primaryText}>Voir mon jardin</Text>
+          <Text style={styles.primaryText}>{t("seeGarden")}</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={onClose} style={styles.ghost}>
-          <Text style={styles.ghostText}>Fermer</Text>
+          <Text style={styles.ghostText}>{t("close")}</Text>
         </Pressable>
       </View>
     </Card>

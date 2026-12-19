@@ -3,11 +3,13 @@ import { useEffect, useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/content-reader";
-import { RARITY_COLORS, RARITY_LABELS } from "@/components/garden/rarity";
+import { RARITY_COLORS, rarityLabel } from "@/components/garden/rarity";
 import { Card, DecorativeBackdrop, Page } from "@/components/ui";
 import { COLLECTIONS, GARDEN_OBJECTS, isRewardable } from "@/shared/catalog";
 import { useBloom } from "@/src/state/bloom-context";
 import { colors } from "@/src/theme/colors";
+import { tBloom as t } from "@/src/i18n/texts/bloom";
+import { collectionDescription, collectionName, objectDescription, objectName } from "@/src/i18n/texts/catalog";
 
 /**
  * Collections: decorative and educational. Every object can be won by every
@@ -34,17 +36,16 @@ export default function CollectionsScreen() {
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe}>
         <ScrollView contentContainerStyle={styles.content}>
-          <ScreenHeader eyebrow="COLLECTIONS" title="Vos trésors" accent="botaniques." />
-          <Text style={styles.intro}>
-            Chaque objet peut être découvert par toutes les utilisatrices. Les collections sont décoratives : elles ne
-            disent rien de votre santé ni de votre situation.
-          </Text>
+          <ScreenHeader
+            eyebrow={t("collectionsEyebrow")}
+            title={t("collectionsTitle")}
+            accent={t("collectionsAccent")}
+          />
+          <Text style={styles.intro}>{t("collectionsIntro")}</Text>
 
           {!bloom.snapshot ? (
             <Card>
-              <Text style={styles.muted}>
-                Activez votre jardin Bloom depuis l’onglet Jardin pour voir vos collections.
-              </Text>
+              <Text style={styles.muted}>{t("activateFirst")}</Text>
             </Card>
           ) : (
             COLLECTIONS.map((collection) => {
@@ -57,13 +58,13 @@ export default function CollectionsScreen() {
                 <View key={collection.slug} style={styles.collection}>
                   <View style={styles.collectionHeader}>
                     <Text accessibilityRole="header" style={styles.collectionTitle}>
-                      {collection.name}
+                      {collectionName(collection.slug)}
                     </Text>
                     <Text style={styles.count}>
                       {unlocked} / {items.length}
                     </Text>
                   </View>
-                  <Text style={styles.muted}>{collection.description}</Text>
+                  <Text style={styles.muted}>{collectionDescription(collection.slug)}</Text>
                   <View
                     accessibilityRole="progressbar"
                     accessibilityValue={{ min: 0, max: items.length, now: unlocked }}
@@ -79,8 +80,11 @@ export default function CollectionsScreen() {
                           key={object.slug}
                           accessibilityLabel={
                             has
-                              ? `${object.name}, ${RARITY_LABELS[object.rarity]}, débloqué`
-                              : `Objet ${RARITY_LABELS[object.rarity]} à découvrir`
+                              ? t("unlockedLabel", {
+                                  name: objectName(object.slug),
+                                  rarity: rarityLabel(object.rarity),
+                                })
+                              : t("lockedLabel", { rarity: rarityLabel(object.rarity) })
                           }
                           style={[styles.item, !has && styles.itemLocked]}
                         >
@@ -90,10 +94,10 @@ export default function CollectionsScreen() {
                             color={has ? colors.roseDeep : colors.muted}
                           />
                           <Text style={[styles.rarity, { color: RARITY_COLORS[object.rarity] }]}>
-                            {RARITY_LABELS[object.rarity]}
+                            {rarityLabel(object.rarity)}
                           </Text>
-                          <Text style={styles.itemName}>{has ? object.name : "À découvrir"}</Text>
-                          {has ? <Text style={styles.itemDescription}>{object.description}</Text> : null}
+                          <Text style={styles.itemName}>{has ? objectName(object.slug) : t("toDiscover")}</Text>
+                          {has ? <Text style={styles.itemDescription}>{objectDescription(object.slug)}</Text> : null}
                         </View>
                       );
                     })}

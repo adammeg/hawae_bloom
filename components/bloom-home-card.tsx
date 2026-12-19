@@ -2,12 +2,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, type Href } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { GardenView } from "@/components/garden/garden-view";
-import { RARITY_LABELS } from "@/components/garden/rarity";
+import { rarityLabel } from "@/components/garden/rarity";
 import { CATEGORY_LABELS } from "@/components/life-stage-settings";
 import { Card, SectionTitle } from "@/components/ui";
 import { GARDEN_OBJECTS_BY_SLUG } from "@/shared/catalog";
 import { useBloom } from "@/src/state/bloom-context";
 import { colors } from "@/src/theme/colors";
+import { tBloom as t } from "@/src/i18n/texts/bloom";
+import { objectName } from "@/src/i18n/texts/catalog";
 
 /**
  * Home screen entry to Bloom: compact garden preview, today's mission,
@@ -22,15 +24,15 @@ export function BloomHomeCard() {
   if (bloom.status === "not_linked" || !bloom.snapshot) {
     return (
       <View style={styles.section}>
-        <SectionTitle title="Mon jardin secret" />
+        <SectionTitle title={t("homeTitle")} />
         <Pressable accessibilityRole="button" onPress={openGarden}>
           <Card style={styles.row}>
             <View style={styles.icon}>
               <Ionicons name="leaf" size={22} color={colors.teal} />
             </View>
             <View style={styles.flex}>
-              <Text style={styles.title}>Un jardin qui grandit avec vous</Text>
-              <Text style={styles.text}>Découvrez une information santé par jour et faites pousser votre jardin.</Text>
+              <Text style={styles.title}>{t("homeIntroTitle")}</Text>
+              <Text style={styles.text}>{t("homeIntroText")}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.muted} />
           </Card>
@@ -45,9 +47,9 @@ export function BloomHomeCard() {
 
   return (
     <View style={styles.section}>
-      <SectionTitle title="Mon jardin secret" />
+      <SectionTitle title={t("homeTitle")} />
       <Card style={styles.card}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Ouvrir mon jardin" onPress={openGarden}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t("openGarden")} onPress={openGarden}>
           <View pointerEvents="none">
             <GardenView
               compact
@@ -61,10 +63,11 @@ export function BloomHomeCard() {
         </Pressable>
         <View style={styles.progress}>
           <Text style={styles.text}>
-            {bloom.snapshot.completedMissions} mission{bloom.snapshot.completedMissions > 1 ? "s" : ""} ·{" "}
-            {bloom.snapshot.garden.items.length} éléments · {bloom.snapshot.garden.unlockedZones.length} zone
-            {bloom.snapshot.garden.unlockedZones.length > 1 ? "s" : ""} ouverte
-            {bloom.snapshot.garden.unlockedZones.length > 1 ? "s" : ""}
+            {t("homeProgress", {
+              missions: bloom.snapshot.completedMissions,
+              items: bloom.snapshot.garden.items.length,
+              zones: bloom.snapshot.garden.unlockedZones.length,
+            })}
           </Text>
         </View>
 
@@ -75,16 +78,18 @@ export function BloomHomeCard() {
             color={colors.roseDeep}
           />
           <View style={styles.flex}>
-            <Text style={styles.label}>MISSION DU JOUR</Text>
+            <Text style={styles.label}>{t("todayLabel")}</Text>
             <Text style={styles.title}>
               {today
                 ? today.state === "COMPLETED"
-                  ? `Accomplie : ${today.mission.title}`
+                  ? t("homeCompleted", { title: today.mission.title })
                   : today.mission.title
-                : "Voir les missions disponibles"}
+                : t("homeSeeMissions")}
             </Text>
             {today && today.state !== "COMPLETED" ? (
-              <Text style={styles.text}>{CATEGORY_LABELS[today.mission.category]} · facultative</Text>
+              <Text style={styles.text}>
+                {CATEGORY_LABELS[today.mission.category]} · {t("optional")}
+              </Text>
             ) : null}
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
@@ -94,14 +99,15 @@ export function BloomHomeCard() {
           <View style={styles.reward}>
             <Ionicons name="sparkles" size={18} color="#C9A84C" />
             <Text style={styles.text}>
-              Dernière découverte : <Text style={styles.strong}>{rewardObject.name}</Text> (
-              {RARITY_LABELS[reward.rarity].toLowerCase()})
+              {t("lastDiscovery")}
+              <Text style={styles.strong}>{objectName(rewardObject.slug)}</Text> (
+              {rarityLabel(reward.rarity).toLowerCase()})
             </Text>
           </View>
         ) : null}
 
         <Pressable accessibilityRole="button" onPress={openGarden} style={styles.open}>
-          <Text style={styles.openText}>Ouvrir mon jardin</Text>
+          <Text style={styles.openText}>{t("openGarden")}</Text>
           <Ionicons name="arrow-forward" size={16} color={colors.paper} />
         </Pressable>
       </Card>

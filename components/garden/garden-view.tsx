@@ -3,6 +3,7 @@ import { Component, useEffect, useState, type ReactNode } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 import type { GardenState } from "@/shared/garden/engine";
 import { getLocalValue, setLocalValue } from "@/src/lib/local-storage";
+import { tGarden as t } from "@/src/i18n/texts/garden";
 import { colors } from "@/src/theme/colors";
 import { AMBIENCES, ambienceAt, type AmbiencePhase } from "./garden-ambience";
 import { GardenCanvas, isThreeDSupported } from "./garden-canvas";
@@ -125,18 +126,20 @@ export function GardenView(props: Props) {
       </View>
 
       {showThreeD && !props.compact ? (
-        <Text style={styles.ambience}>
-          Ambiance : {ambience.label.toLowerCase()}, elle suit l’heure de votre journée.
-        </Text>
+        <Text style={styles.ambience}>{t("ambience", { name: t(`ambience_${ambience.phase}`) })}</Text>
       ) : null}
       {!props.compact ? (
         <View style={styles.controls}>
           {showThreeD ? (
             <>
-              <Control icon="refresh" label="Tourner à gauche" onPress={() => setAzimuth((value) => value - 45)} flip />
-              <Control icon="refresh" label="Tourner à droite" onPress={() => setAzimuth((value) => value + 45)} />
-              <Control icon="remove" label="Dézoomer" onPress={() => setZoom((value) => Math.max(0.8, value - 0.2))} />
-              <Control icon="add" label="Zoomer" onPress={() => setZoom((value) => Math.min(2.6, value + 0.2))} />
+              <Control icon="refresh" label={t("rotateLeft")} onPress={() => setAzimuth((value) => value - 45)} flip />
+              <Control icon="refresh" label={t("rotateRight")} onPress={() => setAzimuth((value) => value + 45)} />
+              <Control
+                icon="remove"
+                label={t("zoomOut")}
+                onPress={() => setZoom((value) => Math.max(0.8, value - 0.2))}
+              />
+              <Control icon="add" label={t("zoomIn")} onPress={() => setZoom((value) => Math.min(2.6, value + 0.2))} />
             </>
           ) : null}
           {!failed ? (
@@ -146,7 +149,7 @@ export function GardenView(props: Props) {
               style={styles.toggle}
             >
               <Ionicons name={mode === "3d" ? "grid-outline" : "cube-outline"} size={16} color={colors.teal} />
-              <Text style={styles.toggleText}>{mode === "3d" ? "Vue plan" : "Vue 3D"}</Text>
+              <Text style={styles.toggleText}>{mode === "3d" ? t("planView") : t("view3d")}</Text>
             </Pressable>
           ) : null}
           {showThreeD ? (
@@ -157,14 +160,12 @@ export function GardenView(props: Props) {
               style={[styles.toggle, economy && styles.toggleActive]}
             >
               <Ionicons name="battery-half-outline" size={16} color={economy ? colors.paper : colors.teal} />
-              <Text style={[styles.toggleText, economy && styles.toggleTextActive]}>Économie</Text>
+              <Text style={[styles.toggleText, economy && styles.toggleTextActive]}>{t("economy")}</Text>
             </Pressable>
           ) : null}
         </View>
       ) : null}
-      {failed && !props.compact ? (
-        <Text style={styles.note}>La vue 3D n’est pas disponible sur cet appareil : le jardin s’affiche en plan.</Text>
-      ) : null}
+      {failed && !props.compact ? <Text style={styles.note}>{t("no3d")}</Text> : null}
     </View>
   );
 }

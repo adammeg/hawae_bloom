@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, OfflineError } from "@/src/lib/api-client";
+import { tBloom as t } from "@/src/i18n/texts/bloom";
 
 /** Loads an API resource with loading / error states (French messages). */
 export function useApiResource<T>(path: string | null) {
@@ -21,12 +22,12 @@ export function useApiResource<T>(path: string | null) {
         if (!active) return;
         setError(
           reason instanceof OfflineError
-            ? "Hors connexion : réessayez quand le réseau sera revenu."
+            ? t("errorOffline")
             : reason instanceof ApiError && reason.status === 404
-              ? "Ce contenu n'est pas disponible."
+              ? t("errorNotFound")
               : reason instanceof ApiError && reason.status === 401
-                ? "Activez votre jardin Bloom pour accéder à ce contenu."
-                : "Chargement impossible. Réessayez.",
+                ? t("errorUnauthorized")
+                : t("errorLoading"),
         );
       })
       .finally(() => {

@@ -4,12 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GardenView } from "@/components/garden/garden-view";
-import { RARITY_COLORS, RARITY_LABELS } from "@/components/garden/rarity";
+import { RARITY_COLORS, rarityLabel } from "@/components/garden/rarity";
 import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
-import { COLLECTIONS, GARDEN_OBJECTS_BY_SLUG } from "@/shared/catalog";
+import { GARDEN_OBJECTS_BY_SLUG } from "@/shared/catalog";
 import { growthStage, ZONES, type GardenOperation, type Rotation } from "@/shared/garden/engine";
 import { newItemId } from "@/src/lib/garden-sync";
 import { useBloom } from "@/src/state/bloom-context";
+import { collectionName, objectDescription, objectName, zoneName } from "@/src/i18n/texts/catalog";
+import { tGarden as t } from "@/src/i18n/texts/garden";
 import { colors } from "@/src/theme/colors";
 
 type Placing = { kind: "new"; objectSlug: string } | { kind: "move"; itemId: string } | null;
@@ -39,19 +41,16 @@ export default function GardenScreen() {
       setMessage(done);
       track("garden_interaction");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Action impossible.");
+      setMessage(error instanceof Error ? error.message : t("actionFailed"));
     }
   }
 
   function onSelectCell(x: number, z: number) {
     if (!placing) return;
     if (placing.kind === "new")
-      void run(
-        [{ type: "place", itemId: newItemId(), objectSlug: placing.objectSlug, x, z, rotation: 0 }],
-        "Ajouté à votre jardin.",
-      );
+      void run([{ type: "place", itemId: newItemId(), objectSlug: placing.objectSlug, x, z, rotation: 0 }], t("added"));
     else if (selected)
-      void run([{ type: "move", itemId: placing.itemId, x, z, rotation: selected.rotation }], "Déplacé.");
+      void run([{ type: "move", itemId: placing.itemId, x, z, rotation: selected.rotation }], t("moved"));
     setPlacing(null);
   }
 
@@ -64,26 +63,24 @@ export default function GardenScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Eyebrow>MON JARDIN SECRET</Eyebrow>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text accessibilityRole="header" style={styles.title}>
-            Un jardin qui grandit{`\n`}avec <Text style={styles.accent}>vous.</Text>
+            {t("titleStart")}
+            <Text style={styles.accent}>{t("titleAccent")}</Text>
           </Text>
-          <Text style={styles.subtitle}>Il reflète vos découvertes et vos missions, jamais votre état de santé.</Text>
+          <Text style={styles.subtitle}>{t("subtitle")}</Text>
 
           {bloom.status === "unavailable" ? (
             <Card style={styles.notice}>
               <Ionicons name="leaf-outline" size={22} color={colors.teal} />
-              <Text style={styles.noticeText}>
-                Le jardin Bloom n’est pas encore connecté sur cette version de l’application. Toutes vos fonctions de
-                suivi restent disponibles.
-              </Text>
+              <Text style={styles.noticeText}>{t("unavailable")}</Text>
             </Card>
           ) : bloom.status === "not_linked" ? (
             <ActivateGarden />
           ) : !snapshot ? (
             <View style={styles.loading}>
               <ActivityIndicator color={colors.rose} />
-              <Text style={styles.noticeText}>Votre jardin se prépare…</Text>
+              <Text style={styles.noticeText}>{t("preparing")}</Text>
             </View>
           ) : (
             <>
@@ -91,10 +88,8 @@ export default function GardenScreen() {
                 <View accessibilityRole="alert" style={styles.offline}>
                   <Ionicons name="cloud-offline-outline" size={18} color={colors.ink} />
                   <Text style={styles.offlineText}>
-                    Hors connexion.{" "}
-                    {bloom.queue.length
-                      ? `${bloom.queue.length} changement(s) seront synchronisés.`
-                      : "Votre jardin sera mis à jour au retour du réseau."}
+                    {t("offline")}{" "}
+                    {bloom.queue.length ? t("offlineQueued", { count: bloom.queue.length }) : t("offlineLater")}
                   </Text>
                 </View>
               ) : null}
@@ -105,19 +100,17 @@ export default function GardenScreen() {
               ) : null}
 
               <View style={styles.stats}>
-                <Stat value={snapshot.completedMissions} label="missions accomplies" />
-                <Stat value={snapshot.garden.items.length} label="éléments plantés" />
-                <Stat value={`${snapshot.garden.unlockedZones.length}/${ZONES.length}`} label="zones ouvertes" />
+                <Stat value={snapshot.completedMissions} label={t("statMissions")} />
+                <Stat value={snapshot.garden.items.length} label={t("statItems")} />
+                <Stat value={`${snapshot.garden.unlockedZones.length}/${ZONES.length}`} label={t("statZones")} />
               </View>
 
               {placing ? (
                 <View style={styles.placingBanner}>
                   <Ionicons name="hand-left-outline" size={18} color={colors.ink} />
-                  <Text style={styles.placingText}>
-                    Touchez une case rose pour {placing.kind === "new" ? "planter" : "déplacer"}.
-                  </Text>
+                  <Text style={styles.placingText}>{placing.kind === "new" ? t("placingNew") : t("placingMove")}</Text>
                   <Pressable accessibilityRole="button" onPress={() => setPlacing(null)} hitSlop={8}>
-                    <Text style={styles.cancel}>Annuler</Text>
+                    <Text style={styles.cancel}>{t("cancel")}</Text>
                   </Pressable>
                 </View>
               ) : null}
@@ -145,17 +138,17 @@ export default function GardenScreen() {
                   <View style={styles.selectionHeader}>
                     <View style={styles.selectionCopy}>
                       <Text style={[styles.rarity, { color: RARITY_COLORS[selectedObject.rarity] }]}>
-                        {RARITY_LABELS[selectedObject.rarity]}
-                        {selectedObject.collection
-                          ? ` · ${COLLECTIONS.find((collection) => collection.slug === selectedObject.collection)?.name}`
-                          : ""}
+                        {rarityLabel(selectedObject.rarity)}
+                        {selectedObject.collection ? ` · ${collectionName(selectedObject.collection)}` : ""}
                       </Text>
-                      <Text style={styles.selectionTitle}>{selectedObject.name}</Text>
-                      <Text style={styles.selectionText}>{selectedObject.description}</Text>
+                      <Text style={styles.selectionTitle}>{objectName(selectedObject.slug)}</Text>
+                      <Text style={styles.selectionText}>{objectDescription(selectedObject.slug)}</Text>
                       {selectedObject.growthStages > 1 ? (
                         <Text style={styles.growth}>
-                          Croissance : étape {growthStage(selected, selectedObject, new Date()) + 1} sur{" "}
-                          {selectedObject.growthStages}
+                          {t("growth", {
+                            stage: growthStage(selected, selectedObject, new Date()) + 1,
+                            total: selectedObject.growthStages,
+                          })}
                         </Text>
                       ) : null}
                     </View>
@@ -163,7 +156,7 @@ export default function GardenScreen() {
                   <View style={styles.actions}>
                     <Action
                       icon="refresh"
-                      label="Tourner"
+                      label={t("rotate")}
                       onPress={() =>
                         void run(
                           [
@@ -175,20 +168,20 @@ export default function GardenScreen() {
                               rotation: ((selected.rotation + 90) % 360) as Rotation,
                             },
                           ],
-                          "Tourné.",
+                          t("rotated"),
                         )
                       }
                     />
                     <Action
                       icon="move"
-                      label="Déplacer"
+                      label={t("move")}
                       onPress={() => setPlacing({ kind: "move", itemId: selected.id })}
                     />
                     <Action
                       icon="archive-outline"
-                      label="Ranger"
+                      label={t("store")}
                       onPress={() => {
-                        void run([{ type: "store", itemId: selected.id }], "Rangé dans l’inventaire.");
+                        void run([{ type: "store", itemId: selected.id }], t("stored"));
                         setSelectedItemId(null);
                       }}
                     />
@@ -196,7 +189,7 @@ export default function GardenScreen() {
                 </Card>
               ) : null}
 
-              <Text style={styles.sectionLabel}>MON INVENTAIRE</Text>
+              <Text style={styles.sectionLabel}>{t("inventory")}</Text>
               {Object.keys(snapshot.inventory).length ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.inventory}>
                   {Object.entries(snapshot.inventory).map(([slug, quantity]) => {
@@ -207,7 +200,11 @@ export default function GardenScreen() {
                       <Pressable
                         key={slug}
                         accessibilityRole="button"
-                        accessibilityLabel={`${object.name}, ${quantity} en stock. ${object.kind === "seed" ? "Planter" : "Placer"}`}
+                        accessibilityLabel={t("inStock", {
+                          name: objectName(slug),
+                          count: quantity,
+                          action: object.kind === "seed" ? t("plant") : t("place"),
+                        })}
                         onPress={() => {
                           setSelectedItemId(null);
                           setPlacing(active ? null : { kind: "new", objectSlug: slug });
@@ -215,11 +212,11 @@ export default function GardenScreen() {
                         style={[styles.inventoryItem, active && styles.inventoryActive]}
                       >
                         <Text style={[styles.inventoryRarity, { color: RARITY_COLORS[object.rarity] }]}>
-                          {RARITY_LABELS[object.rarity]}
+                          {rarityLabel(object.rarity)}
                         </Text>
-                        <Text style={styles.inventoryName}>{object.name}</Text>
+                        <Text style={styles.inventoryName}>{objectName(slug)}</Text>
                         <Text style={styles.inventoryMeta}>
-                          × {quantity} · {object.kind === "seed" ? "Planter" : "Placer"}
+                          × {quantity} · {object.kind === "seed" ? t("plant") : t("place")}
                         </Text>
                       </Pressable>
                     );
@@ -227,13 +224,11 @@ export default function GardenScreen() {
                 </ScrollView>
               ) : (
                 <Card>
-                  <Text style={styles.noticeText}>
-                    Votre inventaire est vide. Les missions vous offrent de nouvelles graines et décorations.
-                  </Text>
+                  <Text style={styles.noticeText}>{t("inventoryEmpty")}</Text>
                 </Card>
               )}
 
-              <Text style={styles.sectionLabel}>ZONES DU JARDIN</Text>
+              <Text style={styles.sectionLabel}>{t("zones")}</Text>
               <Card>
                 {ZONES.map((zone) => {
                   const open = snapshot.garden.unlockedZones.includes(zone.id);
@@ -244,9 +239,9 @@ export default function GardenScreen() {
                         size={17}
                         color={open ? colors.teal : colors.muted}
                       />
-                      <Text style={styles.zoneName}>{zone.name}</Text>
+                      <Text style={styles.zoneName}>{zoneName(zone.id)}</Text>
                       <Text style={styles.zoneMeta}>
-                        {open ? "Ouverte" : `S’ouvre après ${zone.unlockAtMissions} missions`}
+                        {open ? t("zoneOpen") : t("zoneOpensAfter", { count: zone.unlockAtMissions })}
                       </Text>
                     </View>
                   );
@@ -256,24 +251,14 @@ export default function GardenScreen() {
           )}
 
           <View style={styles.links}>
-            <LinkCard
-              icon="flag-outline"
-              title="Missions"
-              text="La mission du jour et vos découvertes"
-              href="/missions"
-            />
+            <LinkCard icon="flag-outline" title={t("linkMissions")} text={t("linkMissionsText")} href="/missions" />
             <LinkCard
               icon="albums-outline"
-              title="Collections"
-              text="Objets débloqués et à découvrir"
+              title={t("linkCollections")}
+              text={t("linkCollectionsText")}
               href="/collections"
             />
-            <LinkCard
-              icon="school-outline"
-              title="Bloom Academy"
-              text="Fiches santé relues par des professionnelles"
-              href="/academy"
-            />
+            <LinkCard icon="school-outline" title={t("linkAcademy")} text={t("linkAcademyText")} href="/academy" />
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -292,7 +277,7 @@ function ActivateGarden() {
     try {
       await bloom.link(password);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Activation impossible. Vérifiez votre connexion.");
+      setError(reason instanceof Error ? reason.message : t("activateFailed"));
     } finally {
       setBusy(false);
     }
@@ -300,18 +285,15 @@ function ActivateGarden() {
   return (
     <Card style={styles.activate}>
       <Ionicons name="leaf" size={28} color={colors.teal} />
-      <Text style={styles.activateTitle}>Activez votre jardin Bloom</Text>
-      <Text style={styles.noticeText}>
-        Votre jardin est enregistré en ligne pour ne jamais être perdu. Il utilise votre compte habituel : confirmez
-        simplement votre mot de passe. Aucune donnée de santé n’est envoyée.
-      </Text>
+      <Text style={styles.activateTitle}>{t("activateTitle")}</Text>
+      <Text style={styles.noticeText}>{t("activateText")}</Text>
       <TextInput
-        accessibilityLabel="Mot de passe"
+        accessibilityLabel={t("password")}
         value={password}
         onChangeText={setPassword}
         secureTextEntry
         autoCapitalize="none"
-        placeholder="Votre mot de passe"
+        placeholder={t("passwordPlaceholder")}
         placeholderTextColor={colors.muted}
         style={styles.input}
         onSubmitEditing={() => void activate()}
@@ -327,7 +309,7 @@ function ActivateGarden() {
         onPress={() => void activate()}
         style={[styles.primary, (busy || password.length < 8) && styles.disabled]}
       >
-        {busy ? <ActivityIndicator color={colors.paper} /> : <Text style={styles.primaryText}>Activer mon jardin</Text>}
+        {busy ? <ActivityIndicator color={colors.paper} /> : <Text style={styles.primaryText}>{t("activate")}</Text>}
       </Pressable>
     </Card>
   );

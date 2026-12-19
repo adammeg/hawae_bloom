@@ -4,6 +4,8 @@ import { GARDEN_OBJECTS_BY_SLUG } from "@/shared/catalog";
 import { GRID_SIZE, zoneAt, type GardenState } from "@/shared/garden/engine";
 import type { ObjectKind } from "@/shared/types";
 import { colors } from "@/src/theme/colors";
+import { objectName, zoneName } from "@/src/i18n/texts/catalog";
+import { tGarden as t } from "@/src/i18n/texts/garden";
 
 /**
  * 2D plan of the garden: the fallback when 3D is unavailable (and an
@@ -39,7 +41,7 @@ export function GardenPlan({
 }) {
   const byCell = new Map(garden.items.map((item) => [`${item.x}:${item.z}`, item]));
   return (
-    <View accessibilityLabel="Plan du jardin" style={styles.grid}>
+    <View accessibilityLabel={t("planLabel")} style={styles.grid}>
       {Array.from({ length: GRID_SIZE }, (_, z) => (
         <View key={z} style={styles.row}>
           {Array.from({ length: GRID_SIZE }, (_, x) => {
@@ -50,10 +52,14 @@ export function GardenPlan({
             const selectable = Boolean(item) || (placing && open);
             const label =
               item && object
-                ? `${object.name}, case ${x + 1}-${z + 1}`
+                ? t("cellItem", { name: objectName(object.slug), x: x + 1, z: z + 1 })
                 : open
-                  ? `Case libre ${x + 1}-${z + 1}${zone ? `, ${zone.name}` : ""}`
-                  : `Zone fermée${zone ? ` : ${zone.name}` : ""}`;
+                  ? zone
+                    ? t("cellFreeZone", { x: x + 1, z: z + 1, zone: zoneName(zone.id) })
+                    : t("cellFree", { x: x + 1, z: z + 1 })
+                  : zone
+                    ? t("cellLockedZone", { zone: zoneName(zone.id) })
+                    : t("cellLocked");
             const cellStyle = [
               styles.cell,
               !open && styles.locked,
