@@ -15,11 +15,12 @@ import { useCycle, type CycleSettings } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tHome as t } from "@/src/i18n/texts/home";
 
 export default function HomeScreen() {
   const { settings } = useCycle();
   const { data, toggleReminder } = usePatientData();
-  const displayName = settings.firstName || "vous";
+  const displayName = settings.firstName || t("you");
   const modeContent = CARE_MODE_CONTENT[settings.careMode];
   const tips = tipsForMode(settings.careMode, settings.pregnancyTrimester);
   const featuredTip = tips.find((tip) => tip.featured) ?? tips[0];
@@ -43,7 +44,7 @@ export default function HomeScreen() {
             <BrandMark />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Ouvrir mon profil"
+              accessibilityLabel={t("openProfile")}
               onPress={() => router.push("/(tabs)/profile")}
               style={styles.avatar}
             >
@@ -52,7 +53,7 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.welcome}>
-            <Eyebrow>BONJOUR {displayName.toUpperCase()}</Eyebrow>
+            <Eyebrow>{t("hello", { name: displayName.toUpperCase() })}</Eyebrow>
             <Text style={styles.title}>
               {modeContent.title.split(",")[0]},{`\n`}
               <Text style={styles.titleRose}>{modeContent.title.split(",").slice(1).join(",").trim()}</Text>
@@ -65,12 +66,10 @@ export default function HomeScreen() {
               <Ionicons name="sunny-outline" size={21} color={colors.gold} />
             </View>
             <View style={styles.dayCopy}>
-              <Text style={styles.dayEyebrow}>VOTRE JOURNÉE</Text>
+              <Text style={styles.dayEyebrow}>{t("yourDay")}</Text>
               <Text style={styles.dayTitle}>{dayLabel.charAt(0).toUpperCase() + dayLabel.slice(1)}</Text>
             </View>
-            <Text style={styles.dayCount}>
-              {remainingReminders} rappel{remainingReminders > 1 ? "s" : ""}
-            </Text>
+            <Text style={styles.dayCount}>{t("reminders", { count: remainingReminders })}</Text>
           </View>
 
           <ModeHero settings={settings} />
@@ -78,7 +77,7 @@ export default function HomeScreen() {
           <BloomHomeCard />
 
           <View style={styles.section}>
-            <SectionTitle title="Prochain rendez-vous" />
+            <SectionTitle title={t("nextAppointment")} />
             {nextAppointment ? (
               <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/appointments")}>
                 <Card style={styles.nextAppointment}>
@@ -104,7 +103,7 @@ export default function HomeScreen() {
             ) : (
               <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/appointments")}>
                 <Card style={styles.emptyAppointment}>
-                  <Text style={styles.emptyAppointmentText}>Aucun rendez-vous à venir · en prendre un</Text>
+                  <Text style={styles.emptyAppointmentText}>{t("noAppointment")}</Text>
                 </Card>
               </Pressable>
             )}
@@ -112,9 +111,9 @@ export default function HomeScreen() {
 
           <View style={styles.section}>
             <View style={styles.sectionHeading}>
-              <SectionTitle title="Rappels du jour" />
+              <SectionTitle title={t("todayReminders")} />
               <Pressable accessibilityRole="button" onPress={() => router.push("/reminders")}>
-                <Text style={styles.manageReminders}>Gérer</Text>
+                <Text style={styles.manageReminders}>{t("manage")}</Text>
               </Pressable>
             </View>
             <Card style={styles.remindersCard}>
@@ -148,7 +147,7 @@ export default function HomeScreen() {
                   style={styles.emptyReminder}
                 >
                   <Ionicons name="add-circle-outline" size={19} color={colors.teal} />
-                  <Text style={styles.emptyReminderText}>Programmer un rappel</Text>
+                  <Text style={styles.emptyReminderText}>{t("scheduleReminder")}</Text>
                 </Pressable>
               ) : null}
             </Card>
@@ -156,7 +155,7 @@ export default function HomeScreen() {
 
           {featuredTip ? (
             <View style={styles.section}>
-              <SectionTitle title="Votre repère du jour" />
+              <SectionTitle title={t("tipOfDay")} />
               <Card style={styles.tipCard}>
                 <IconBadge
                   name={
@@ -185,7 +184,7 @@ export default function HomeScreen() {
           ) : null}
 
           <View style={styles.section}>
-            <SectionTitle title="Mes essentiels" />
+            <SectionTitle title={t("essentials")} />
             <View style={styles.quickGrid}>
               <Pressable
                 accessibilityRole="button"
@@ -193,8 +192,8 @@ export default function HomeScreen() {
                 style={styles.quickCard}
               >
                 <IconBadge name="medkit-outline" />
-                <Text style={styles.quickTitle}>Trouver une spécialiste</Text>
-                <Text style={styles.quickText}>Gynécologie, obstétrique ou fertilité</Text>
+                <Text style={styles.quickTitle}>{t("findSpecialist")}</Text>
+                <Text style={styles.quickText}>{t("findSpecialistText")}</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -202,10 +201,8 @@ export default function HomeScreen() {
                 style={styles.quickCard}
               >
                 <IconBadge name="sparkles-outline" tone="gold" />
-                <Text style={styles.quickTitle}>Conseils vérifiés</Text>
-                <Text style={styles.quickText}>
-                  Des sources officielles adaptées au mode {modeContent.label.toLowerCase()}
-                </Text>
+                <Text style={styles.quickTitle}>{t("verifiedTips")}</Text>
+                <Text style={styles.quickText}>{t("verifiedTipsText", { mode: modeContent.label.toLowerCase() })}</Text>
               </Pressable>
             </View>
             <View style={[styles.quickGrid, styles.quickGridSecond]}>
@@ -215,8 +212,8 @@ export default function HomeScreen() {
                 style={styles.quickCard}
               >
                 <IconBadge name="git-branch-outline" tone="rose" />
-                <Text style={styles.quickTitle}>Mes parcours de vie</Text>
-                <Text style={styles.quickText}>Grossesse, post-partum, périménopause et ménopause</Text>
+                <Text style={styles.quickTitle}>{t("journeys")}</Text>
+                <Text style={styles.quickText}>{t("journeysText")}</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -224,8 +221,8 @@ export default function HomeScreen() {
                 style={styles.quickCard}
               >
                 <IconBadge name="chatbubble-outline" />
-                <Text style={styles.quickTitle}>Messagerie</Text>
-                <Text style={styles.quickText}>Notes pour votre équipe (démonstration)</Text>
+                <Text style={styles.quickTitle}>{t("messaging")}</Text>
+                <Text style={styles.quickText}>{t("messagingText")}</Text>
               </Pressable>
             </View>
           </View>
@@ -233,16 +230,14 @@ export default function HomeScreen() {
           <Card style={styles.reassurance}>
             <Ionicons name="medical-outline" size={23} color={colors.teal} />
             <View style={styles.reassuranceCopy}>
-              <Text style={styles.reassuranceTitle}>Un accompagnement, pas un diagnostic</Text>
-              <Text style={styles.reassuranceText}>
-                Votre médecin, sage-femme ou centre de PMA reste votre référence pour toute décision médicale.
-              </Text>
+              <Text style={styles.reassuranceTitle}>{t("reassuranceTitle")}</Text>
+              <Text style={styles.reassuranceText}>{t("reassuranceText")}</Text>
             </View>
           </Card>
 
           <View style={styles.lastAction}>
             <ActionButton
-              label="Changer mon mode"
+              label={t("changeMode")}
               icon="options-outline"
               secondary
               onPress={() => router.push("/(tabs)/profile")}
@@ -264,23 +259,25 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
           <Ionicons name="heart" size={36} color={colors.roseDeep} />
         </View>
         <View style={styles.modeCopy}>
-          <Text style={styles.modeLabel}>VOTRE REPÈRE ACTUEL</Text>
+          <Text style={styles.modeLabel}>{t("currentMarker")}</Text>
           <Text style={styles.modeTitle}>
-            {progress ? `${progress.weeks} SA + ${progress.extraDays} j · T${progress.trimester}` : "Grossesse à dater"}
+            {progress
+              ? t("gestationalAge", { weeks: progress.weeks, days: progress.extraDays, trimester: progress.trimester })
+              : t("pregnancyToDate")}
           </Text>
           <Text style={styles.modeText}>
             {!progress
-              ? "Indiquez la date de vos dernières règles pour calculer le terme."
+              ? t("pregnancyNeedsLmp")
               : progress.beyondTerm
-                ? "La datation dépasse 42 SA : mettez-la à jour."
-                : `DPA estimée le ${formatShortDate(progress.estimatedDueDate)}.`}
+                ? t("pregnancyBeyond")
+                : t("dueDate", { date: formatShortDate(progress.estimatedDueDate) })}
           </Text>
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push(needsDating ? "/(tabs)/cycle" : "/(tabs)/tips")}
             style={styles.modeLink}
           >
-            <Text style={styles.modeLinkText}>{needsDating ? "Dater ma grossesse" : "Voir mon suivi"}</Text>
+            <Text style={styles.modeLinkText}>{needsDating ? t("datePregnancy") : t("seeFollowUp")}</Text>
             <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
           </Pressable>
         </View>
@@ -295,11 +292,11 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
           <Ionicons name="flask" size={36} color={colors.roseDeep} />
         </View>
         <View style={styles.modeCopy}>
-          <Text style={styles.modeLabel}>VOTRE PARCOURS</Text>
-          <Text style={styles.modeTitle}>Étape {settings.pmaStage} sur 6</Text>
-          <Text style={styles.modeText}>Bilan, consentement, tentative et suivi : gardez des repères fiables.</Text>
+          <Text style={styles.modeLabel}>{t("yourJourney")}</Text>
+          <Text style={styles.modeTitle}>{t("pmaStep", { stage: settings.pmaStage })}</Text>
+          <Text style={styles.modeText}>{t("pmaText")}</Text>
           <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/tips")} style={styles.modeLink}>
-            <Text style={styles.modeLinkText}>Voir les étapes</Text>
+            <Text style={styles.modeLinkText}>{t("seeSteps")}</Text>
             <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
           </Pressable>
         </View>
@@ -322,17 +319,17 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
           <Ionicons name="flower" size={36} color={colors.roseDeep} />
         </View>
         <View style={styles.modeCopy}>
-          <Text style={styles.modeLabel}>POST-PARTUM</Text>
+          <Text style={styles.modeLabel}>{t("postpartum")}</Text>
           <Text style={styles.modeTitle}>
-            {weeksSinceBirth === 0 ? "Première semaine" : `${weeksSinceBirth} semaine${weeksSinceBirth > 1 ? "s" : ""}`}
+            {weeksSinceBirth === 0 ? t("firstWeek") : t("weeksSinceBirth", { weeks: weeksSinceBirth })}
           </Text>
-          <Text style={styles.modeText}>Récupération, moral et repères : prenez soin de vous aussi.</Text>
+          <Text style={styles.modeText}>{t("postpartumText")}</Text>
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push("/journeys/postpartum" as Href)}
             style={styles.modeLink}
           >
-            <Text style={styles.modeLinkText}>Mon parcours post-partum</Text>
+            <Text style={styles.modeLinkText}>{t("postpartumLink")}</Text>
             <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
           </Pressable>
         </View>
@@ -348,18 +345,16 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
   return (
     <View style={styles.modeHero}>
       <View style={styles.cycleCircle}>
-        <Text style={styles.cycleSmall}>JOUR{"\n"}DU CYCLE</Text>
+        <Text style={styles.cycleSmall}>{t("cycleDayLabel")}</Text>
         <Text style={styles.cycleDay}>{cycleDay}</Text>
-        <Text style={styles.cycleMeta}>sur {cycleLength} jours</Text>
+        <Text style={styles.cycleMeta}>{t("cycleOf", { length: cycleLength })}</Text>
       </View>
       <View style={styles.modeCopy}>
-        <Text style={styles.modeLabel}>PROCHAINES RÈGLES ESTIMÉES</Text>
+        <Text style={styles.modeLabel}>{t("nextPeriod")}</Text>
         <Text style={styles.modeTitle}>{formatShortDate(nextPeriod)}</Text>
-        <Text style={styles.modeText}>
-          Dans environ {daysUntil} jour{daysUntil > 1 ? "s" : ""}.
-        </Text>
+        <Text style={styles.modeText}>{t("inDays", { days: daysUntil })}</Text>
         <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/cycle")} style={styles.modeLink}>
-          <Text style={styles.modeLinkText}>Voir mon calendrier</Text>
+          <Text style={styles.modeLinkText}>{t("seeCalendar")}</Text>
           <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
         </Pressable>
       </View>

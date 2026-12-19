@@ -22,6 +22,7 @@ import { linkServerAccount } from "@/src/lib/api-client";
 import { useCycle } from "@/src/state/cycle-context";
 import { useWipeDevice } from "@/src/state/use-wipe-device";
 import { colors, shadows } from "@/src/theme/colors";
+import { tAuth as t } from "@/src/i18n/texts/auth";
 
 type Mode = "login" | "register";
 
@@ -58,8 +59,7 @@ export default function AuthScreen() {
   }
 
   function confirmWipe() {
-    const message =
-      "Le compte et toutes les données de santé enregistrées sur ce téléphone (cycle, grossesse, PMA, symptômes, mesures, rappels, pièces jointes) seront définitivement supprimés. Cette action est irréversible.";
+    const message = t("wipeText");
     const run = () => {
       void wipeDevice()
         .then(() => {
@@ -67,15 +67,15 @@ export default function AuthScreen() {
           setPassword("");
           setError("");
         })
-        .catch(() => setError("L’effacement a échoué. Réessayez."));
+        .catch(() => setError(t("wipeFailed")));
     };
     if (Platform.OS === "web") {
       if (typeof window !== "undefined" && window.confirm(message)) run();
       return;
     }
-    Alert.alert("Effacer ce téléphone ?", message, [
-      { text: "Annuler", style: "cancel" },
-      { text: "Tout effacer", style: "destructive", onPress: run },
+    Alert.alert(t("wipeQuestion"), message, [
+      { text: t("cancel"), style: "cancel" },
+      { text: t("wipeAll"), style: "destructive", onPress: run },
     ]);
   }
 
@@ -85,19 +85,19 @@ export default function AuthScreen() {
     setError("");
 
     if (mode === "register" && firstName.trim().length < 2) {
-      setError("Indiquez votre prénom.");
+      setError(t("errorFirstName"));
       return;
     }
     if (!EMAIL_PATTERN.test(normalizedEmail)) {
-      setError("Saisissez une adresse e-mail valide.");
+      setError(t("errorEmail"));
       return;
     }
     if (password.length < 8) {
-      setError("Le mot de passe doit contenir au moins 8 caractères.");
+      setError(t("errorPassword"));
       return;
     }
     if (mode === "register" && !privacyChecked) {
-      setError("Acceptez la politique de confidentialité pour créer votre espace.");
+      setError(t("errorPrivacy"));
       return;
     }
 
@@ -128,7 +128,7 @@ export default function AuthScreen() {
         router.replace((settings.onboardingComplete ? "/(tabs)" : "/welcome") as Href);
       }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Une erreur est survenue. Réessayez.");
+      setError(reason instanceof Error ? reason.message : t("errorGeneric"));
     } finally {
       setSubmitting(false);
     }
@@ -148,7 +148,7 @@ export default function AuthScreen() {
               <BrandMark />
               <View style={styles.secureBadge}>
                 <Ionicons name="shield-checkmark" size={14} color={colors.teal} />
-                <Text style={styles.secureText}>ESPACE PRIVÉ</Text>
+                <Text style={styles.secureText}>{t("privateSpace")}</Text>
               </View>
             </View>
 
@@ -157,15 +157,9 @@ export default function AuthScreen() {
             </View>
 
             <View style={styles.panel}>
-              <Text style={styles.eyebrow}>HAWAEMD PATIENTE</Text>
-              <Text style={styles.title}>
-                {mode === "login" ? "Heureuse de vous\nretrouver." : "Créons votre espace\nbien-être."}
-              </Text>
-              <Text style={styles.subtitle}>
-                {mode === "login"
-                  ? "Connectez-vous pour retrouver votre calendrier et vos conseils."
-                  : "Un espace personnel, féminin et confidentiel pour prendre soin de vous."}
-              </Text>
+              <Text style={styles.eyebrow}>{t("eyebrow")}</Text>
+              <Text style={styles.title}>{mode === "login" ? t("loginTitle") : t("registerTitle")}</Text>
+              <Text style={styles.subtitle}>{mode === "login" ? t("loginSubtitle") : t("registerSubtitle")}</Text>
 
               <View style={styles.switcher}>
                 <Pressable
@@ -174,7 +168,7 @@ export default function AuthScreen() {
                   onPress={() => changeMode("login")}
                   style={[styles.switchButton, mode === "login" && styles.switchButtonActive]}
                 >
-                  <Text style={[styles.switchText, mode === "login" && styles.switchTextActive]}>Connexion</Text>
+                  <Text style={[styles.switchText, mode === "login" && styles.switchTextActive]}>{t("login")}</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -183,7 +177,7 @@ export default function AuthScreen() {
                   style={[styles.switchButton, mode === "register" && styles.switchButtonActive]}
                 >
                   <Text style={[styles.switchText, mode === "register" && styles.switchTextActive]}>
-                    Créer un compte
+                    {t("register")}
                   </Text>
                 </Pressable>
               </View>
@@ -191,21 +185,17 @@ export default function AuthScreen() {
               {registrationBlocked ? (
                 <View style={styles.blockedBox}>
                   <Ionicons name="information-circle-outline" size={20} color={colors.teal} />
-                  <Text style={styles.blockedText}>
-                    Un compte existe déjà sur ce téléphone et protège les données qui y sont enregistrées.
-                    Connectez-vous avec ce compte. Pour créer un nouveau compte, il faut d’abord effacer toutes les
-                    données de ce téléphone.
-                  </Text>
+                  <Text style={styles.blockedText}>{t("blocked")}</Text>
                 </View>
               ) : (
                 <>
                   {mode === "register" ? (
                     <AuthField
                       icon="person-outline"
-                      label="PRÉNOM"
+                      label={t("firstNameLabel")}
                       value={firstName}
                       onChangeText={setFirstName}
-                      placeholder="Votre prénom"
+                      placeholder={t("firstNamePlaceholder")}
                       autoCapitalize="words"
                       textContentType="givenName"
                     />
@@ -213,23 +203,23 @@ export default function AuthScreen() {
 
                   <AuthField
                     icon="mail-outline"
-                    label="ADRESSE E-MAIL"
+                    label={t("emailLabel")}
                     value={email}
                     onChangeText={setEmail}
-                    placeholder="vous@exemple.com"
+                    placeholder={t("emailPlaceholder")}
                     autoCapitalize="none"
                     keyboardType="email-address"
                     textContentType="emailAddress"
                   />
 
                   <View style={styles.fieldBlock}>
-                    <Text style={styles.label}>MOT DE PASSE</Text>
+                    <Text style={styles.label}>{t("passwordLabel")}</Text>
                     <View style={[styles.inputWrap, error ? styles.inputWrapError : null]}>
                       <Ionicons name="lock-closed-outline" size={19} color={colors.teal} />
                       <TextInput
                         value={password}
                         onChangeText={setPassword}
-                        placeholder="8 caractères minimum"
+                        placeholder={t("passwordPlaceholder")}
                         placeholderTextColor={colors.muted}
                         secureTextEntry={!showPassword}
                         autoCapitalize="none"
@@ -241,7 +231,7 @@ export default function AuthScreen() {
                       />
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                        accessibilityLabel={showPassword ? t("hidePassword") : t("showPassword")}
                         onPress={() => setShowPassword((value) => !value)}
                         hitSlop={10}
                       >
@@ -259,7 +249,7 @@ export default function AuthScreen() {
                       <Pressable
                         accessibilityRole="checkbox"
                         accessibilityState={{ checked: privacyChecked }}
-                        accessibilityLabel="J’accepte la politique de confidentialité et le traitement de mes données de santé sur ce téléphone"
+                        accessibilityLabel={t("consentLabel")}
                         onPress={() => setPrivacyChecked((value) => !value)}
                         hitSlop={6}
                         style={[styles.checkbox, privacyChecked && styles.checkboxChecked]}
@@ -267,15 +257,15 @@ export default function AuthScreen() {
                         {privacyChecked ? <Ionicons name="checkmark" size={16} color={colors.paper} /> : null}
                       </Pressable>
                       <Text style={styles.consentText}>
-                        J’accepte la{" "}
+                        {t("consentStart")}
                         <Text
                           accessibilityRole="link"
                           onPress={() => router.push("/privacy" as Href)}
                           style={styles.consentLink}
                         >
-                          politique de confidentialité
-                        </Text>{" "}
-                        et le traitement de mes données de santé sur ce téléphone.
+                          {t("consentLink")}
+                        </Text>
+                        {t("consentEnd")}
                       </Text>
                     </View>
                   ) : null}
@@ -297,7 +287,9 @@ export default function AuthScreen() {
                       <ActivityIndicator color={colors.paper} />
                     ) : (
                       <>
-                        <Text style={styles.submitText}>{mode === "login" ? "Me connecter" : "Créer mon espace"}</Text>
+                        <Text style={styles.submitText}>
+                          {mode === "login" ? t("submitLogin") : t("submitRegister")}
+                        </Text>
                         <Ionicons
                           name={mode === "login" ? "arrow-forward" : "sparkles-outline"}
                           size={18}
@@ -312,18 +304,14 @@ export default function AuthScreen() {
 
             {auth.accountExists ? (
               <Pressable accessibilityRole="button" onPress={confirmWipe} style={styles.wipeLink}>
-                <Text style={styles.wipeText}>
-                  {mode === "login"
-                    ? "Mot de passe oublié ? Effacer ce téléphone"
-                    : "Effacer ce téléphone et créer un nouveau compte"}
-                </Text>
+                <Text style={styles.wipeText}>{mode === "login" ? t("forgotWipe") : t("wipeAndRegister")}</Text>
               </Pressable>
             ) : null}
 
             <View style={styles.privacyRow}>
               <Ionicons name="lock-closed-outline" size={15} color={colors.teal} />
               <Text accessibilityRole="link" onPress={() => router.push("/privacy" as Href)} style={styles.privacyText}>
-                Vos données restent chiffrées sur ce téléphone · Confidentialité
+                {t("privacyFooter")}
               </Text>
             </View>
           </ScrollView>

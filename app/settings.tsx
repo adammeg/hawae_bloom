@@ -11,12 +11,14 @@ import { usePatientData } from "@/src/state/patient-data-context";
 import { useNotifications } from "@/src/state/use-notifications";
 import { usePreferences, type ThemeMode } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
+import { AVAILABLE_LANGUAGES, LANGUAGES, SELECTABLE_LANGUAGES, type Language } from "@/src/i18n/core";
+import { tSettings as t } from "@/src/i18n/texts/settings";
 
 const THEMES: { value: ThemeMode; label: string; icon: "sunny-outline" | "moon-outline" | "phone-portrait-outline" }[] =
   [
-    { value: "light", label: "Clair", icon: "sunny-outline" },
-    { value: "dark", label: "Sombre", icon: "moon-outline" },
-    { value: "system", label: "Système", icon: "phone-portrait-outline" },
+    { value: "light", label: t("themeLight"), icon: "sunny-outline" },
+    { value: "dark", label: t("themeDark"), icon: "moon-outline" },
+    { value: "system", label: t("themeSystem"), icon: "phone-portrait-outline" },
   ];
 
 export default function SettingsScreen() {
@@ -29,19 +31,17 @@ export default function SettingsScreen() {
   if (!auth.user) return <Redirect href="/auth" />;
   async function changeTheme(theme: ThemeMode) {
     const result = await preferences.setTheme(theme);
-    if (result === "next-launch")
-      Alert.alert("Thème enregistré", "Il sera appliqué au prochain démarrage de l’application.");
+    if (result === "next-launch") Alert.alert(t("themeSaved"), t("appliedNextLaunch"));
+  }
+  async function changeLanguage(language: Language | "system") {
+    const result = await preferences.setLanguage(language);
+    if (result === "next-launch") Alert.alert(t("languageSaved"), t("appliedNextLaunch"));
   }
   async function toggleNotifications(enabled: boolean) {
     if (!enabled) return notifications.disable();
     const granted = await notifications.enable();
     if (!granted)
-      Alert.alert(
-        "Notifications non autorisées",
-        Platform.OS === "web"
-          ? "Les notifications natives sont disponibles dans l’application mobile."
-          : "Autorisez les notifications dans les réglages du téléphone.",
-      );
+      Alert.alert(t("notificationsDenied"), Platform.OS === "web" ? t("notificationsWeb") : t("notificationsPhone"));
   }
   return (
     <Page>
@@ -50,25 +50,47 @@ export default function SettingsScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Retour"
+            accessibilityLabel={t("back")}
             onPress={() => router.back()}
             style={styles.back}
           >
             <Ionicons name="arrow-back" size={20} color={colors.teal} />
           </Pressable>
-          <Eyebrow>RÉGLAGES</Eyebrow>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text style={styles.title}>
-            Une application{`\n`}qui vous <Text style={styles.accent}>ressemble.</Text>
+            {t("titleStart")}
+            <Text style={styles.accent}>{t("titleAccent")}</Text>
           </Text>
-          <Text style={styles.sectionLabel}>LANGUE</Text>
-          <Card>
-            <Text style={styles.toggleTitle}>Français</Text>
-            <Text style={styles.detailsText}>
-              Les versions arabe et anglaise arriveront avec une traduction complète, relue par des professionnelles de
-              santé.
-            </Text>
-          </Card>
-          <Text style={styles.sectionLabel}>NUMÉROS D’URGENCE</Text>
+          {AVAILABLE_LANGUAGES.length > 1 ? (
+            <>
+              <Text style={styles.sectionLabel}>{t("language")}</Text>
+              <Card>
+                <View style={styles.options}>
+                  {(["system", ...AVAILABLE_LANGUAGES] as const).map((language) => {
+                    const active = preferences.languageChoice === language;
+                    return (
+                      <Pressable
+                        key={language}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: active }}
+                        onPress={() => void changeLanguage(language)}
+                        style={[styles.option, active && styles.optionActive]}
+                      >
+                        <Text style={[styles.optionLabel, active && styles.optionTextActive]}>
+                          {language === "system" ? t("phoneLanguage") : LANGUAGES[language].nativeName}
+                        </Text>
+                        {language !== "system" && !SELECTABLE_LANGUAGES.includes(language) ? (
+                          <Text style={[styles.optionCode, active && styles.optionTextActive]}>{t("preview")}</Text>
+                        ) : null}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                <Text style={styles.emergencyHint}>{t("languageHint")}</Text>
+              </Card>
+            </>
+          ) : null}
+          <Text style={styles.sectionLabel}>{t("emergencyNumbers")}</Text>
           <Card>
             <View style={styles.options}>
               {EMERGENCY_COUNTRIES.map((country) => {
@@ -90,11 +112,14 @@ export default function SettingsScreen() {
               })}
             </View>
             <Text style={styles.emergencyHint}>
-              Utilisés par les boutons d’appel : {preferences.emergency.medicalLabel} ·{" "}
-              {preferences.emergency.policeLabel} · écoute violences {preferences.emergency.violenceHelpline}.
+              {t("emergencyHint", {
+                medical: preferences.emergency.medicalLabel,
+                police: preferences.emergency.policeLabel,
+                violence: preferences.emergency.violenceHelpline,
+              })}
             </Text>
           </Card>
-          <Text style={styles.sectionLabel}>APPARENCE</Text>
+          <Text style={styles.sectionLabel}>{t("appearance")}</Text>
           <Card>
             <View style={styles.options}>
               {THEMES.map((item) => (
@@ -117,19 +142,17 @@ export default function SettingsScreen() {
               ))}
             </View>
           </Card>
-          <Text style={styles.sectionLabel}>NOTIFICATIONS</Text>
+          <Text style={styles.sectionLabel}>{t("notifications")}</Text>
           <Card style={styles.toggleCard}>
             <View style={styles.toggleIcon}>
               <Ionicons name="notifications-outline" size={21} color={colors.roseDeep} />
             </View>
             <View style={styles.toggleCopy}>
-              <Text style={styles.toggleTitle}>Rappels sur ce téléphone</Text>
-              <Text style={styles.toggleText}>
-                Rendez-vous et rappels locaux. Les push distants seront reliés à l’API.
-              </Text>
+              <Text style={styles.toggleTitle}>{t("remindersPhone")}</Text>
+              <Text style={styles.toggleText}>{t("remindersPhoneText")}</Text>
             </View>
             <Switch
-              accessibilityLabel="Rappels sur ce téléphone"
+              accessibilityLabel={t("remindersPhone")}
               value={notifications.enabled}
               onValueChange={(value) => void toggleNotifications(value)}
               trackColor={{ false: colors.border, true: colors.tealSoft }}
@@ -141,14 +164,11 @@ export default function SettingsScreen() {
               <Ionicons name="eye-off-outline" size={21} color={colors.roseDeep} />
             </View>
             <View style={styles.toggleCopy}>
-              <Text style={styles.toggleTitle}>Afficher le détail sur l’écran verrouillé</Text>
-              <Text style={styles.detailsText}>
-                Désactivé : « Vous avez un rappel HawaeMD ». Activé : nom du médicament, du médecin ou du centre,
-                visibles par toute personne qui voit votre téléphone.
-              </Text>
+              <Text style={styles.toggleTitle}>{t("lockScreenTitle")}</Text>
+              <Text style={styles.detailsText}>{t("lockScreenText")}</Text>
             </View>
             <Switch
-              accessibilityLabel="Afficher le détail des rappels sur l’écran verrouillé"
+              accessibilityLabel={t("lockScreenLabel")}
               disabled={!notifications.enabled}
               value={notifications.showDetails}
               onValueChange={(value) => void notifications.setShowDetails(value)}
@@ -156,15 +176,15 @@ export default function SettingsScreen() {
               thumbColor={notifications.showDetails ? colors.roseDeep : colors.muted}
             />
           </Card>
-          <Text style={styles.sectionLabel}>MES DONNÉES</Text>
+          <Text style={styles.sectionLabel}>{t("myData")}</Text>
           <Pressable accessibilityRole="button" onPress={() => void exportFollowUpPdf(settings, data)}>
             <Card style={styles.menuCard}>
               <View style={styles.menuIcon}>
                 <Ionicons name="document-text-outline" size={21} color={colors.teal} />
               </View>
               <View style={styles.toggleCopy}>
-                <Text style={styles.toggleTitle}>Exporter mon suivi en PDF</Text>
-                <Text style={styles.toggleText}>Mesures, symptômes et rendez-vous à venir.</Text>
+                <Text style={styles.toggleTitle}>{t("exportPdf")}</Text>
+                <Text style={styles.toggleText}>{t("exportPdfText")}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.muted} />
             </Card>

@@ -1,5 +1,6 @@
 import * as Crypto from "expo-crypto";
 import { getLocalValue, removeLocalValue, setLocalValue } from "@/src/lib/local-storage";
+import { tCommon } from "@/src/i18n/texts/common";
 
 const ACCOUNT_KEY = "hawae-patient-account-v1";
 const SESSION_KEY = "hawae-patient-session-v1";
@@ -39,9 +40,7 @@ export type RegisterInput = AuthUser & {
 
 export class AccountExistsError extends Error {
   constructor() {
-    super(
-      "Un compte existe déjà sur ce téléphone. Connectez-vous, ou effacez les données de ce téléphone pour créer un nouveau compte.",
-    );
+    super(tCommon("accountExists"));
     this.name = "AccountExistsError";
   }
 }
@@ -109,13 +108,13 @@ export async function register(input: RegisterInput): Promise<AuthUser> {
 
 export async function login(emailInput: string, password: string): Promise<AuthUser> {
   const raw = await getLocalValue(ACCOUNT_KEY);
-  if (!raw) throw new Error("Aucun compte n’existe encore sur ce téléphone.");
+  if (!raw) throw new Error(tCommon("noAccount"));
 
   let account: StoredAccount;
   try {
     account = JSON.parse(raw) as StoredAccount;
   } catch {
-    throw new Error("Impossible de lire votre compte sur ce téléphone.");
+    throw new Error(tCommon("unreadableAccount"));
   }
 
   const emailMatches = normalizeEmail(account.email) === normalizeEmail(emailInput);
@@ -128,7 +127,7 @@ export async function login(emailInput: string, password: string): Promise<AuthU
   }
 
   if (!emailMatches || !passwordMatches) {
-    throw new Error("Adresse e-mail ou mot de passe incorrect.");
+    throw new Error(tCommon("wrongCredentials"));
   }
 
   if (!account.passwordHash) {

@@ -17,6 +17,7 @@ import { useCycle } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { useWipeDevice } from "@/src/state/use-wipe-device";
 import { colors } from "@/src/theme/colors";
+import { tProfile as t } from "@/src/i18n/texts/profile";
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
@@ -37,9 +38,7 @@ export default function ProfileScreen() {
       await wipeDevice();
       router.replace("/auth" as Href);
     } catch (error) {
-      setDeleteError(
-        error instanceof Error ? error.message : "Suppression impossible. Vérifiez votre connexion et réessayez.",
-      );
+      setDeleteError(error instanceof Error ? error.message : t("deleteFailed"));
     }
   }
   const learnedCycle = cycleStats(settings.periodHistory).averageLength;
@@ -58,29 +57,20 @@ export default function ProfileScreen() {
     updateSettings({ careMode });
     // Each mode keeps its own dates: ask the patient to check the one the new mode relies on.
     if (careMode === "pregnancy" && !settings.pregnancyLastPeriodStart) {
-      Alert.alert(
-        "Datez votre grossesse",
-        "Indiquez le premier jour de vos dernières règles pour calculer le terme et adapter les signes d’alerte.",
-        [
-          { text: "Plus tard", style: "cancel" },
-          { text: "Dater maintenant", onPress: () => router.push("/(tabs)/cycle") },
-        ],
-      );
+      Alert.alert(t("datePregnancyTitle"), t("datePregnancyText"), [
+        { text: t("later"), style: "cancel" },
+        { text: t("dateNow"), onPress: () => router.push("/(tabs)/cycle") },
+      ]);
     } else if (careMode === "cycle" && previous !== "cycle") {
-      Alert.alert(
-        "Vos dernières règles",
-        `Les prévisions utilisent le ${formatShortDate(settings.lastPeriodStart)} comme début de vos dernières règles. Mettez cette date à jour dans le calendrier si besoin.`,
-        [
-          { text: "C’est correct", style: "cancel" },
-          { text: "Ouvrir le calendrier", onPress: () => router.push("/(tabs)/cycle") },
-        ],
-      );
+      Alert.alert(t("lastPeriodTitle"), t("lastPeriodText", { date: formatShortDate(settings.lastPeriodStart) }), [
+        { text: t("correct"), style: "cancel" },
+        { text: t("openCalendar"), onPress: () => router.push("/(tabs)/cycle") },
+      ]);
     }
   }
 
   function confirmDeleteAccount() {
-    const message =
-      "Votre compte et toutes vos données de santé enregistrées sur ce téléphone seront définitivement supprimés, ainsi que les rappels programmés. Cette action est irréversible.";
+    const message = t("deleteLocalText");
     if (serverLinked) {
       setDeletePassword("");
       return;
@@ -90,17 +80,17 @@ export default function ProfileScreen() {
       if (typeof window !== "undefined" && window.confirm(message)) run();
       return;
     }
-    Alert.alert("Supprimer mon compte ?", message, [
-      { text: "Annuler", style: "cancel" },
-      { text: "Supprimer définitivement", style: "destructive", onPress: run },
+    Alert.alert(t("deleteAccountQuestion"), message, [
+      { text: t("cancel"), style: "cancel" },
+      { text: t("deleteForever"), style: "destructive", onPress: run },
     ]);
   }
 
   function confirmLogout() {
-    Alert.alert("Se déconnecter", "Vous pourrez vous reconnecter avec votre adresse e-mail et votre mot de passe.", [
-      { text: "Annuler", style: "cancel" },
+    Alert.alert(t("logout"), t("logoutText"), [
+      { text: t("cancel"), style: "cancel" },
       {
-        text: "Se déconnecter",
+        text: t("logout"),
         style: "destructive",
         onPress: () => void Promise.all([signOut(), bloom.signOut()]).then(() => router.replace("/auth" as Href)),
       },
@@ -108,18 +98,14 @@ export default function ProfileScreen() {
   }
 
   function confirmReset() {
-    Alert.alert(
-      "Réinitialiser mes données",
-      "Votre prénom, votre mode d’accompagnement et vos préférences seront remis à zéro sur cet appareil.",
-      [
-        { text: "Annuler", style: "cancel" },
-        {
-          text: "Réinitialiser",
-          style: "destructive",
-          onPress: () => void Promise.all([reset(), resetPatientData()]).then(() => router.replace("/welcome" as Href)),
-        },
-      ],
-    );
+    Alert.alert(t("resetTitle"), t("resetText"), [
+      { text: t("cancel"), style: "cancel" },
+      {
+        text: t("reset"),
+        style: "destructive",
+        onPress: () => void Promise.all([reset(), resetPatientData()]).then(() => router.replace("/welcome" as Href)),
+      },
+    ]);
   }
 
   return (
@@ -134,7 +120,7 @@ export default function ProfileScreen() {
           <View style={styles.topbar}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Retour"
+              accessibilityLabel={t("back")}
               onPress={() => router.back()}
               style={styles.back}
             >
@@ -144,18 +130,21 @@ export default function ProfileScreen() {
           </View>
 
           <View style={styles.heading}>
-            <Eyebrow>MON ESPACE</Eyebrow>
+            <Eyebrow>{t("eyebrow")}</Eyebrow>
             <Text style={styles.title}>
-              Vos préférences,{`\n`}tout en <Text style={styles.titleAccent}>douceur.</Text>
+              {t("titleStart")}
+              <Text style={styles.titleAccent}>{t("titleAccent")}</Text>
             </Text>
           </View>
 
           <Card style={styles.identityCard}>
             <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{(nameDraft.trim() || "V").slice(0, 1).toUpperCase()}</Text>
+              <Text style={styles.avatarText}>
+                {(nameDraft.trim() || t("initialFallback")).slice(0, 1).toUpperCase()}
+              </Text>
             </View>
             <View style={styles.identityCopy}>
-              <Text style={styles.inputLabel}>MON PRÉNOM</Text>
+              <Text style={styles.inputLabel}>{t("firstNameLabel")}</Text>
               <TextInput
                 value={nameDraft}
                 onChangeText={setNameDraft}
@@ -163,9 +152,9 @@ export default function ProfileScreen() {
                 onSubmitEditing={commitName}
                 maxLength={40}
                 autoCapitalize="words"
-                accessibilityLabel="Mon prénom"
+                accessibilityLabel={t("firstName")}
                 style={styles.nameInput}
-                placeholder="Votre prénom"
+                placeholder={t("firstNamePlaceholder")}
                 placeholderTextColor={colors.muted}
               />
             </View>
@@ -176,31 +165,27 @@ export default function ProfileScreen() {
             <Text style={styles.emailText}>{user?.email}</Text>
           </View>
 
-          <Text style={styles.sectionLabel}>MON ACCOMPAGNEMENT</Text>
+          <Text style={styles.sectionLabel}>{t("careSection")}</Text>
           <Card style={styles.modeCard}>
-            <Text style={styles.modeHint}>L’accueil et les conseils s’adaptent immédiatement à votre choix.</Text>
+            <Text style={styles.modeHint}>{t("careHint")}</Text>
             <View style={styles.modeSelector}>
               <CareModeSelector value={settings.careMode} onChange={changeMode} />
             </View>
           </Card>
 
-          <Text style={styles.sectionLabel}>MES ÉTAPES DE VIE</Text>
+          <Text style={styles.sectionLabel}>{t("lifeStages")}</Text>
           <LifeStageSettings />
 
           {settings.careMode === "cycle" ? (
             <>
-              <Text style={styles.sectionLabel}>PARAMÈTRES DU CYCLE</Text>
+              <Text style={styles.sectionLabel}>{t("cycleSettings")}</Text>
               <Card style={styles.settingsCard}>
                 <Stepper
                   icon="repeat-outline"
-                  label="Durée du cycle"
-                  hint={
-                    learnedCycle !== null
-                      ? `Cycle moyen enregistré : ${learnedCycle} jours (utilisé pour les prévisions)`
-                      : "Utilisée tant que moins de 3 débuts de règles sont enregistrés"
-                  }
+                  label={t("cycleLength")}
+                  hint={learnedCycle !== null ? t("learnedCycle", { days: learnedCycle }) : t("cycleFallback")}
                   value={settings.cycleLength}
-                  unit="jours"
+                  unit={t("days")}
                   min={20}
                   max={45}
                   onChange={(cycleLength) => updateSettings({ cycleLength })}
@@ -208,10 +193,10 @@ export default function ProfileScreen() {
                 <View style={styles.divider} />
                 <Stepper
                   icon="water-outline"
-                  label="Durée des règles"
-                  hint="Votre durée habituelle"
+                  label={t("periodLength")}
+                  hint={t("periodHint")}
                   value={settings.periodLength}
-                  unit="jours"
+                  unit={t("days")}
                   min={2}
                   max={10}
                   onChange={(periodLength) => updateSettings({ periodLength })}
@@ -222,8 +207,8 @@ export default function ProfileScreen() {
                     <Ionicons name="calendar-outline" size={19} color={colors.roseDeep} />
                   </View>
                   <View style={styles.settingCopy}>
-                    <Text style={styles.settingTitle}>Dernier début des règles</Text>
-                    <Text style={styles.settingHint}>Modifiable depuis le calendrier</Text>
+                    <Text style={styles.settingTitle}>{t("lastPeriodStart")}</Text>
+                    <Text style={styles.settingHint}>{t("editInCalendar")}</Text>
                   </View>
                   <Text style={styles.dateValue}>{formatShortDate(settings.lastPeriodStart)}</Text>
                 </View>
@@ -231,90 +216,84 @@ export default function ProfileScreen() {
             </>
           ) : null}
 
-          <Text style={styles.sectionLabel}>MON ESPACE SANTÉ</Text>
+          <Text style={styles.sectionLabel}>{t("healthSpace")}</Text>
           <Card style={styles.menuList}>
             <ProfileLink
               icon="alarm-outline"
-              label="Mes rappels"
-              hint="Médicaments, rendez-vous et examens"
+              label={t("reminders")}
+              hint={t("remindersHint")}
               onPress={() => router.push("/reminders" as Href)}
             />
             <View style={styles.divider} />
             <ProfileLink
               icon="folder-open-outline"
-              label="Mon dossier"
-              hint="Lecture seule et pièces jointes"
+              label={t("record")}
+              hint={t("recordHint")}
               onPress={() => router.push("/record" as Href)}
             />
             <View style={styles.divider} />
             <ProfileLink
               icon="analytics-outline"
-              label="Mes courbes"
-              hint="Poids, tension, glycémie et hormones"
+              label={t("curves")}
+              hint={t("curvesHint")}
               onPress={() => router.push("/measurements" as Href)}
             />
             <View style={styles.divider} />
             <ProfileLink
               icon="shield-checkmark-outline"
-              label="Consentement de partage"
-              hint="Choisir les données autorisées"
+              label={t("consent")}
+              hint={t("consentHint")}
               onPress={() => router.push("/consent" as Href)}
             />
             <View style={styles.divider} />
             <ProfileLink
               icon="settings-outline"
-              label="Réglages"
-              hint="Langue, thème et notifications"
+              label={t("settings")}
+              hint={t("settingsHint")}
               onPress={() => router.push("/settings" as Href)}
             />
           </Card>
 
-          <Text style={styles.sectionLabel}>CONFIDENTIALITÉ</Text>
+          <Text style={styles.sectionLabel}>{t("privacy")}</Text>
           <Card style={styles.privacyCard}>
             <View style={styles.privacyIcon}>
               <Ionicons name="lock-closed-outline" size={22} color={colors.teal} />
             </View>
             <View style={styles.privacyCopy}>
-              <Text style={styles.privacyTitle}>Stockage local</Text>
-              <Text style={styles.privacyText}>
-                Vos données de suivi sont enregistrées uniquement sur ce téléphone, dans une base chiffrée. Elles ne
-                sont envoyées à personne.
-              </Text>
+              <Text style={styles.privacyTitle}>{t("localStorage")}</Text>
+              <Text style={styles.privacyText}>{t("localStorageText")}</Text>
               <Pressable accessibilityRole="link" onPress={() => router.push("/privacy" as Href)} hitSlop={6}>
-                <Text style={styles.privacyLink}>Lire la politique de confidentialité</Text>
+                <Text style={styles.privacyLink}>{t("readPolicy")}</Text>
               </Pressable>
             </View>
           </Card>
 
           <Pressable accessibilityRole="button" onPress={confirmReset} style={styles.resetButton}>
             <Ionicons name="refresh-outline" size={18} color={colors.danger} />
-            <Text style={styles.resetText}>Réinitialiser mes données</Text>
+            <Text style={styles.resetText}>{t("resetTitle")}</Text>
           </Pressable>
 
           <Pressable accessibilityRole="button" onPress={confirmLogout} style={styles.logoutButton}>
             <Ionicons name="log-out-outline" size={18} color={colors.teal} />
-            <Text style={styles.logoutText}>Se déconnecter</Text>
+            <Text style={styles.logoutText}>{t("logout")}</Text>
           </Pressable>
 
           <Pressable accessibilityRole="button" onPress={confirmDeleteAccount} style={styles.deleteButton}>
             <Ionicons name="trash-outline" size={18} color={colors.danger} />
-            <Text style={styles.resetText}>Supprimer mon compte et mes données</Text>
+            <Text style={styles.resetText}>{t("deleteAccount")}</Text>
           </Pressable>
 
           {deletePassword !== null ? (
             <Card style={styles.deleteCard}>
-              <Text style={styles.deleteTitle}>Supprimer définitivement mon compte ?</Text>
-              <Text style={styles.deleteText}>
-                Votre compte en ligne (jardin, missions, récompenses) et toutes les données de santé de ce téléphone
-                seront supprimés. Cette action est irréversible. Confirmez avec votre mot de passe.
-              </Text>
+              <Text style={styles.deleteTitle}>{t("deleteServerTitle")}</Text>
+              <Text style={styles.deleteText}>{t("deleteServerText")}</Text>
               <TextInput
-                accessibilityLabel="Mot de passe"
+                accessibilityLabel={t("password")}
                 value={deletePassword}
                 onChangeText={setDeletePassword}
                 secureTextEntry
                 autoCapitalize="none"
-                placeholder="Mot de passe"
+                placeholder={t("password")}
                 placeholderTextColor={colors.muted}
                 style={styles.deleteInput}
               />
@@ -329,7 +308,7 @@ export default function ProfileScreen() {
                   onPress={() => setDeletePassword(null)}
                   style={styles.logoutButton}
                 >
-                  <Text style={styles.logoutText}>Annuler</Text>
+                  <Text style={styles.logoutText}>{t("cancel")}</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -337,13 +316,13 @@ export default function ProfileScreen() {
                   onPress={() => void deleteEverything()}
                   style={[styles.deleteConfirm, !deletePassword && styles.disabledButton]}
                 >
-                  <Text style={styles.deleteConfirmText}>Supprimer définitivement</Text>
+                  <Text style={styles.deleteConfirmText}>{t("deleteForever")}</Text>
                 </Pressable>
               </View>
             </Card>
           ) : null}
 
-          <Text style={styles.version}>HawaeMD Patiente · version 0.1</Text>
+          <Text style={styles.version}>{t("version")}</Text>
         </ScrollView>
       </SafeAreaView>
     </Page>
@@ -381,7 +360,7 @@ function Stepper({
       <View style={styles.stepper}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Diminuer ${label}`}
+          accessibilityLabel={t("decrease", { label })}
           disabled={value <= min}
           onPress={() => onChange(value - 1)}
           style={styles.stepButton}
@@ -394,7 +373,7 @@ function Stepper({
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Augmenter ${label}`}
+          accessibilityLabel={t("increase", { label })}
           disabled={value >= max}
           onPress={() => onChange(value + 1)}
           style={styles.stepButton}

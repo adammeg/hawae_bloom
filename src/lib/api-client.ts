@@ -1,4 +1,6 @@
 import { getLocalValue, removeLocalValue, setLocalValue } from "@/src/lib/local-storage";
+import { LANGUAGE } from "@/src/i18n/core";
+import { tCommon } from "@/src/i18n/texts/common";
 
 /**
  * Client of the Hawae Bloom backend (garden, missions, rewards, academy).
@@ -25,9 +27,29 @@ export class ApiError extends Error {
 }
 
 /** Network unreachable or timed out: the caller may queue the action and retry later. */
+/**
+ * The Bloom server writes its messages in French. In another language, show a
+ * translated message chosen from the HTTP status instead.
+ */
+function localizedError(status: number, serverMessage: string | undefined, fallback?: string): string {
+  if (LANGUAGE === "fr" && serverMessage) return serverMessage;
+  if (status === 401 && fallback) return tCommon("wrongCredentials");
+  const known: Record<number, Parameters<typeof tCommon>[0]> = {
+    400: "error400",
+    401: "error401",
+    403: "error403",
+    404: "error404",
+    409: "error409",
+    422: "error422",
+    429: "error429",
+  };
+  if (known[status]) return tCommon(known[status]);
+  return fallback ?? tCommon("errorServer");
+}
+
 export class OfflineError extends Error {
   constructor() {
-    super("Connexion impossible. Vos actions seront synchronisées plus tard.");
+    super(tCommon("offline"));
     this.name = "OfflineError";
   }
 }
@@ -110,7 +132,7 @@ export async function api<T>(
   if (!response.ok)
     throw new ApiError(
       response.status,
-      (body as { error?: string } | null)?.error ?? `Erreur ${response.status}`,
+      localizedError(response.status, (body as { error?: string } | null)?.error),
       (body as { details?: unknown } | null)?.details,
     );
   return body as T;
@@ -141,7 +163,7 @@ export async function linkServerAccount(input: {
   }
   if (register.status !== 409) {
     const body = (await register.json().catch(() => null)) as { error?: string } | null;
-    throw new ApiError(register.status, body?.error ?? "Inscription impossible");
+    throw new ApiError(register.status, localizedError(register.status, body?.error, tCommon("registerFailed")));
   }
   const login = await rawFetch("/v1/auth/login", {
     method: "POST",
@@ -154,7 +176,8 @@ export async function linkServerAccount(input: {
     refreshToken: string;
     error?: string;
   } | null;
-  if (!login.ok || !body) throw new ApiError(login.status, body?.error ?? "Connexion impossible");
+  if (!login.ok || !body)
+    throw new ApiError(login.status, localizedError(login.status, body?.error, tCommon("loginFailed")));
   await setSession(body);
   return body.user;
 }
