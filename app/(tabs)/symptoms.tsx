@@ -6,6 +6,7 @@ import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
 import {
   careContextLabel,
   combinedSymptomAssessment,
+  symptomCategoryLabel,
   symptomsForSettings,
   SYMPTOM_SOURCES,
   type SymptomCategory,
@@ -15,8 +16,9 @@ import { usePatientData } from "@/src/state/patient-data-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tSymptoms as t } from "@/src/i18n/texts/symptoms";
 
-const DURATIONS = ["Aujourd’hui", "2–3 jours", "4–7 jours", "> 1 semaine"];
+const DURATIONS = [t("durationToday"), t("duration2to3"), t("duration4to7"), t("durationWeek")];
 
 export default function SymptomsScreen() {
   const { settings } = useCycle();
@@ -73,23 +75,19 @@ export default function SymptomsScreen() {
     if (level === "urgent") {
       const destination =
         settings.careMode === "pregnancy"
-          ? "votre maternité"
+          ? t("destMaternity")
           : settings.careMode === "pma"
-            ? "votre centre de PMA"
-            : "un service médical";
-      Alert.alert(
-        "Avis médical immédiat",
-        `${reasons[0] ? `${reasons[0]}\n\n` : ""}Contactez ${destination} ou les urgences sans attendre.`,
-        [
-          { text: "Fermer", style: "cancel" },
-          { text: `Appeler le ${emergency.medical}`, onPress: () => void Linking.openURL(`tel:${emergency.medical}`) },
-        ],
-      );
+            ? t("destPma")
+            : t("destMedical");
+      Alert.alert(t("urgentTitle"), `${reasons[0] ? `${reasons[0]}\n\n` : ""}${t("urgentText", { destination })}`, [
+        { text: t("close"), style: "cancel" },
+        {
+          text: t("call", { number: emergency.medical }),
+          onPress: () => void Linking.openURL(`tel:${emergency.medical}`),
+        },
+      ]);
     } else if (level === "contact") {
-      Alert.alert(
-        "Contact médical conseillé",
-        "Contactez votre professionnelle de santé ou votre équipe de suivi, surtout si le symptôme persiste, s’aggrave ou vous inquiète.",
-      );
+      Alert.alert(t("contactTitle"), t("contactText"));
     }
   }
 
@@ -102,13 +100,12 @@ export default function SymptomsScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Eyebrow>JOURNAL DE SYMPTÔMES</Eyebrow>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text style={styles.title}>
-            Écoutez votre corps,{`\n`}selon votre <Text style={styles.accent}>parcours.</Text>
+            {t("titleStart")}
+            <Text style={styles.accent}>{t("titleAccent")}</Text>
           </Text>
-          <Text style={styles.subtitle}>
-            Les symptômes proposés et les niveaux de vigilance s’adaptent automatiquement à votre mode de suivi.
-          </Text>
+          <Text style={styles.subtitle}>{t("subtitle")}</Text>
 
           <View style={styles.contextBanner}>
             <View style={styles.contextIcon}>
@@ -125,22 +122,22 @@ export default function SymptomsScreen() {
               />
             </View>
             <View style={styles.contextCopy}>
-              <Text style={styles.contextLabel}>CONTEXTE ACTIF</Text>
+              <Text style={styles.contextLabel}>{t("activeContext")}</Text>
               <Text style={styles.contextTitle}>{context}</Text>
               <Text style={styles.contextText}>
                 {settings.careMode === "pregnancy"
                   ? settings.pregnancyLastPeriodStart
-                    ? `Signes adaptés au ${settings.pregnancyTrimester}${settings.pregnancyTrimester === 1 ? "er" : "e"} trimestre`
-                    : "Grossesse non datée : signes d’alerte de tous les trimestres"
+                    ? t("contextTrimester", { trimester: settings.pregnancyTrimester })
+                    : t("contextUndated")
                   : settings.careMode === "pma"
-                    ? "Signes adaptés à l’étape actuelle du protocole"
-                    : "Cycle, douleurs, saignements et santé intime"}
+                    ? t("contextPma")
+                    : t("contextCycle")}
               </Text>
             </View>
           </View>
 
           <Card style={styles.formCard}>
-            <Text style={styles.label}>CATÉGORIE</Text>
+            <Text style={styles.label}>{t("category")}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
               {(["Tous", ...categories] as const).map((item) => (
                 <Pressable
@@ -150,12 +147,14 @@ export default function SymptomsScreen() {
                   onPress={() => chooseCategory(item)}
                   style={[styles.categoryButton, category === item && styles.categoryActive]}
                 >
-                  <Text style={[styles.categoryText, category === item && styles.categoryTextActive]}>{item}</Text>
+                  <Text style={[styles.categoryText, category === item && styles.categoryTextActive]}>
+                    {item === "Tous" ? t("all") : symptomCategoryLabel(item)}
+                  </Text>
                 </Pressable>
               ))}
             </ScrollView>
 
-            <Text style={[styles.label, styles.symptomLabel]}>QUE RESSENTEZ-VOUS ?</Text>
+            <Text style={[styles.label, styles.symptomLabel]}>{t("whatFeel")}</Text>
             <View style={styles.chips}>
               {visibleSymptoms.map((symptom) => (
                 <Pressable
@@ -172,7 +171,7 @@ export default function SymptomsScreen() {
               ))}
             </View>
 
-            <Text style={[styles.label, styles.associatedLabel]}>SIGNES ASSOCIÉS — PLUSIEURS CHOIX POSSIBLES</Text>
+            <Text style={[styles.label, styles.associatedLabel]}>{t("associated")}</Text>
             <View style={styles.chips}>
               {symptoms
                 .filter((item) => item.id !== selected.id)
@@ -222,10 +221,10 @@ export default function SymptomsScreen() {
               <View style={styles.guidanceCopy}>
                 <Text style={[styles.guidanceLevel, previewLevel === "urgent" && styles.guidanceLevelUrgent]}>
                   {previewLevel === "urgent"
-                    ? "AVIS IMMÉDIAT"
+                    ? t("levelUrgent")
                     : previewLevel === "contact"
-                      ? "CONTACT CONSEILLÉ"
-                      : "À NOTER DANS LE JOURNAL"}
+                      ? t("levelContact")
+                      : t("levelNone")}
                 </Text>
                 <Text style={styles.guidanceText}>{selected.guidance}</Text>
                 {assessment.reasons.map((reason) => (
@@ -237,14 +236,14 @@ export default function SymptomsScreen() {
             </View>
 
             <View style={styles.severityHeader}>
-              <Text style={styles.label}>INTENSITÉ RESSENTIE</Text>
+              <Text style={styles.label}>{t("intensity")}</Text>
               <Text style={styles.severityValue}>{severity}/10</Text>
             </View>
             <View style={styles.scale}>
               {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Intensité ${value} sur 10`}
+                  accessibilityLabel={t("intensityLabel", { value })}
                   accessibilityState={{ selected: value === severity }}
                   key={value}
                   onPress={() => setSeverity(value)}
@@ -259,7 +258,7 @@ export default function SymptomsScreen() {
               ))}
             </View>
 
-            <Text style={[styles.label, styles.durationLabel]}>DEPUIS QUAND ?</Text>
+            <Text style={[styles.label, styles.durationLabel]}>{t("since")}</Text>
             <View style={styles.durationRow}>
               {DURATIONS.map((item) => (
                 <Pressable
@@ -274,36 +273,34 @@ export default function SymptomsScreen() {
               ))}
             </View>
 
-            <Text style={[styles.label, styles.notesLabel]}>PRÉCISIONS FACULTATIVES</Text>
+            <Text style={[styles.label, styles.notesLabel]}>{t("details")}</Text>
             <TextInput
               value={notes}
               onChangeText={setNotes}
-              placeholder="Début, fréquence, quantité, facteurs déclenchants, autres signes…"
+              placeholder={t("detailsPlaceholder")}
               placeholderTextColor={colors.muted}
               multiline
               style={styles.notes}
             />
             <Pressable accessibilityRole="button" onPress={save} style={styles.saveButton}>
-              <Text style={styles.saveText}>Ajouter au journal</Text>
+              <Text style={styles.saveText}>{t("add")}</Text>
               <Ionicons name="checkmark" size={19} color={colors.paper} />
             </Pressable>
           </Card>
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Appeler le ${emergency.medicalLabel}`}
+            accessibilityLabel={t("callLabel", { label: emergency.medicalLabel })}
             onPress={() => void Linking.openURL(`tel:${emergency.medical}`)}
             style={styles.safety}
           >
             <Ionicons name="call-outline" size={20} color={colors.danger} />
             <Text style={styles.safetyText}>
-              Douleur thoracique, difficulté à respirer, perte de connaissance, hémorragie, douleur brutale intense ou
-              urgence ressentie : appelez le {emergency.medicalLabel} ({emergency.countryLabel}). Le score d’intensité
-              ne remplace jamais votre ressenti.
+              {t("safety", { label: emergency.medicalLabel, country: emergency.countryLabel })}
             </Text>
           </Pressable>
 
-          <Text style={styles.sectionLabel}>ENTRÉES RÉCENTES</Text>
+          <Text style={styles.sectionLabel}>{t("recent")}</Text>
           <View style={styles.list}>
             {data.symptoms.length ? (
               data.symptoms.map((entry) => (
@@ -332,7 +329,7 @@ export default function SymptomsScreen() {
                       <Text style={styles.entryTitle}>{entry.symptom}</Text>
                       {entry.alertLevel !== "none" ? (
                         <Text style={[styles.alertBadge, entry.alertLevel === "urgent" && styles.alertBadgeUrgent]}>
-                          {entry.alertLevel === "urgent" ? "URGENT" : "À CONTACTER"}
+                          {entry.alertLevel === "urgent" ? t("badgeUrgent") : t("badgeContact")}
                         </Text>
                       ) : null}
                     </View>
@@ -343,10 +340,13 @@ export default function SymptomsScreen() {
                         hour: "2-digit",
                         minute: "2-digit",
                       }).format(new Date(entry.createdAt))}{" "}
-                      · Intensité {entry.severity}/10{entry.duration ? ` · ${entry.duration}` : ""}
+                      · {t("entryIntensity", { value: entry.severity })}
+                      {entry.duration ? ` · ${entry.duration}` : ""}
                     </Text>
                     {entry.associatedSymptoms?.length ? (
-                      <Text style={styles.entryAssociated}>Associé à : {entry.associatedSymptoms.join(", ")}</Text>
+                      <Text style={styles.entryAssociated}>
+                        {t("associatedWith", { list: entry.associatedSymptoms.join(", ") })}
+                      </Text>
                     ) : null}
                     {entry.careContext ? <Text style={styles.entryContext}>{entry.careContext}</Text> : null}
                     {entry.notes ? <Text style={styles.entryNotes}>{entry.notes}</Text> : null}
@@ -354,16 +354,13 @@ export default function SymptomsScreen() {
                 </Card>
               ))
             ) : (
-              <Text style={styles.empty}>Votre journal est encore vide.</Text>
+              <Text style={styles.empty}>{t("empty")}</Text>
             )}
           </View>
 
-          <Text style={styles.sectionLabel}>RÉFÉRENCES DU MODE ACTIF</Text>
+          <Text style={styles.sectionLabel}>{t("sources")}</Text>
           <Card style={styles.sourcesCard}>
-            <Text style={styles.sourcesIntro}>
-              Repères construits à partir de recommandations officielles. Ils orientent le niveau de vigilance mais ne
-              posent aucun diagnostic.
-            </Text>
+            <Text style={styles.sourcesIntro}>{t("sourcesIntro")}</Text>
             {SYMPTOM_SOURCES[settings.careMode].map((source, index) => (
               <View key={source.url}>
                 {index ? <View style={styles.sourceDivider} /> : null}

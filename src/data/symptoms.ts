@@ -1,6 +1,9 @@
 import type { CycleSettings } from "@/src/state/cycle-context";
 import type { CareMode } from "@/src/types/content";
 import type { SymptomEntry } from "@/src/types/patient";
+import { LANGUAGE } from "@/src/i18n/core";
+import { SYMPTOM_TEXTS } from "@/src/i18n/texts/symptoms-data";
+import { tSymptoms as t } from "@/src/i18n/texts/symptoms";
 
 export type SymptomCategory =
   "Général" | "Douleur" | "Saignements" | "Digestif" | "Urinaire" | "Intime" | "Grossesse" | "PMA" | "Émotionnel";
@@ -489,8 +492,20 @@ export const SYMPTOM_CATALOG: SymptomDefinition[] = [
   },
 ];
 
+/** Label and guidance in the interface language (French is the reviewed source). */
+function localized(symptom: SymptomDefinition): SymptomDefinition {
+  if (LANGUAGE === "fr") return symptom;
+  const entry = SYMPTOM_TEXTS[LANGUAGE][symptom.id];
+  return entry ? { ...symptom, label: entry[0], guidance: entry[1] } : symptom;
+}
+
+/** Category name in the interface language. */
+export function symptomCategoryLabel(category: SymptomCategory): string {
+  return t(`cat_${category}`);
+}
+
 export function symptomsForSettings(settings: CycleSettings): SymptomDefinition[] {
-  return SYMPTOM_CATALOG.filter((symptom) => {
+  return SYMPTOM_CATALOG.map(localized).filter((symptom) => {
     if (!symptom.modes.includes(settings.careMode)) return false;
     // While the pregnancy is not dated, every trimester's warning signs are offered.
     if (
@@ -522,7 +537,6 @@ export function combinedSymptomAssessment(
   let level: SymptomEntry["alertLevel"] = "none";
   const reasons: string[] = [];
   const ids = new Set(symptoms.map((item) => item.id));
-  const labels = new Set(symptoms.map((item) => item.label));
   const elevate = (next: SymptomEntry["alertLevel"], reason: string) => {
     if (LEVEL_RANK[next] > LEVEL_RANK[level]) level = next;
     if (!reasons.includes(reason)) reasons.push(reason);
@@ -530,47 +544,40 @@ export function combinedSymptomAssessment(
 
   symptoms.forEach((symptom, index) => {
     const individual = symptomAlertLevel(symptom, index === 0 ? primarySeverity : 3);
-    if (individual !== "none") elevate(individual, `${symptom.label} : niveau de vigilance propre à ce signe.`);
+    if (individual !== "none") elevate(individual, t("reasonOwn", { label: symptom.label }));
   });
 
-  if (ids.has("chest-pain") && ids.has("breathlessness"))
-    elevate("urgent", "Douleur thoracique associée à un essoufflement.");
-  if (ids.has("calf") && (ids.has("breathlessness") || ids.has("chest-pain")))
-    elevate("urgent", "Signe du mollet associé à un symptôme thoracique ou respiratoire.");
-  if (labels.has("Vertiges ou malaise") && symptoms.some((item) => item.category === "Saignements"))
-    elevate("urgent", "Saignement associé à des vertiges ou un malaise.");
+  if (ids.has("chest-pain") && ids.has("breathlessness")) elevate("urgent", t("reasonChestBreath"));
+  if (ids.has("calf") && (ids.has("breathlessness") || ids.has("chest-pain"))) elevate("urgent", t("reasonCalf"));
+  if (ids.has("dizziness") && symptoms.some((item) => item.category === "Saignements"))
+    elevate("urgent", t("reasonBleedDizzy"));
   if (
     ids.has("preg-t1-bleeding") &&
     ["preg-t1-one-sided", "preg-t1-shoulder", "preg-t1-cramps", "dizziness", "fever"].some((id) => ids.has(id))
   )
-    elevate("urgent", "Saignement du premier trimestre associé à douleur, malaise ou fièvre.");
+    elevate("urgent", t("reasonT1Bleeding"));
   if (ids.has("cycle-pelvic") && ["fever", "cycle-discharge", "cycle-dyspareunia"].some((id) => ids.has(id)))
-    elevate("contact", "Douleur pelvienne associée à un signe infectieux ou à des pertes anormales.");
-  if (ids.has("cycle-urinary") && (ids.has("fever") || ids.has("cycle-pelvic")))
-    elevate("urgent", "Symptôme urinaire associé à fièvre ou douleur pelvienne.");
-  if (ids.has("preg-urinary") && (ids.has("fever") || ids.has("preg-back")))
-    elevate("urgent", "Symptôme urinaire pendant la grossesse associé à fièvre ou douleur du dos.");
+    elevate("contact", t("reasonPelvicInfection"));
+  if (ids.has("cycle-urinary") && (ids.has("fever") || ids.has("cycle-pelvic"))) elevate("urgent", t("reasonUrinary"));
+  if (ids.has("preg-urinary") && (ids.has("fever") || ids.has("preg-back"))) elevate("urgent", t("reasonPregUrinary"));
 
   const ohssIds = ["pma-swelling", "pma-weight", "pma-urine", "pma-abdominal-pain", "pma-vomiting", "breathlessness"];
-  if (ohssIds.filter((id) => ids.has(id)).length >= 2)
-    elevate(
-      "urgent",
-      "Association de plusieurs signes compatibles avec une complication du protocole ou une hyperstimulation.",
-    );
+  if (ohssIds.filter((id) => ids.has(id)).length >= 2) elevate("urgent", t("reasonOhss"));
   const preeclampsiaIds = ["preg-headache", "preg-vision", "preg-edema", "preg-rib-pain"];
-  if (preeclampsiaIds.filter((id) => ids.has(id)).length >= 2)
-    elevate("urgent", "Association de plusieurs signes d’alerte hypertensive de la grossesse.");
+  if (preeclampsiaIds.filter((id) => ids.has(id)).length >= 2) elevate("urgent", t("reasonPreeclampsia"));
   if (ids.has("preg-contractions") && (ids.has("preg-fluid") || ids.has("preg-late-bleeding")))
-    elevate("urgent", "Contractions associées à une perte de liquide ou un saignement.");
+    elevate("urgent", t("reasonLabour"));
 
   return { level, reasons };
 }
 
 export function careContextLabel(settings: CycleSettings): string {
   if (settings.careMode === "pregnancy")
-    return settings.pregnancyLastPeriodStart ? `Grossesse · T${settings.pregnancyTrimester}` : "Grossesse · non datée";
-  if (settings.careMode === "pma") return `PMA · étape ${settings.pmaStage}/6`;
-  return "Cycle & gynécologie";
+    return settings.pregnancyLastPeriodStart
+      ? t("ctxPregnancy", { trimester: settings.pregnancyTrimester })
+      : t("ctxPregnancyUndated");
+  if (settings.careMode === "pma") return t("ctxPma", { stage: settings.pmaStage });
+  return t("ctxCycle");
 }
 
 export const SYMPTOM_SOURCES: Record<CareMode, { label: string; url: string }[]> = {
