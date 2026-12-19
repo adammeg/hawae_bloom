@@ -52,6 +52,8 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
   }),
   draft({
     slug: "prenatal-exams",
+    version: 2,
+    jurisdictions: ["TN", "INT"],
     title: "Les examens prénataux",
     category: "pregnancy",
     targetPopulation: "Personnes enceintes",
@@ -60,15 +62,14 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
     sections: [
       {
         heading: "Le rythme des consultations",
-        body: "L'OMS recommande au moins 8 contacts pendant la grossesse. En France, on compte 7 consultations prénatales obligatoires et trois échographies recommandées, vers 12, 22 et 32 SA. Le calendrier de votre pays peut différer : votre équipe vous le précise.",
+        body: "L'OMS recommande au moins 8 contacts pendant la grossesse. En Tunisie, le programme national de périnatalité prévoit au moins 4 consultations prénatales, au centre de santé de base, chez votre médecin ou votre sage-femme, et trois échographies, une par trimestre. Votre équipe vous précise le calendrier adapté à votre grossesse.",
       },
       {
         heading: "Les examens",
         body: "Groupe sanguin, sérologies (rubéole, toxoplasmose, syphilis, VIH, hépatite B selon les pays), recherche de diabète gestationnel selon les facteurs de risque, dépistage de la trisomie 21 proposé. Chaque examen vous est expliqué : vous pouvez accepter ou refuser un dépistage.",
       },
     ],
-    references: [REF.whoAntenatal, REF.hasPregnancyFollowUp, REF.niceAntenatal],
-    jurisdictions: ["INT", "FR"],
+    references: [REF.whoAntenatal, REF.hasPregnancyFollowUp, REF.niceAntenatal, REF.tnEssentialCare],
   }),
   draft({
     slug: "pregnancy-warning-signs",
@@ -98,6 +99,8 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
   }),
   draft({
     slug: "childbirth-preparation",
+    version: 2,
+    jurisdictions: ["TN", "INT"],
     title: "Se préparer à l'accouchement",
     category: "pregnancy",
     targetPopulation: "Personnes enceintes, à partir du deuxième trimestre",
@@ -106,7 +109,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
     sections: [
       {
         heading: "La préparation",
-        body: "Des séances de préparation à la naissance et à la parentalité sont proposées (en France, prises en charge). Elles abordent le déroulement de l'accouchement, la gestion de la douleur, l'allaitement et le retour à la maison.",
+        body: "Des séances de préparation à la naissance et à la parentalité sont proposées par certaines maternités, sages-femmes et structures de santé. Elles abordent le déroulement de l'accouchement, la gestion de la douleur, l'allaitement et le retour à la maison. Demandez à votre équipe ce qui existe près de chez vous.",
       },
       {
         heading: "Quand partir à la maternité",
@@ -114,7 +117,6 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
       },
     ],
     references: [REF.hasBirthPreparation, REF.acogLabor],
-    jurisdictions: ["INT", "FR"],
   }),
   draft({
     slug: "breastfeeding-information",
@@ -158,6 +160,8 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
   // ---------------------------------------------------------------- Postpartum
   draft({
     slug: "postpartum-recovery",
+    version: 2,
+    jurisdictions: ["TN", "INT"],
     title: "La récupération physique après l'accouchement",
     category: "postpartum",
     targetPopulation: "Personnes ayant accouché",
@@ -173,7 +177,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
       },
       {
         heading: "La visite postnatale",
-        body: "Une consultation est prévue dans les semaines qui suivent la naissance (en France, dans les 6 à 8 semaines). C'est le moment de parler de récupération, de contraception, de rééducation et de votre moral.",
+        body: "Une consultation postnatale est prévue dans les semaines qui suivent la naissance, au centre de santé de base, chez votre médecin ou votre sage-femme. C'est le moment de parler de récupération, de contraception, de rééducation et de votre moral.",
       },
     ],
     references: [REF.whoPostnatal, REF.nicePostnatal, REF.cngofPostpartum],
@@ -219,6 +223,8 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
   }),
   draft({
     slug: "baby-blues-ppd",
+    version: 2,
+    jurisdictions: ["TN", "INT"],
     title: "Baby blues et dépression du post-partum",
     category: "postpartum",
     targetPopulation: "Personnes ayant accouché et leur entourage",
@@ -235,7 +241,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
       },
       {
         heading: "Où trouver de l'aide",
-        body: "Votre sage-femme, votre médecin, la PMI (en France) ou un psychologue peuvent vous accompagner. L'entourage peut aussi aider à demander de l'aide.",
+        body: "Votre sage-femme, votre médecin, le centre de santé de base ou un psychologue peuvent vous accompagner. L'entourage peut aussi aider à demander de l'aide.",
       },
     ],
     warningSigns: [
@@ -247,6 +253,8 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
   }),
   draft({
     slug: "infant-feeding",
+    version: 2,
+    jurisdictions: ["TN", "INT"],
     title: "Nourrir son bébé : allaitement, biberon ou les deux",
     category: "postpartum",
     targetPopulation: "Parents d'un nouveau-né",
@@ -263,7 +271,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
       },
       {
         heading: "Quand demander conseil",
-        body: "Si le bébé mouille peu ses couches, semble très somnolent, ne prend pas de poids ou si vous êtes inquiète, contactez la maternité, la PMI ou le pédiatre.",
+        body: "Si le bébé mouille peu ses couches, semble très somnolent, ne prend pas de poids ou si vous êtes inquiète, contactez la maternité, le centre de santé de base ou le pédiatre.",
       },
     ],
     references: [REF.whoBreastfeeding, REF.acogBreastfeeding, REF.nicePostnatal],

@@ -13,7 +13,7 @@ export const DRAFT_REVIEW_DUE = "2027-12-19";
 
 export function draft(
   content: Omit<EducationContent, "version" | "author" | "status" | "reviewDueAt" | "jurisdictions"> &
-    Partial<Pick<EducationContent, "jurisdictions">>,
+    Partial<Pick<EducationContent, "version" | "jurisdictions">>,
 ): EducationContent {
   return {
     version: 1,
@@ -32,6 +32,8 @@ export const GENERAL_CONTENTS: EducationContent[] = [
   // ---------------------------------------------------------------- Body awareness
   draft({
     slug: "breast-changes",
+    version: 2,
+    jurisdictions: ["TN", "INT"],
     title: "Connaître ses seins et leurs changements normaux",
     category: "body_awareness",
     targetPopulation: "Adolescentes et femmes adultes",
@@ -44,7 +46,7 @@ export const GENERAL_CONTENTS: EducationContent[] = [
       },
       {
         heading: "Être attentive, sans s'inquiéter",
-        body: "Observer ses seins de temps en temps permet de remarquer un changement. Cette attention ne remplace pas le dépistage organisé du cancer du sein (en France, une mammographie tous les deux ans de 50 à 74 ans) ni les recommandations de votre médecin selon votre âge et vos antécédents.",
+        body: "Observer ses seins de temps en temps permet de remarquer un changement. Cette attention ne remplace pas le dépistage du cancer du sein : en Tunisie, une mammographie est le plus souvent proposée tous les deux ans à partir de 50 ans, et plus tôt en cas d'antécédents familiaux. Votre médecin vous indique le rythme adapté à votre âge et à vos antécédents.",
       },
     ],
     warningSigns: [
@@ -55,7 +57,6 @@ export const GENERAL_CONTENTS: EducationContent[] = [
       "Une grosseur sous l'aisselle",
     ],
     references: [REF.figo, REF.hasCervicalScreening],
-    jurisdictions: ["INT", "FR"],
   }),
   draft({
     slug: "vaginal-discharge",
@@ -306,6 +307,8 @@ export const GENERAL_CONTENTS: EducationContent[] = [
   // ---------------------------------------------------------------- Prevention
   draft({
     slug: "hpv-vaccination",
+    version: 2,
+    jurisdictions: ["TN", "INT"],
     title: "La vaccination contre le papillomavirus (HPV)",
     category: "prevention",
     targetPopulation: "Adolescentes, jeunes femmes et parents",
@@ -318,14 +321,15 @@ export const GENERAL_CONTENTS: EducationContent[] = [
       },
       {
         heading: "Quand",
-        body: "L'OMS recommande de vacciner les filles de 9 à 14 ans. En France, la vaccination est recommandée de 11 à 14 ans, avec un rattrapage jusqu'à 26 ans. Renseignez-vous sur le programme de votre pays. Le vaccin ne remplace pas le dépistage du col.",
+        body: "L'OMS recommande de vacciner les filles de 9 à 14 ans. En Tunisie, le vaccin fait partie du calendrier national depuis avril 2025 : il est gratuit pour les filles de 12 ans, à l'école (6e année primaire) ou au centre de santé de base. Pour une jeune fille plus âgée, demandez au centre de santé de base ou à votre médecin. Le vaccin ne remplace pas le dépistage du col.",
       },
     ],
-    references: [REF.whoHpv, REF.hasHpvVaccine],
-    jurisdictions: ["INT", "FR"],
+    references: [REF.whoHpv, REF.hasHpvVaccine, REF.tnHpvVaccine],
   }),
   draft({
     slug: "cervical-screening",
+    version: 2,
+    jurisdictions: ["TN", "INT"],
     title: "Le dépistage du cancer du col de l'utérus",
     category: "prevention",
     targetPopulation: "Femmes de 25 à 65 ans",
@@ -337,11 +341,10 @@ export const GENERAL_CONTENTS: EducationContent[] = [
       },
       {
         heading: "À quel rythme",
-        body: "En France : de 25 à 29 ans, un examen cytologique tous les 3 ans après deux premiers tests normaux à un an d'intervalle ; de 30 à 65 ans, un test HPV tous les 5 ans. L'OMS recommande un test HPV à partir de 30 ans. Le rythme peut différer selon votre pays et votre situation : demandez à votre médecin.",
+        body: "En Tunisie, le dépistage est conseillé de 25 à 65 ans, par frottis ou par test HPV selon votre âge et ce qui est disponible près de chez vous. L'OMS recommande un test HPV à partir de 30 ans. Votre médecin, votre sage-femme ou le centre de santé de base vous indique le rythme adapté à votre situation.",
       },
     ],
     references: [REF.hasCervicalScreening, REF.whoCervical],
-    jurisdictions: ["INT", "FR"],
   }),
   draft({
     slug: "warning-signs-general",

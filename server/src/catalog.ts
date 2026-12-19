@@ -59,6 +59,13 @@ export async function seedCatalog(db: Queryable): Promise<{ missions: number; co
     );
     contents += inserted.length;
   }
+  // A newer catalogue version supersedes older versions still waiting for review (draft, in_review).
+  // Approved and published versions are never touched: they stay until a reviewer publishes the new one.
+  await db.query(
+    `UPDATE education_contents AS old SET status = 'archived', updated_at = now()
+     WHERE old.status IN ('draft', 'in_review')
+       AND EXISTS (SELECT 1 FROM education_contents AS newer WHERE newer.slug = old.slug AND newer.version > old.version)`,
+  );
   let missions = 0;
   for (const mission of MISSIONS) {
     const inserted = await db.query(

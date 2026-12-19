@@ -186,4 +186,20 @@ export const REF = {
     title: "Informations pour les femmes sur la ménopause",
     url: "https://www.imsociety.org/education/menopause-information-for-women/",
   },
+  tnEssentialCare: {
+    organisation: "Ministère de la Santé (Tunisie) / UNFPA",
+    title: "Paniers des soins essentiels en santé (périnatalité)",
+    url: "https://tunisia.unfpa.org/sites/default/files/pub-pdf/paniers%20des%20soins%20essentiels.pdf",
+  },
+  tnMaternalStrategy: {
+    organisation: "Ministère de la Santé (Tunisie) / UNFPA",
+    title: "Stratégie nationale de santé maternelle et néonatale",
+    url: "https://tunisia.unfpa.org/sites/default/files/pub-pdf/Rapport%20strate%CC%81gie%20SMNN-web.pdf",
+  },
+  tnHpvVaccine: {
+    organisation: "La Presse de Tunisie",
+    title: "Lancement de la vaccination gratuite contre le cancer du col de l'utérus",
+    url: "https://www.lapresse.tn/2025/03/07/tunisie-lancement-de-la-vaccination-gratuite-contre-le-cancer-du-col-de-luterus/",
+    year: 2025,
+  },
 } satisfies Record<string, Reference>;

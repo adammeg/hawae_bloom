@@ -1,6 +1,10 @@
-// Hawae Bloom — minimal administration. The access token stays in memory only
-// (never in localStorage); permissions are enforced by the API.
-const state = { token: null, role: null };
+// Hawae Bloom — minimal administration. Tokens stay in memory only (never in
+// localStorage); permissions are enforced by the API. The 15-minute access token
+// is renewed with the rotating refresh token while the reviewer is active; after
+// 30 minutes without activity the session is closed.
+const state = { token: null, refreshToken: null, expiresAt: 0, role: null, lastActivity: Date.now() };
+const IDLE_LIMIT_MS = 30 * 60 * 1000;
+let refreshing = null;
 const $ = (selector) => document.querySelector(selector);
 
 function el(tag, attributes = {}, ...children) {
@@ -15,7 +19,52 @@ function el(tag, attributes = {}, ...children) {
   return node;
 }
 
-async function api(path, options = {}) {
+function startSession(tokens) {
+  state.token = tokens.accessToken;
+  state.refreshToken = tokens.refreshToken;
+  state.expiresAt = Date.now() + tokens.expiresIn * 1000;
+}
+
+function endSession(message) {
+  state.token = null;
+  state.refreshToken = null;
+  $("#app").hidden = true;
+  $("#session").hidden = true;
+  $("#login").hidden = false;
+  $("#login-error").textContent = message;
+}
+
+/** One renewal at a time: the refresh token rotates, and reusing it would revoke the session. */
+function refreshSession() {
+  if (!state.refreshToken) return Promise.resolve(false);
+  if (Date.now() - state.lastActivity > IDLE_LIMIT_MS) {
+    endSession("Session fermée après 30 minutes d'inactivité. Reconnectez-vous.");
+    return Promise.resolve(false);
+  }
+  refreshing ??= fetch("/v1/auth/refresh", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ refreshToken: state.refreshToken }),
+  })
+    .then(async (response) => {
+      if (!response.ok) {
+        endSession("Session expirée. Reconnectez-vous.");
+        return false;
+      }
+      startSession(await response.json());
+      return true;
+    })
+    .catch(() => false)
+    .finally(() => (refreshing = null));
+  return refreshing;
+}
+
+for (const type of ["click", "keydown", "input"])
+  document.addEventListener(type, () => (state.lastActivity = Date.now()), { passive: true });
+
+async function api(path, options = {}, retried = false) {
+  const authRoute = path.startsWith("/v1/auth/");
+  if (!authRoute && state.refreshToken && Date.now() > state.expiresAt - 60_000) await refreshSession();
   const response = await fetch(path, {
     ...options,
     // Declare JSON only when a body is sent: Fastify rejects an empty JSON body.
@@ -24,6 +73,7 @@ async function api(path, options = {}) {
       ...(state.token ? { authorization: `Bearer ${state.token}` } : {}),
     },
   });
+  if (response.status === 401 && !authRoute && !retried && (await refreshSession())) return api(path, options, true);
   const body = response.headers.get("content-type")?.includes("json") ? await response.json() : null;
   if (!response.ok) throw new Error(body?.error ?? `Erreur ${response.status}`);
   return body;
@@ -51,8 +101,10 @@ $("#login-form").addEventListener("submit", async (event) => {
       body: JSON.stringify({ email: form.get("email"), password: form.get("password") }),
     });
     if (result.user.role === "patient") throw new Error("Ce compte n'a pas accès à l'administration.");
-    state.token = result.accessToken;
+    startSession(result);
     state.role = result.user.role;
+    state.lastActivity = Date.now();
+    $("#login-error").textContent = "";
     $("#who").textContent = `${result.user.firstName} · ${result.user.role}`;
     $("#login").hidden = true;
     $("#app").hidden = false;
@@ -63,7 +115,13 @@ $("#login-form").addEventListener("submit", async (event) => {
   }
 });
 
-$("#logout").addEventListener("click", () => location.reload());
+$("#logout").addEventListener("click", async () => {
+  if (state.refreshToken)
+    await api("/v1/auth/logout", { method: "POST", body: JSON.stringify({ refreshToken: state.refreshToken }) }).catch(
+      () => undefined,
+    );
+  location.reload();
+});
 
 // ---------------------------------------------------------------- Tabs
 document

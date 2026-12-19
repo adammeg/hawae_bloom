@@ -46,7 +46,7 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
     development: "Le fœtus mesure quelques centimètres et bouge déjà, sans que vous le sentiez encore.",
     forYou: "Les nausées s'atténuent souvent. L'énergie revient pour beaucoup de femmes.",
     followUp:
-      "Échographie du premier trimestre (vers 12 SA en France) : elle précise la datation de la grossesse. Un dépistage peut vous être proposé et expliqué.",
+      "Échographie du premier trimestre (généralement entre 11 et 14 SA) : elle précise la datation de la grossesse. Un dépistage peut vous être proposé et expliqué.",
     references: [REF.hasPregnancyFollowUp, REF.niceAntenatal],
   },
   {
@@ -63,7 +63,7 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
     development: "Les mouvements deviennent plus nets. Les organes poursuivent leur maturation.",
     forYou: "Le ventre s'arrondit, le dos peut être sollicité.",
     followUp:
-      "Échographie du deuxième trimestre (vers 22 SA en France). À partir de 20 SA, maux de tête intenses, troubles de la vue ou gonflement soudain doivent faire appeler la maternité.",
+      "Échographie du deuxième trimestre, morphologique (généralement entre 20 et 25 SA). À partir de 20 SA, maux de tête intenses, troubles de la vue ou gonflement soudain doivent faire appeler la maternité.",
     references: [REF.hasPregnancyFollowUp, REF.niceAntenatal],
   },
   {
@@ -90,7 +90,7 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
     development: "Le fœtus prend du poids et se positionne souvent tête en bas.",
     forYou: "Essoufflement et envies fréquentes d'uriner sont courants.",
     followUp:
-      "Échographie du troisième trimestre (vers 32 SA en France). Préparez le sac pour la maternité et notez les repères pour partir.",
+      "Échographie du troisième trimestre (généralement entre 30 et 35 SA). Préparez le sac pour la maternité et notez les repères pour partir.",
     references: [REF.hasPregnancyFollowUp, REF.acogLabor],
   },
   {
@@ -106,10 +106,10 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
     fromWeek: 40,
     toWeek: 43,
     development:
-      "La date prévue d'accouchement est estimée à 40 SA (280 jours après les dernières règles, règle de Naegele) ; en France, le terme retenu est 41 SA. Seule une minorité de bébés naît le jour prévu.",
+      "La date prévue d'accouchement est estimée à 40 SA (280 jours après les dernières règles, règle de Naegele). La conduite à tenir en cas de dépassement (souvent à partir de 41 SA) est décidée par votre maternité. Seule une minorité de bébés naît le jour prévu.",
     forYou: "L'attente peut être longue : vous n'y êtes pour rien.",
     followUp: "Une surveillance rapprochée est organisée par votre maternité lorsque le terme est dépassé.",
-    references: [REF.niceAntenatal, REF.hasPregnancyFollowUp],
+    references: [REF.niceAntenatal, REF.tnEssentialCare],
   },
 ];
 
@@ -134,7 +134,8 @@ export function pregnancyGuideContent(base: Pick<EducationContent, "author" | "r
   );
   return {
     slug: PREGNANCY_GUIDE_SLUG,
-    version: 1,
+    // Bump at every change of the guide text: a new version goes back to medical review.
+    version: 2,
     title: "Guide de grossesse semaine par semaine",
     category: "pregnancy",
     targetPopulation: "Femmes enceintes : repères affichés dans le parcours grossesse, selon l'âge gestationnel",
@@ -142,7 +143,7 @@ export function pregnancyGuideContent(base: Pick<EducationContent, "author" | "r
       "Repères généraux par tranche de semaines d'aménorrhée (SA) : développement, ce que vous pouvez ressentir, votre suivi. L'âge embryonnaire est d'environ 2 semaines de moins.",
     sections: pregnancyGuideSections(),
     references: [...references.values()],
-    jurisdictions: ["INT"],
+    jurisdictions: ["TN", "INT"],
     author: base.author,
     reviewDueAt: base.reviewDueAt,
     status: "in_review",

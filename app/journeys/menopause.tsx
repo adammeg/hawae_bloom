@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/content-reader";
 import { AcademyLink, Alerts, Check, Label, Notes, Options, PrimaryButton, Scale } from "@/components/journey-ui";
 import { Card, DecorativeBackdrop, Page } from "@/components/ui";
-import { daysBetween, formatShortDate, fromIsoDate } from "@/src/lib/dates";
+import { daysBetween, formatFullDate, fromIsoDate } from "@/src/lib/dates";
 import { menopauseAlerts, summariseMenopause, upsertEntry, type MenopauseEntry } from "@/src/lib/journals";
 import { buildMenopauseReportHtml, shareMenopauseReport } from "@/src/lib/menopause-report";
 import { localDateKey } from "@/src/lib/reminders";
@@ -99,7 +99,7 @@ export default function MenopauseJourneyScreen() {
           <Card>
             <Text style={styles.text}>
               {lastPeriod
-                ? `Dernières règles enregistrées : ${formatShortDate(lastPeriod)} (il y a environ ${monthsWithoutPeriod} mois).`
+                ? `Dernières règles enregistrées : ${formatFullDate(lastPeriod)} (${elapsedLabel(lastPeriod)}).`
                 : "Aucune date de règles enregistrée. Vous pouvez les noter dans le calendrier de l'onglet Suivi."}
             </Text>
             <Text style={styles.small}>
@@ -248,3 +248,11 @@ const styles = StyleSheet.create({
   saved: { marginTop: 8, color: colors.teal, fontSize: 13, fontWeight: "800" },
   error: { marginTop: 8, color: colors.danger, fontSize: 13, fontWeight: "700" },
 });
+
+/** "aujourd'hui", "il y a 12 jours", "il y a environ 3 mois": never "0 mois". */
+function elapsedLabel(isoDate: string): string {
+  const days = Math.max(0, daysBetween(fromIsoDate(isoDate), new Date()));
+  if (days === 0) return "aujourd’hui";
+  if (days < 45) return `il y a ${days} jour${days > 1 ? "s" : ""}`;
+  return `il y a environ ${Math.round(days / 30.44)} mois`;
+}
