@@ -7,7 +7,9 @@ import { ScreenHeader } from "@/components/content-reader";
 import { AcademyLink, Label, Notes, PrimaryButton, Scale } from "@/components/journey-ui";
 import { Card, DecorativeBackdrop, DemoNotice, Page } from "@/components/ui";
 import { EDUCATION_CONTENTS_BY_SLUG } from "@/shared/catalog";
-import { pregnancyWeekGuide } from "@/shared/catalog/pregnancy-weeks";
+import { PREGNANCY_GUIDE_SLUG, pregnancyGuideSections, pregnancyWeekGuide } from "@/shared/catalog/pregnancy-weeks";
+import type { EducationContent } from "@/shared/types";
+import { useApiResource } from "@/src/lib/use-api";
 import { transitionToPostpartum } from "@/shared/life-stages";
 import { pregnancyLmpError, pregnancyProgress } from "@/src/lib/care-timeline";
 import { addDays, formatFullDate, toIsoDate } from "@/src/lib/dates";
@@ -39,6 +41,14 @@ export default function PregnancyJourneyScreen() {
   const lmp = settings.pregnancyLastPeriodStart;
   const progress = lmp ? pregnancyProgress(lmp) : null;
   const guide = progress ? pregnancyWeekGuide(progress.weeks) : undefined;
+  // The guide counts as reviewed only if the published content is exactly the text bundled in this app.
+  const published = useApiResource<{ content: EducationContent }>(`/v1/academy/${PREGNANCY_GUIDE_SLUG}`).data?.content;
+  const guideReview =
+    published?.status === "published" &&
+    published.reviewer &&
+    sameSections(published.sections, pregnancyGuideSections())
+      ? published
+      : null;
   const warningSigns = EDUCATION_CONTENTS_BY_SLUG.get("pregnancy-warning-signs")?.warningSigns ?? [];
 
   function confirmClinicianDating() {
@@ -161,9 +171,17 @@ export default function PregnancyJourneyScreen() {
           {guide ? (
             <>
               <Label>{`CETTE SEMAINE (${guide.fromWeek}–${guide.toWeek} SA)`}</Label>
-              <DemoNotice title="Guide en cours de relecture médicale">
-                Repères généraux, à valider par l’équipe médicale. Ils ne remplacent pas vos consultations.
-              </DemoNotice>
+              {guideReview ? (
+                <Text style={styles.small}>
+                  Repères relus par {guideReview.reviewer}
+                  {guideReview.validatedAt ? ` le ${formatFullDate(guideReview.validatedAt)}` : ""}. Ils ne remplacent
+                  pas vos consultations.
+                </Text>
+              ) : (
+                <DemoNotice title="Guide en cours de relecture médicale">
+                  Repères généraux, à valider par l’équipe médicale. Ils ne remplacent pas vos consultations.
+                </DemoNotice>
+              )}
               <Card style={styles.top}>
                 <Text style={styles.subtitle}>Le développement</Text>
                 <Text style={styles.text}>{guide.development}</Text>
@@ -337,3 +355,11 @@ const styles = StyleSheet.create({
   endText: { color: colors.teal, fontSize: 14, fontWeight: "900" },
   cancel: { marginTop: 10, minHeight: 44, alignItems: "center", justifyContent: "center" },
 });
+
+/** Compares field by field: the database may store JSON keys in another order. */
+function sameSections(a: EducationContent["sections"], b: EducationContent["sections"]) {
+  return (
+    a.length === b.length &&
+    a.every((section, index) => section.heading === b[index].heading && section.body === b[index].body)
+  );
+}

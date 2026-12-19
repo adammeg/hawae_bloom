@@ -18,7 +18,11 @@ function el(tag, attributes = {}, ...children) {
 async function api(path, options = {}) {
   const response = await fetch(path, {
     ...options,
-    headers: { "content-type": "application/json", ...(state.token ? { authorization: `Bearer ${state.token}` } : {}) },
+    // Declare JSON only when a body is sent: Fastify rejects an empty JSON body.
+    headers: {
+      ...(options.body ? { "content-type": "application/json" } : {}),
+      ...(state.token ? { authorization: `Bearer ${state.token}` } : {}),
+    },
   });
   const body = response.headers.get("content-type")?.includes("json") ? await response.json() : null;
   if (!response.ok) throw new Error(body?.error ?? `Erreur ${response.status}`);
@@ -99,9 +103,77 @@ async function contentAction(content, action, body) {
   }
 }
 
-function renderContents() {
+// ---------------------------------------------------------------- Review of several contents at once
+// Each content is still approved by its own request, so the audit log keeps one entry per content.
+const selected = new Set();
+const keyOf = (content) => `${content.slug}@${content.version}`;
+const selectable = (content) => can.review() && (content.status === "in_review" || content.status === "approved");
+
+function visibleContents() {
   const filter = $("#content-filter").value;
-  const rows = contents.filter((content) => !filter || content.status === filter);
+  return contents.filter((content) => !filter || content.status === filter);
+}
+
+function updateBulkBar() {
+  for (const key of [...selected])
+    if (!contents.some((content) => keyOf(content) === key && selectable(content))) selected.delete(key);
+  $("#bulk-bar").hidden = !can.review();
+  $("#bulk-count").textContent = `${selected.size} sélectionné(s)`;
+}
+
+async function bulkAction(status, action, body) {
+  const targets = contents.filter((content) => selected.has(keyOf(content)) && content.status === status);
+  if (!targets.length) return say(`Aucun contenu sélectionné au statut ${status}.`, true);
+  const failures = [];
+  for (const content of targets) {
+    try {
+      await api(`/v1/admin/contents/${encodeURIComponent(content.slug)}/${content.version}/${action}`, {
+        method: "POST",
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (error) {
+      failures.push(`${content.title} : ${error.message}`);
+    }
+  }
+  selected.clear();
+  await loadContents();
+  say(
+    failures.length
+      ? `${targets.length - failures.length} sur ${targets.length} effectués. Échecs : ${failures.join(" ; ")}`
+      : `${targets.length} contenu(s) : ${action} effectué.`,
+    failures.length > 0,
+  );
+}
+
+$("#bulk-all").addEventListener("click", () => {
+  for (const content of visibleContents()) if (selectable(content)) selected.add(keyOf(content));
+  renderContents();
+});
+
+$("#bulk-approve").addEventListener("click", () => {
+  const count = contents.filter((content) => selected.has(keyOf(content)) && content.status === "in_review").length;
+  if (!count) return say("Cochez d'abord des contenus au statut in_review.", true);
+  const reviewerName = prompt(
+    `Vous attestez avoir relu les ${count} contenu(s) sélectionné(s).\nNom et qualité de la relectrice (ex. Dr A. Ben Salem, gynécologue)`,
+  );
+  if (!reviewerName) return;
+  const reviewDueAt = prompt(
+    "Date de prochaine relecture (AAAA-MM-JJ, dans les 3 ans)",
+    new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10),
+  );
+  if (reviewDueAt) bulkAction("in_review", "approve", { reviewerName, reviewDueAt });
+});
+
+$("#bulk-publish").addEventListener("click", () => {
+  const count = contents.filter((content) => selected.has(keyOf(content)) && content.status === "approved").length;
+  if (!count) return say("Cochez d'abord des contenus au statut approved.", true);
+  if (confirm(`Publier ${count} contenu(s) validé(s) ? Ils seront visibles par les patientes.`))
+    bulkAction("approved", "publish");
+});
+
+function renderContents() {
+  updateBulkBar();
+  const rows = visibleContents();
   $("#contents").replaceChildren(
     ...rows.map((content) => {
       const actions = [el("button", { class: "small ghost", onclick: () => viewContent(content) }, "Lire")];
@@ -153,9 +225,22 @@ function renderContents() {
             "Archiver",
           ),
         );
+      const checkbox = selectable(content)
+        ? el("input", {
+            type: "checkbox",
+            "aria-label": `Sélectionner ${content.title}`,
+            onchange: (event) => {
+              if (event.target.checked) selected.add(keyOf(content));
+              else selected.delete(keyOf(content));
+              updateBulkBar();
+            },
+          })
+        : "";
+      if (checkbox && selected.has(keyOf(content))) checkbox.checked = true;
       return el(
         "tr",
         {},
+        el("td", {}, checkbox),
         el("td", {}, el("strong", {}, content.title), el("div", { class: "muted" }, content.slug)),
         el("td", {}, `v${content.version}`),
         el("td", {}, content.category),

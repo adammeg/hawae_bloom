@@ -52,9 +52,16 @@
               </select></label
             >
           </div>
+          <div class="filters" id="bulk-bar" hidden>
+            <button class="small ghost" id="bulk-all" type="button">Tout cocher (liste affichée)</button>
+            <button class="small" id="bulk-approve" type="button">Valider la sélection</button>
+            <button class="small" id="bulk-publish" type="button">Publier la sélection</button>
+            <span class="muted" id="bulk-count"></span>
+          </div>
           <table>
             <thead>
               <tr>
+                <th><span class="sr-only">Sélection</span></th>
                 <th>Contenu</th>
                 <th>Version</th>
                 <th>Catégorie</th>

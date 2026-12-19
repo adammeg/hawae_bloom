@@ -1,4 +1,4 @@
-import type { Reference } from "../types";
+import type { EducationContent, Reference } from "../types";
 import { REF } from "./references";
 
 /**
@@ -6,8 +6,10 @@ import { REF } from "./references";
  * the first day of the last period). Embryonic/fetal age is about 2 weeks
  * less. General landmarks only: never a measurement to compare with.
  *
- * ⚠️ Draft (`in_review`): to be validated by the medical team like the other
- * education contents.
+ * The medical review goes through the server: `pregnancyGuideContent()` turns
+ * this guide into the education content `pregnancy-weekly-guide`, which a
+ * medical reviewer approves and publishes in the admin panel. The app shows
+ * the guide as reviewed only when the published text matches this one.
  */
 export type PregnancyWeekGuide = {
   fromWeek: number;
@@ -17,8 +19,6 @@ export type PregnancyWeekGuide = {
   followUp: string;
   references: Reference[];
 };
-
-export const PREGNANCY_WEEKS_STATUS = "in_review" as const;
 
 export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
   {
@@ -115,4 +115,36 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
 
 export function pregnancyWeekGuide(weeks: number): PregnancyWeekGuide | undefined {
   return PREGNANCY_WEEKS.find((guide) => weeks >= guide.fromWeek && weeks <= guide.toWeek);
+}
+
+export const PREGNANCY_GUIDE_SLUG = "pregnancy-weekly-guide";
+
+/** Sections of the reviewable content: one per range of weeks, in the order shown in the app. */
+export function pregnancyGuideSections(): EducationContent["sections"] {
+  return PREGNANCY_WEEKS.map((week) => ({
+    heading: `${week.fromWeek}–${week.toWeek} SA`,
+    body: `Le développement : ${week.development}\n\nPour vous : ${week.forYou}\n\nVotre suivi : ${week.followUp}`,
+  }));
+}
+
+/** The weekly guide as an education content, for the medical review workflow. */
+export function pregnancyGuideContent(base: Pick<EducationContent, "author" | "reviewDueAt">): EducationContent {
+  const references = new Map(
+    PREGNANCY_WEEKS.flatMap((week) => week.references).map((reference) => [reference.url, reference]),
+  );
+  return {
+    slug: PREGNANCY_GUIDE_SLUG,
+    version: 1,
+    title: "Guide de grossesse semaine par semaine",
+    category: "pregnancy",
+    targetPopulation: "Femmes enceintes : repères affichés dans le parcours grossesse, selon l'âge gestationnel",
+    summary:
+      "Repères généraux par tranche de semaines d'aménorrhée (SA) : développement, ce que vous pouvez ressentir, votre suivi. L'âge embryonnaire est d'environ 2 semaines de moins.",
+    sections: pregnancyGuideSections(),
+    references: [...references.values()],
+    jurisdictions: ["INT"],
+    author: base.author,
+    reviewDueAt: base.reviewDueAt,
+    status: "in_review",
+  };
 }

@@ -24,11 +24,23 @@ EXPO_PUBLIC_API_URL=http://localhost:3000
 
 Sur un téléphone, remplacez `localhost` par l'adresse IP du poste.
 
-Créer un compte d'équipe : le mot de passe est lu dans une variable d'environnement, jamais en argument.
+Créer un compte d'équipe, **serveur arrêté** (la base locale ne s'ouvre que dans un seul processus à la fois). Le mot de passe (12 caractères minimum) est lu dans une variable d'environnement, jamais en argument :
 
 ```powershell
-$env:HAWAE_NEW_PASSWORD = Read-Host -AsSecureString | ConvertFrom-SecureString -AsPlainText; npm.cmd --prefix server run create-user -- relectrice@exemple.tn medical_reviewer
+$secret = Read-Host "Mot de passe" -AsSecureString; $env:HAWAE_NEW_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret))
 ```
+
+```powershell
+npm.cmd --prefix server run create-user -- relectrice@exemple.tn medical_reviewer Prénom
+```
+
+```powershell
+Remove-Item Env:HAWAE_NEW_PASSWORD
+```
+
+Relecture dans le panneau : filtrez sur `in_review`, lisez chaque fiche (« Lire »), cochez celles que vous validez, puis « Valider la sélection » (nom et qualité saisis une fois, une entrée d'audit par fiche) et « Publier la sélection ». Les repères de grossesse semaine par semaine sont la fiche `pregnancy-weekly-guide` : l'application ne retire la mention « en relecture » que si le texte publié est identique à celui qu'elle contient.
+
+Les validations faites sur la base locale ne partent pas en production : elles se refont sur le panneau du serveur de production.
 
 Les rôles disponibles sont `medical_reviewer` (validation scientifique) et `game_admin` (missions, objets, probabilités). Les deux permissions sont distinctes.
 
