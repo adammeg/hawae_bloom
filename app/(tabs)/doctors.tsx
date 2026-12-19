@@ -7,6 +7,7 @@ import { listDoctors } from "@/src/data/doctors";
 import type { Doctor } from "@/src/types/content";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { availabilityLabel, tDoctors as t } from "@/src/i18n/texts/doctors";
 
 const FILTERS = ["Tous", "Gynécologie", "Obstétrique", "Fertilité"] as const;
 
@@ -37,31 +38,26 @@ export default function DoctorsScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Eyebrow>ANNUAIRE HAWAEMD</Eyebrow>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text style={styles.title}>
-            Trouvez la spécialiste{`\n`}qui vous <Text style={styles.titleAccent}>correspond.</Text>
+            {t("titleStart")}
+            <Text style={styles.titleAccent}>{t("titleAccent")}</Text>
           </Text>
-          <Text style={styles.subtitle}>
-            Une sélection de professionnelles pour vous accompagner avec écoute et expertise.
-          </Text>
+          <Text style={styles.subtitle}>{t("subtitle")}</Text>
 
           <View style={styles.search}>
             <Ionicons name="search-outline" size={19} color={colors.muted} />
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder="Nom, ville ou clinique"
+              placeholder={t("searchPlaceholder")}
               placeholderTextColor={colors.muted}
               style={styles.searchInput}
               returnKeyType="search"
-              accessibilityLabel="Rechercher un médecin"
+              accessibilityLabel={t("searchLabel")}
             />
             {query ? (
-              <Pressable
-                onPress={() => setQuery("")}
-                accessibilityRole="button"
-                accessibilityLabel="Effacer la recherche"
-              >
+              <Pressable onPress={() => setQuery("")} accessibilityRole="button" accessibilityLabel={t("clearSearch")}>
                 <Ionicons name="close-circle" size={19} color={colors.muted} />
               </Pressable>
             ) : null}
@@ -76,18 +72,18 @@ export default function DoctorsScreen() {
                 onPress={() => setFilter(item)}
                 style={[styles.filter, filter === item && styles.filterActive]}
               >
-                <Text style={[styles.filterText, filter === item && styles.filterTextActive]}>{item}</Text>
+                <Text style={[styles.filterText, filter === item && styles.filterTextActive]}>
+                  {item === "Tous" ? t("all") : t(`spec_${item}`)}
+                </Text>
               </Pressable>
             ))}
           </ScrollView>
 
           <View style={styles.resultHeader}>
-            <Text style={styles.resultTitle}>
-              {filtered.length} médecin{filtered.length > 1 ? "s" : ""}
-            </Text>
+            <Text style={styles.resultTitle}>{t("results", { count: filtered.length })}</Text>
             <View style={styles.staticBadge}>
               <View style={styles.staticDot} />
-              <Text style={styles.staticText}>APERÇU</Text>
+              <Text style={styles.staticText}>{t("preview")}</Text>
             </View>
           </View>
 
@@ -98,8 +94,8 @@ export default function DoctorsScreen() {
             {!filtered.length ? (
               <Card style={styles.empty}>
                 <Ionicons name="search-outline" size={30} color={colors.rose} />
-                <Text style={styles.emptyTitle}>Aucun résultat</Text>
-                <Text style={styles.emptyText}>Essayez une autre spécialité ou une autre ville.</Text>
+                <Text style={styles.emptyTitle}>{t("noResults")}</Text>
+                <Text style={styles.emptyText}>{t("noResultsText")}</Text>
               </Card>
             ) : null}
           </View>
@@ -107,10 +103,8 @@ export default function DoctorsScreen() {
           <Card style={styles.apiNote}>
             <Ionicons name="cloud-done-outline" size={22} color={colors.teal} />
             <View style={styles.apiCopy}>
-              <Text style={styles.apiTitle}>Prête pour l’annuaire HawaeMD</Text>
-              <Text style={styles.apiText}>
-                Les profils sont statiques pour le moment. Ils seront synchronisés dès que l’API sera disponible.
-              </Text>
+              <Text style={styles.apiTitle}>{t("apiTitle")}</Text>
+              <Text style={styles.apiText}>{t("apiText")}</Text>
             </View>
           </Card>
         </ScrollView>
@@ -129,11 +123,13 @@ function DoctorCard({ doctor }: { doctor: Doctor }) {
         </View>
         <View style={styles.doctorIdentity}>
           <Text style={styles.doctorName}>{doctor.name}</Text>
-          <Text style={styles.specialty}>{doctor.specialty}</Text>
+          <Text style={styles.specialty}>{t(`spec_${doctor.specialty}` as Parameters<typeof t>[0])}</Text>
           <View style={styles.ratingRow}>
             <Ionicons name="star" size={13} color={colors.gold} />
             <Text style={styles.rating}>{doctor.rating}</Text>
-            <Text style={styles.language}>· {doctor.languages.join(" · ")}</Text>
+            <Text style={styles.language}>
+              · {doctor.languages.map((language) => t(`lang_${language}` as Parameters<typeof t>[0])).join(" · ")}
+            </Text>
           </View>
         </View>
       </View>
@@ -146,15 +142,15 @@ function DoctorCard({ doctor }: { doctor: Doctor }) {
         </View>
         <View style={styles.detailRow}>
           <Ionicons name="calendar-outline" size={15} color={colors.roseDeep} />
-          <Text style={styles.availability}>{doctor.nextAvailability}</Text>
+          <Text style={styles.availability}>{availabilityLabel(doctor.nextAvailability)}</Text>
         </View>
       </View>
       <Pressable
         accessibilityRole="button"
-        onPress={() => Alert.alert("Bientôt disponible", "La prise de rendez-vous sera activée avec l’API HawaeMD.")}
+        onPress={() => Alert.alert(t("soon"), t("soonText"))}
         style={({ pressed }) => [styles.bookButton, pressed && { opacity: 0.8 }]}
       >
-        <Text style={styles.bookText}>Voir le profil</Text>
+        <Text style={styles.bookText}>{t("viewProfile")}</Text>
         <Ionicons name="arrow-forward" size={17} color={colors.paper} />
       </Pressable>
     </Card>

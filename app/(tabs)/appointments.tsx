@@ -9,15 +9,16 @@ import { usePatientData } from "@/src/state/patient-data-context";
 import type { Appointment } from "@/src/types/patient";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tAppointments as t } from "@/src/i18n/texts/appointments";
 
 const AVAILABLE_SLOTS = [
-  { days: 7, hour: 9, minute: 30, doctorName: "Dr Lina Haddad", specialty: "Gynécologie", clinic: "Centre HawaeMD" },
+  { days: 7, hour: 9, minute: 30, doctorName: "Dr Lina Haddad", specialty: t("gynecology"), clinic: "Centre HawaeMD" },
   {
     days: 9,
     hour: 14,
     minute: 0,
     doctorName: "Dr Sarah Benali",
-    specialty: "Gynécologie-obstétrique",
+    specialty: t("obgyn"),
     clinic: "Cabinet HawaeMD",
   },
   {
@@ -25,7 +26,7 @@ const AVAILABLE_SLOTS = [
     hour: 11,
     minute: 15,
     doctorName: "Dr Myriam El Amrani",
-    specialty: "Médecine de la reproduction",
+    specialty: t("reproductive"),
     clinic: "Centre Fertilité HawaeMD",
   },
 ] as const;
@@ -69,28 +70,19 @@ export default function AppointmentsScreen() {
       });
     }
     setBooking(false);
-    Alert.alert(
-      "Ajouté à votre agenda personnel",
-      `${slot.doctorName}\n${formatDate(startsAt)}\n\nDémonstration : ce rendez-vous n’est pas réservé et le cabinet n’a pas été prévenu. Prenez rendez-vous directement auprès du cabinet.`,
-    );
+    Alert.alert(t("addedTitle"), `${slot.doctorName}\n${formatDate(startsAt)}\n\n${t("addedDemo")}`);
   }
 
   function confirmCancellation(appointment: Appointment) {
-    Alert.alert(
-      "Annuler ce rendez-vous ?",
-      "Il sera retiré de votre agenda personnel. Cette annulation n’est pas transmise au cabinet : prévenez-le directement.",
-      [
-        { text: "Conserver", style: "cancel" },
-        {
-          text: "Annuler le rendez-vous",
-          style: "destructive",
-          onPress: () =>
-            void cancelScheduledNotification(appointment.notificationId).finally(() =>
-              cancelAppointment(appointment.id),
-            ),
-        },
-      ],
-    );
+    Alert.alert(t("cancelQuestion"), t("cancelText"), [
+      { text: t("keep"), style: "cancel" },
+      {
+        text: t("cancelAppointment"),
+        style: "destructive",
+        onPress: () =>
+          void cancelScheduledNotification(appointment.notificationId).finally(() => cancelAppointment(appointment.id)),
+      },
+    ]);
   }
 
   return (
@@ -100,14 +92,15 @@ export default function AppointmentsScreen() {
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.headingRow}>
             <View>
-              <Eyebrow>MES RENDEZ-VOUS</Eyebrow>
+              <Eyebrow>{t("eyebrow")}</Eyebrow>
               <Text style={styles.title}>
-                Votre suivi,{`\n`}bien <Text style={styles.accent}>organisé.</Text>
+                {t("titleStart")}
+                <Text style={styles.accent}>{t("titleAccent")}</Text>
               </Text>
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={booking ? "Fermer le choix de créneau" : "Ajouter un rendez-vous"}
+              accessibilityLabel={booking ? t("closeSlots") : t("addAppointment")}
               onPress={() => setBooking((value) => !value)}
               style={styles.addButton}
             >
@@ -116,18 +109,13 @@ export default function AppointmentsScreen() {
           </View>
 
           <View style={styles.demoNotice}>
-            <DemoNotice title="Prise de rendez-vous en démonstration">
-              Les rendez-vous affichés ici forment votre agenda personnel. Aucun n’est réservé ni transmis à un cabinet
-              tant que la plateforme HawaeMD n’est pas connectée.
-            </DemoNotice>
+            <DemoNotice title={t("demoTitle")}>{t("demoText")}</DemoNotice>
           </View>
 
           {booking ? (
             <View style={styles.bookingPanel}>
-              <Text style={styles.panelTitle}>Choisir un créneau</Text>
-              <Text style={styles.panelHint}>
-                Créneaux fictifs : choisir un créneau ne réserve rien auprès du cabinet.
-              </Text>
+              <Text style={styles.panelTitle}>{t("chooseSlot")}</Text>
+              <Text style={styles.panelHint}>{t("slotsHint")}</Text>
               {AVAILABLE_SLOTS.map((slot) => (
                 <Pressable
                   accessibilityRole="button"
@@ -150,7 +138,7 @@ export default function AppointmentsScreen() {
             </View>
           ) : null}
 
-          <Text style={styles.sectionLabel}>À VENIR</Text>
+          <Text style={styles.sectionLabel}>{t("upcoming")}</Text>
           <View style={styles.list}>
             {upcoming.length ? (
               upcoming.map((appointment) => (
@@ -172,7 +160,7 @@ export default function AppointmentsScreen() {
                   </View>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Annuler le rendez-vous avec ${appointment.doctorName}`}
+                    accessibilityLabel={t("cancelWith", { doctor: appointment.doctorName })}
                     onPress={() => confirmCancellation(appointment)}
                     style={styles.cancel}
                   >
@@ -181,13 +169,13 @@ export default function AppointmentsScreen() {
                 </Card>
               ))
             ) : (
-              <Text style={styles.empty}>Aucun rendez-vous à venir.</Text>
+              <Text style={styles.empty}>{t("empty")}</Text>
             )}
           </View>
 
           {history.length ? (
             <>
-              <Text style={styles.sectionLabel}>HISTORIQUE</Text>
+              <Text style={styles.sectionLabel}>{t("history")}</Text>
               {history.map((appointment) => {
                 const cancelled = appointmentTiming(appointment, now) === "cancelled";
                 return (
@@ -200,7 +188,7 @@ export default function AppointmentsScreen() {
                     <View style={styles.historyCopy}>
                       <Text style={styles.historyDoctor}>{appointment.doctorName}</Text>
                       <Text style={styles.historyMeta}>
-                        {cancelled ? "Annulé" : "Passé"} · {formatDate(appointment.startsAt)}
+                        {cancelled ? t("cancelled") : t("past")} · {formatDate(appointment.startsAt)}
                       </Text>
                     </View>
                   </Card>
