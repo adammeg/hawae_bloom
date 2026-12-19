@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 import { REMINDER_TYPE_LABELS, reminderDateTime } from "@/src/lib/reminders";
 import type { Appointment, DailyReminder } from "@/src/types/patient";
+import { tReminders as t } from "@/src/i18n/texts/reminders";
 
 let handlerConfigured = false;
 
@@ -29,7 +30,7 @@ export async function enableLocalNotifications(): Promise<boolean> {
 
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("hawaemd-reminders", {
-      name: "Rappels HawaeMD",
+      name: t("channel"),
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }
@@ -46,15 +47,15 @@ export function appointmentNotificationContent(
   showDetails: boolean,
 ): { title: string; body: string } {
   return showDetails
-    ? { title: "Rendez-vous HawaeMD demain", body: `${appointment.doctorName} · ${appointment.clinic}` }
-    : { title: "HawaeMD", body: "Vous avez un rendez-vous demain. Ouvrez l’application pour voir le détail." };
+    ? { title: t("appointmentTomorrow"), body: `${appointment.doctorName} · ${appointment.clinic}` }
+    : { title: "HawaeMD", body: t("appointmentHidden") };
 }
 
 export function healthReminderNotificationContent(
   reminder: DailyReminder,
   showDetails: boolean,
 ): { title: string; body: string } {
-  if (!showDetails) return { title: "HawaeMD", body: "Vous avez un rappel. Ouvrez l’application pour le voir." };
+  if (!showDetails) return { title: "HawaeMD", body: t("reminderHidden") };
   return {
     title: `${REMINDER_TYPE_LABELS[reminder.type]} · HawaeMD`,
     body: reminder.notes ? `${reminder.title} · ${reminder.notes}` : reminder.title,

@@ -19,6 +19,7 @@ import { usePatientData } from "@/src/state/patient-data-context";
 import { useNotifications } from "@/src/state/use-notifications";
 import { colors } from "@/src/theme/colors";
 import type { DailyReminder, ReminderFrequency, ReminderType } from "@/src/types/patient";
+import { tReminders as t } from "@/src/i18n/texts/reminders";
 
 const TYPES: {
   value: ReminderType;
@@ -51,10 +52,9 @@ export default function RemindersScreen() {
 
   async function saveReminder() {
     const parsedDate = parseFrenchDate(date);
-    if (!title.trim()) return Alert.alert("Titre manquant", "Indiquez ce que vous souhaitez rappeler.");
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
-      return Alert.alert("Heure incorrecte", "Utilisez le format 24 h, par exemple 08:30.");
-    if (!parsedDate) return Alert.alert("Date incorrecte", "Utilisez le format JJ/MM/AAAA.");
+    if (!title.trim()) return Alert.alert(t("missingTitle"), t("missingTitleText"));
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return Alert.alert(t("wrongTime"), t("wrongTimeText"));
+    if (!parsedDate) return Alert.alert(t("wrongDate"), t("wrongDateText"));
     const startDate = localDateKey(parsedDate);
     const draft: DailyReminder = {
       id: "draft",
@@ -67,7 +67,7 @@ export default function RemindersScreen() {
       enabled: true,
     };
     if (frequency === "once" && reminderDateTime(draft).getTime() <= Date.now())
-      return Alert.alert("Date passée", "Choisissez une date et une heure à venir.");
+      return Alert.alert(t("pastDate"), t("pastDateText"));
 
     setSaving(true);
     try {
@@ -81,12 +81,7 @@ export default function RemindersScreen() {
       }
       setTitle("");
       setNotes("");
-      Alert.alert(
-        "Rappel ajouté",
-        Platform.OS === "web"
-          ? "Il apparaît dans votre suivi. Les alertes système seront actives sur l’application mobile."
-          : "La notification a été programmée sur ce téléphone.",
-      );
+      Alert.alert(t("added"), Platform.OS === "web" ? t("addedWeb") : t("addedPhone"));
     } finally {
       setSaving(false);
     }
@@ -105,10 +100,10 @@ export default function RemindersScreen() {
   }
 
   function confirmDelete(reminder: DailyReminder) {
-    Alert.alert("Supprimer ce rappel ?", reminder.title, [
-      { text: "Annuler", style: "cancel" },
+    Alert.alert(t("deleteQuestion"), reminder.title, [
+      { text: t("cancel"), style: "cancel" },
       {
-        text: "Supprimer",
+        text: t("delete"),
         style: "destructive",
         onPress: () =>
           void cancelScheduledNotification(reminder.notificationId).then(() => deleteReminder(reminder.id)),
@@ -127,24 +122,22 @@ export default function RemindersScreen() {
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Retour"
+            accessibilityLabel={t("back")}
             onPress={() => router.back()}
             style={styles.back}
           >
             <Ionicons name="arrow-back" size={20} color={colors.teal} />
           </Pressable>
-          <Eyebrow>MES RAPPELS</Eyebrow>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text style={styles.title}>
-            Votre santé,{`\n`}au bon <Text style={styles.accent}>moment.</Text>
+            {t("titleStart")}
+            <Text style={styles.accent}>{t("titleAccent")}</Text>
           </Text>
-          <Text style={styles.intro}>
-            Programmez vos médicaments, rendez-vous, échographies, analyses et examens. Vous gardez toujours le
-            contrôle.
-          </Text>
+          <Text style={styles.intro}>{t("intro")}</Text>
 
-          <Text style={styles.sectionLabel}>NOUVEAU RAPPEL</Text>
+          <Text style={styles.sectionLabel}>{t("newReminder")}</Text>
           <Card>
-            <Text style={styles.fieldLabel}>TYPE DE RAPPEL</Text>
+            <Text style={styles.fieldLabel}>{t("type")}</Text>
             <View style={styles.typeGrid}>
               {TYPES.map((item) => (
                 <Pressable
@@ -161,31 +154,29 @@ export default function RemindersScreen() {
                 </Pressable>
               ))}
             </View>
-            <Text style={styles.fieldLabel}>INTITULÉ</Text>
+            <Text style={styles.fieldLabel}>{t("label")}</Text>
             <TextInput
               value={title}
               onChangeText={setTitle}
               placeholder={
                 type === "medication"
-                  ? "Ex. Acide folique"
+                  ? t("exampleMedication")
                   : type === "lab"
-                    ? "Ex. Prise de sang"
-                    : `Ex. ${REMINDER_TYPE_LABELS[type]}`
+                    ? t("exampleLab")
+                    : t("example", { type: REMINDER_TYPE_LABELS[type] })
               }
               placeholderTextColor={colors.muted}
               style={styles.input}
             />
-            <Text style={styles.fieldLabel}>
-              {type === "medication" ? "DOSE OU CONSIGNE (FACULTATIF)" : "NOTE (FACULTATIF)"}
-            </Text>
+            <Text style={styles.fieldLabel}>{type === "medication" ? t("doseLabel") : t("noteLabel")}</Text>
             <TextInput
               value={notes}
               onChangeText={setNotes}
-              placeholder={type === "medication" ? "Ex. 1 comprimé après le repas" : "Lieu, préparation…"}
+              placeholder={type === "medication" ? t("dosePlaceholder") : t("notePlaceholder")}
               placeholderTextColor={colors.muted}
               style={styles.input}
             />
-            <Text style={styles.fieldLabel}>FRÉQUENCE</Text>
+            <Text style={styles.fieldLabel}>{t("frequency")}</Text>
             <View style={styles.frequencyGrid}>
               {FREQUENCIES.map((item) => (
                 <Pressable
@@ -203,18 +194,18 @@ export default function RemindersScreen() {
             </View>
             <View style={styles.dateRow}>
               <View style={styles.dateField}>
-                <Text style={styles.fieldLabel}>DATE DE DÉBUT</Text>
+                <Text style={styles.fieldLabel}>{t("startDate")}</Text>
                 <TextInput
                   value={date}
                   onChangeText={setDate}
                   keyboardType="numbers-and-punctuation"
-                  placeholder="JJ/MM/AAAA"
+                  placeholder={t("datePlaceholder")}
                   placeholderTextColor={colors.muted}
                   style={styles.input}
                 />
               </View>
               <View style={styles.timeField}>
-                <Text style={styles.fieldLabel}>HEURE</Text>
+                <Text style={styles.fieldLabel}>{t("time")}</Text>
                 <TextInput
                   value={time}
                   onChangeText={setTime}
@@ -227,13 +218,13 @@ export default function RemindersScreen() {
             </View>
             <Text style={styles.scheduleHint}>
               {frequency === "weekly"
-                ? "Le jour de la semaine est calculé depuis la date de début."
+                ? t("weeklyHint")
                 : frequency === "monthly"
-                  ? "Le jour du mois est calculé depuis la date de début."
-                  : "L’alerte utilisera l’heure locale de ce téléphone."}
+                  ? t("monthlyHint")
+                  : t("localTimeHint")}
             </Text>
             <ActionButton
-              label={saving ? "Programmation…" : "Ajouter le rappel"}
+              label={saving ? t("scheduling") : t("add")}
               icon="notifications-outline"
               onPress={() => {
                 if (!saving) void saveReminder();
@@ -241,7 +232,7 @@ export default function RemindersScreen() {
             />
           </Card>
 
-          <Text style={styles.sectionLabel}>RAPPELS PROGRAMMÉS</Text>
+          <Text style={styles.sectionLabel}>{t("scheduled")}</Text>
           {data.reminders.length ? (
             data.reminders.map((reminder) => (
               <Card key={reminder.id} style={[styles.reminderCard, !reminder.enabled && styles.reminderPaused]}>
@@ -269,7 +260,7 @@ export default function RemindersScreen() {
                   />
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Supprimer ${reminder.title}`}
+                    accessibilityLabel={t("deleteLabel", { title: reminder.title })}
                     onPress={() => confirmDelete(reminder)}
                     style={styles.delete}
                   >
@@ -280,16 +271,13 @@ export default function RemindersScreen() {
             ))
           ) : (
             <Card>
-              <Text style={styles.empty}>Aucun rappel programmé.</Text>
+              <Text style={styles.empty}>{t("empty")}</Text>
             </Card>
           )}
 
           <View style={styles.safety}>
             <Ionicons name="shield-checkmark-outline" size={20} color={colors.teal} />
-            <Text style={styles.safetyText}>
-              Les rappels aident à suivre une prescription, mais ne la remplacent pas. Ne modifiez jamais un traitement
-              sans l’avis de votre professionnelle de santé.
-            </Text>
+            <Text style={styles.safetyText}>{t("safety")}</Text>
           </View>
         </ScrollView>
       </SafeAreaView>

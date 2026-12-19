@@ -3,6 +3,10 @@ import { defineTexts } from "../core";
 /** Cycle calendar, pregnancy dating and fertility-treatment timeline (Tracking tab). */
 export const tCycle = defineTexts({
   fr: {
+    lmpMissing: "Indiquez la date du premier jour des dernières règles au format JJ/MM/AAAA.",
+    lmpFuture: "Cette date est dans le futur.",
+    lmpBeyond:
+      "Cette date correspond à plus de 42 semaines d’aménorrhée. Vérifiez-la avec votre sage-femme ou votre médecin.",
     weekdays: "L,M,M,J,V,S,D",
     phasePeriod: "règles",
     phasePredicted: "règles prévues",
@@ -100,6 +104,9 @@ export const tCycle = defineTexts({
     symptomsText: "Journal quotidien",
   },
   ar: {
+    lmpMissing: "أدخلي تاريخ أول يوم من آخر دورة بصيغة يي/شش/سسسس.",
+    lmpFuture: "هذا التاريخ في المستقبل.",
+    lmpBeyond: "يوافق هذا التاريخ أكثر من 42 أسبوعًا من انقطاع الطمث. تحقّقي منه مع قابلتكِ أو طبيبكِ.",
     weekdays: "ن,ث,ر,خ,ج,س,ح",
     phasePeriod: "الحيض",
     phasePredicted: "حيض متوقّع",
@@ -194,6 +201,9 @@ export const tCycle = defineTexts({
     symptomsText: "سجلّ يومي",
   },
   en: {
+    lmpMissing: "Enter the first day of your last period in the DD/MM/YYYY format.",
+    lmpFuture: "This date is in the future.",
+    lmpBeyond: "This date means more than 42 weeks of pregnancy. Check it with your midwife or doctor.",
     weekdays: "M,T,W,T,F,S,S",
     phasePeriod: "period",
     phasePredicted: "predicted period",
@@ -289,6 +299,9 @@ export const tCycle = defineTexts({
     symptomsText: "Daily journal",
   },
   aeb: {
+    lmpMissing: "حطّي تاريخ أوّل نهار من آخر دورة بالشكل يي/شش/سسسس.",
+    lmpFuture: "التاريخ هذا في المستقبل.",
+    lmpBeyond: "التاريخ هذا يعني أكثر من 42 جمعة حمل. ثبّتي فيه مع القابلة ولّا الطبيب متاعك.",
     weekdays: "ن,ث,ر,خ,ج,س,ح",
     phasePeriod: "العادة",
     phasePredicted: "العادة المتوقّعة",

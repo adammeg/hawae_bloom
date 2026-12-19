@@ -1,5 +1,6 @@
 import { addDays, daysBetween, fromIsoDate, toIsoDate } from "@/src/lib/dates";
 import type { CycleSettings } from "@/src/state/cycle-context";
+import { tCycle } from "@/src/i18n/texts/cycle";
 
 export type PregnancyProgress = {
   gestationalDays: number;
@@ -35,11 +36,10 @@ export function pregnancyProgress(lastPeriodStart: string, today = new Date()): 
  * Shared by onboarding and the follow-up screen so both apply the same rule.
  */
 export function pregnancyLmpError(lastPeriodStart: Date | null, today = new Date()): string | null {
-  if (!lastPeriodStart) return "Indiquez la date du premier jour des dernières règles au format JJ/MM/AAAA.";
+  if (!lastPeriodStart) return tCycle("lmpMissing");
   const days = daysBetween(lastPeriodStart, today);
-  if (days < 0) return "Cette date est dans le futur.";
-  if (days > MAX_GESTATIONAL_DAYS)
-    return "Cette date correspond à plus de 42 semaines d’aménorrhée. Vérifiez-la avec votre sage-femme ou votre médecin.";
+  if (days < 0) return tCycle("lmpFuture");
+  if (days > MAX_GESTATIONAL_DAYS) return tCycle("lmpBeyond");
   return null;
 }
 
