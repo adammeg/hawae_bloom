@@ -1,4 +1,5 @@
-import { EDUCATION_CONTENTS_BY_SLUG, TRANSLATED_CONTENTS, translationOf } from "@/shared/catalog";
+import { EDUCATION_CONTENTS_BY_SLUG, MISSIONS, TRANSLATED_CONTENTS, translationOf } from "@/shared/catalog";
+import { MISSION_TEXTS } from "@/src/i18n/texts/missions-data";
 import { PREGNANCY_GUIDE_SLUG, PREGNANCY_WEEKS } from "@/shared/catalog/pregnancy-weeks";
 import { pregnancyWeeksIn } from "@/shared/catalog/translations/pregnancy-weeks";
 
@@ -45,4 +46,34 @@ describe("translated education contents", () => {
       weeks.forEach((week, index) => expect(week.development).not.toBe(PREGNANCY_WEEKS[index].development));
     }
   });
+});
+
+describe("translated missions", () => {
+  it("cover every mission, with quizzes and prompts of the same shape", () => {
+    for (const language of LANGUAGES) {
+      for (const mission of MISSIONS) {
+        const entry = MISSION_TEXTS[language][mission.slug];
+        expect(entry).toBeDefined();
+        const [title, objective, extra] = entry;
+        expect(title.trim()).not.toBe("");
+        expect(objective.trim()).not.toBe("");
+        if (mission.completion.type === "self_report") expect(typeof extra).toBe("string");
+        if (mission.completion.type === "quiz") {
+          const quiz = extra as [string, string[]][];
+          expect(quiz).toHaveLength(mission.completion.questions.length);
+          quiz.forEach(([, choices], index) =>
+            expect(choices).toHaveLength(
+              (mission.completion as Extract<typeof mission.completion, { type: "quiz" }>).questions[index].choices
+                .length,
+            ),
+          );
+        }
+      }
+    }
+  });
+});
+
+it("every sheet of the catalogue is translated in every language", () => {
+  for (const language of LANGUAGES)
+    for (const slug of EDUCATION_CONTENTS_BY_SLUG.keys()) expect(translationOf(slug, language)).toBeDefined();
 });

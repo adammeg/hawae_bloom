@@ -16,6 +16,7 @@ import { DATE_LOCALE } from "@/src/i18n/core";
 import { tBloom as t } from "@/src/i18n/texts/bloom";
 import { objectDescription, objectName } from "@/src/i18n/texts/catalog";
 import { academyContentPath } from "@/src/lib/academy";
+import { localizeMission } from "@/src/i18n/texts/missions-data";
 
 const REASONS: Record<string, () => string> = {
   daily_done: () => t("reasonDailyDone"),
@@ -28,7 +29,9 @@ export default function MissionsScreen() {
   const [extra, setExtra] = useState<MissionView | null>(null);
   const [message, setMessage] = useState("");
   const [reward, setReward] = useState<GrantedReward | null>(null);
-  const active = extra ?? bloom.today;
+  const current = extra ?? bloom.today;
+  // Missions come from the server in French; their texts are shown in the interface language.
+  const active = current ? { ...current, mission: localizeMission(current.mission) } : null;
   const history = useApiResource<{ missions: MissionView[] }>(
     bloom.status === "ready" ? `/v1/missions?r=${reward?.idempotencyKey ?? ""}` : null,
   );
@@ -127,7 +130,7 @@ export default function MissionsScreen() {
             <Card key={mission.id} style={styles.historyItem}>
               <Ionicons name="flower-outline" size={18} color={colors.roseDeep} />
               <View style={styles.flex}>
-                <Text style={styles.historyTitle}>{mission.mission.title}</Text>
+                <Text style={styles.historyTitle}>{localizeMission(mission.mission).title}</Text>
                 <Text style={styles.historyMeta}>
                   {CATEGORY_LABELS[mission.mission.category]} ·{" "}
                   {new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "medium" }).format(

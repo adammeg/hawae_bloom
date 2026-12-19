@@ -47,9 +47,9 @@ Vérifications passées : typage TypeScript, ESLint, Prettier, tests Jest de l'a
 
 Le sélecteur de langue n'apparaît qu'en développement (`SELECTABLE_LANGUAGES` dans `src/i18n/core.ts`). Avant de l'ouvrir :
 
-1. **Relecture médicale par langue** des textes cliniques traduits avec assistance IA : symptômes et conseils associés, conseils de santé, articles de santé sexuelle, alertes des mesures et des journaux, signes d'alerte, guide de grossesse, 12 fiches prioritaires (signes d'alerte, humeur, quand consulter, ménopause). Chaque fiche traduite est une version `in_review` distincte dans le panneau d'admin (filtre « Langue »).
+1. **Relecture médicale par langue** des textes cliniques traduits avec assistance IA : symptômes et conseils associés, conseils de santé, articles de santé sexuelle, alertes des mesures et des journaux, signes d'alerte, guide de grossesse, les 47 autres fiches Academy et les 48 missions. Chaque fiche traduite est une version `in_review` distincte dans le panneau d'admin (filtre « Langue »).
 2. **Relecture juridique** de la politique de confidentialité traduite (la version française prévaut).
-3. **Traductions restantes** : 36 fiches Academy sans signes d'alerte (les patientes voient alors la version française publiée) et les textes des missions (titres, objectifs, quiz).
+3. **Vérification en conditions réelles** des missions traduites (titres, objectifs, quiz) : couvertes par les tests, pas encore parcourues dans l’aperçu avec un compte.
 4. Les rapports PDF destinés au médecin restent en français.
 
 ### Améliorations prévues

@@ -11,10 +11,10 @@ describe("catalogue seeding and content versions", () => {
 
   const statusOf = async (slug: string, version: number) =>
     (
-      await t.db.query<{ status: string }>("SELECT status FROM education_contents WHERE slug = $1 AND version = $2", [
-        slug,
-        version,
-      ])
+      await t.db.query<{ status: string }>(
+        "SELECT status FROM education_contents WHERE slug = $1 AND version = $2 AND language = 'fr'",
+        [slug, version],
+      )
     )[0]?.status;
 
   it("archives a pending older version once a newer catalogue version exists, never a published one", async () => {
@@ -22,13 +22,13 @@ describe("catalogue seeding and content versions", () => {
     await t.db.query(
       `INSERT INTO education_contents (slug, version, title, category, target_population, summary, sections, references_list, jurisdictions, author, review_due_at, status)
        SELECT slug, 1, title, category, target_population, summary, sections, references_list, jurisdictions, author, review_due_at, $2
-       FROM education_contents WHERE slug = $1 AND version = 2`,
+       FROM education_contents WHERE slug = $1 AND version = 2 AND language = 'fr'`,
       ["prenatal-exams", "in_review"],
     );
     await t.db.query(
       `INSERT INTO education_contents (slug, version, title, category, target_population, summary, sections, references_list, jurisdictions, author, review_due_at, status, reviewer, validated_at)
        SELECT slug, 1, title, category, target_population, summary, sections, references_list, jurisdictions, author, review_due_at, 'published', 'Dr Test', current_date
-       FROM education_contents WHERE slug = $1 AND version = 2`,
+       FROM education_contents WHERE slug = $1 AND version = 2 AND language = 'fr'`,
       ["cervical-screening"],
     );
 

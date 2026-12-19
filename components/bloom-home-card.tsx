@@ -11,6 +11,7 @@ import { colors } from "@/src/theme/colors";
 import { tBloom as t } from "@/src/i18n/texts/bloom";
 import { objectName } from "@/src/i18n/texts/catalog";
 import { FLIP } from "@/src/i18n/core";
+import { localizeMission } from "@/src/i18n/texts/missions-data";
 
 /**
  * Home screen entry to Bloom: compact garden preview, today's mission,
@@ -42,7 +43,7 @@ export function BloomHomeCard() {
     );
   }
 
-  const today = bloom.today;
+  const today = bloom.today ? { ...bloom.today, mission: localizeMission(bloom.today.mission) } : null;
   const reward = bloom.lastReward?.outcome.type === "object" ? bloom.lastReward.outcome : null;
   const rewardObject = reward ? GARDEN_OBJECTS_BY_SLUG.get(reward.objectSlug) : undefined;
 

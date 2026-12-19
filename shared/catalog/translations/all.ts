@@ -1,15 +1,18 @@
 import type { ContentLanguage, EducationContent } from "../../types";
 import { PREGNANCY_GUIDE_SLUG } from "../pregnancy-weeks";
 import { AEB } from "./aeb";
+import { AEB_EDUCATION } from "./aeb-education";
 import { AR } from "./ar";
+import { AR_EDUCATION } from "./ar-education";
 import { EN } from "./en";
+import { EN_EDUCATION } from "./en-education";
 import { type ContentTranslation, translatedContents, type TranslatedLanguage } from "./index";
 import { pregnancyGuideTranslation } from "./pregnancy-weeks";
 
 const BY_LANGUAGE: Record<TranslatedLanguage, Record<string, ContentTranslation>> = {
-  en: { ...EN, [PREGNANCY_GUIDE_SLUG]: pregnancyGuideTranslation("en") },
-  ar: { ...AR, [PREGNANCY_GUIDE_SLUG]: pregnancyGuideTranslation("ar") },
-  aeb: { ...AEB, [PREGNANCY_GUIDE_SLUG]: pregnancyGuideTranslation("aeb") },
+  en: { ...EN, ...EN_EDUCATION, [PREGNANCY_GUIDE_SLUG]: pregnancyGuideTranslation("en") },
+  ar: { ...AR, ...AR_EDUCATION, [PREGNANCY_GUIDE_SLUG]: pregnancyGuideTranslation("ar") },
+  aeb: { ...AEB, ...AEB_EDUCATION, [PREGNANCY_GUIDE_SLUG]: pregnancyGuideTranslation("aeb") },
 };
 
 /** Every translated content, as reviewable versions (status in_review). */

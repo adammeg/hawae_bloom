@@ -28,11 +28,13 @@ describe("content languages", () => {
         "SELECT title FROM education_contents WHERE slug = 'hydration' AND language = 'fr'",
       )
     )[0]!;
-    await t.db.query(
-      `INSERT INTO education_contents (slug, language, version, title, category, target_population, summary, sections, warning_signs, references_list, jurisdictions, author, review_due_at, status)
-       SELECT slug, 'en', 1, 'Drinking enough', category, target_population, summary, sections, warning_signs, references_list, jurisdictions, author, review_due_at, 'in_review'
-       FROM education_contents WHERE slug = 'hydration' AND language = 'fr' AND version = 1`,
-    );
+    // The seed registers the English translation as a version in review.
+    const seeded = (
+      await t.db.query<{ title: string; status: string }>(
+        "SELECT title, status FROM education_contents WHERE slug = 'hydration' AND language = 'en' AND version = 1",
+      )
+    )[0]!;
+    expect(seeded.status).toBe("in_review");
     const read = async (lang: string) =>
       (
         await t.app.inject({ method: "GET", url: `/v1/academy/hydration?lang=${lang}`, headers: patient.headers })
@@ -50,7 +52,7 @@ describe("content languages", () => {
     expect((await read("en")).content).toMatchObject({ title: source.title, language: "fr" });
 
     await approveAndPublish(doctor.headers, "?language=en");
-    expect((await read("en")).content).toMatchObject({ title: "Drinking enough", language: "en" });
+    expect((await read("en")).content).toMatchObject({ title: seeded.title, language: "en" });
     // Publishing the English version does not touch the French one.
     expect((await read("fr")).content).toMatchObject({ title: source.title, language: "fr" });
   });
