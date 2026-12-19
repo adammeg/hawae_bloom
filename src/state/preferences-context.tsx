@@ -1,93 +1,117 @@
 import { getLocales } from "expo-localization";
-import { Appearance, DevSettings, I18nManager, Platform, useColorScheme, type ColorSchemeName } from "react-native";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Appearance, DevSettings, I18nManager, Platform, useColorScheme } from "react-native";
+import { defaultEmergencyCountry, EMERGENCY_NUMBERS, isEmergencyCountry, type EmergencyCountry, type EmergencyNumbers } from "@/src/data/emergency-numbers";
 import { getLocalValue, setLocalValue } from "@/src/lib/local-storage";
+import { clearWriteFailure, reportWriteFailure } from "@/src/lib/storage-status";
+import { PREFERENCES_STORAGE_KEY, type ThemeMode } from "@/src/theme/colors";
 
-const STORAGE_KEY = "hawae-patient-preferences-v1";
-export type AppLanguage = "fr" | "ar" | "en";
-export type ThemeMode = "light" | "dark" | "system";
+export type { ThemeMode } from "@/src/theme/colors";
+
+/**
+ * The interface is only available in French for now. Arabic and English were
+ * offered but only the tab labels were translated, and Arabic switched the
+ * layout to right-to-left around French text. They will come back with a
+ * complete, medically reviewed translation.
+ */
+export type AppLanguage = "fr";
 
 const STRINGS = {
-  fr: { home: "Aujourd’hui", followUp: "Suivi", journal: "Journal", appointments: "RDV", messages: "Messages", sexology: "Sexologie", settings: "Réglages" },
-  ar: { home: "اليوم", followUp: "المتابعة", journal: "اليومية", appointments: "المواعيد", messages: "الرسائل", sexology: "الصحة الجنسية", settings: "الإعدادات" },
-  en: { home: "Today", followUp: "Follow-up", journal: "Journal", appointments: "Visits", messages: "Messages", sexology: "Sexual health", settings: "Settings" },
+  home: "Accueil",
+  followUp: "Suivi",
+  journal: "Journal",
+  appointments: "RDV",
+  messages: "Messages",
+  sexology: "Intimité",
+  settings: "Réglages",
 } as const;
 
-type TranslationKey = keyof typeof STRINGS.fr;
+type TranslationKey = keyof typeof STRINGS;
+
+export type ThemeChangeResult = "applied" | "next-launch";
+
 type PreferencesContextValue = {
   language: AppLanguage;
   theme: ThemeMode;
   resolvedTheme: "light" | "dark";
   isRTL: boolean;
   hydrated: boolean;
-  setLanguage: (language: AppLanguage) => void;
-  setTheme: (theme: ThemeMode) => void;
+  /** Saves the theme. Colors are computed when the app starts: tells whether it was applied now or will be at next launch. */
+  setTheme: (theme: ThemeMode) => Promise<ThemeChangeResult>;
+  emergencyCountry: EmergencyCountry;
+  emergency: EmergencyNumbers;
+  setEmergencyCountry: (country: EmergencyCountry) => void;
   t: (key: TranslationKey) => string;
 };
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
-function deviceLanguage(): AppLanguage {
-  const code = getLocales()[0]?.languageCode;
-  return code === "ar" || code === "en" ? code : "fr";
-}
-
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const systemScheme = useColorScheme();
-  const [language, setLanguageState] = useState<AppLanguage>(deviceLanguage);
   const [theme, setThemeState] = useState<ThemeMode>("system");
+  const [emergencyCountry, setEmergencyCountry] = useState<EmergencyCountry>(() => defaultEmergencyCountry(getLocales()[0]?.regionCode));
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    void getLocalValue(STORAGE_KEY).then((raw) => {
-      if (!raw) return;
-      const stored = JSON.parse(raw) as { language?: AppLanguage; theme?: ThemeMode };
-      if (stored.language === "fr" || stored.language === "ar" || stored.language === "en") setLanguageState(stored.language);
-      if (stored.theme === "light" || stored.theme === "dark" || stored.theme === "system") setThemeState(stored.theme);
-    }).catch(() => undefined).finally(() => setHydrated(true));
+    getLocalValue(PREFERENCES_STORAGE_KEY).then((raw) => {
+      if (raw) {
+        const stored = JSON.parse(raw) as { theme?: ThemeMode; emergencyCountry?: unknown };
+        if (stored.theme === "light" || stored.theme === "dark" || stored.theme === "system") setThemeState(stored.theme);
+        if (isEmergencyCountry(stored.emergencyCountry)) setEmergencyCountry(stored.emergencyCountry);
+      }
+      // Persisting is only enabled after a successful read, so a failed read
+      // cannot overwrite the saved preferences with defaults.
+      setHydrated(true);
+    }).catch((error: unknown) => {
+      if (__DEV__) console.warn("[storage] preferences read failed", error);
+    });
   }, []);
 
   useEffect(() => {
-    if (hydrated) void setLocalValue(STORAGE_KEY, JSON.stringify({ language, theme }));
-  }, [hydrated, language, theme]);
+    if (hydrated) setLocalValue(PREFERENCES_STORAGE_KEY, JSON.stringify({ language: "fr", theme, emergencyCountry })).then(clearWriteFailure, reportWriteFailure);
+  }, [hydrated, theme, emergencyCountry]);
 
   useEffect(() => {
-    const rtl = language === "ar";
-    if (Platform.OS === "web" && typeof document !== "undefined") {
-      document.documentElement.dir = rtl ? "rtl" : "ltr";
-      document.documentElement.lang = language;
-    } else {
-      I18nManager.allowRTL(true);
-      I18nManager.forceRTL(rtl);
+    // Undo the right-to-left layout that the former Arabic option could force.
+    if (Platform.OS === "web") {
+      if (typeof document !== "undefined") {
+        document.documentElement.dir = "ltr";
+        document.documentElement.lang = "fr";
+      }
+    } else if (I18nManager.isRTL) {
+      I18nManager.allowRTL(false);
+      I18nManager.forceRTL(false);
     }
-  }, [language]);
-
-  useEffect(() => {
-    if (Platform.OS !== "web") {
-      Appearance.setColorScheme(theme === "system" ? (systemScheme ?? "light") : theme as ColorSchemeName);
-    }
-  }, [theme, systemScheme]);
-
-  const reloadInterface = useCallback(() => {
-    if (Platform.OS === "web" && typeof window !== "undefined") window.location.reload();
-    else DevSettings.reload();
   }, []);
-  const setLanguage = useCallback((value: AppLanguage) => {
-    if (value === language) return;
-    setLanguageState(value);
-    void setLocalValue(STORAGE_KEY, JSON.stringify({ language: value, theme })).finally(reloadInterface);
-  }, [language, theme, reloadInterface]);
-  const setTheme = useCallback((value: ThemeMode) => {
-    if (value === theme) return;
+
+  useEffect(() => {
+    if (Platform.OS !== "web") Appearance.setColorScheme(theme === "system" ? "unspecified" : theme);
+  }, [theme]);
+
+  const setTheme = useCallback(async (value: ThemeMode): Promise<ThemeChangeResult> => {
+    if (value === theme) return "applied";
     setThemeState(value);
-    if (Platform.OS !== "web") {
-      Appearance.setColorScheme(value === "system" ? (systemScheme ?? "light") : value);
+    await setLocalValue(PREFERENCES_STORAGE_KEY, JSON.stringify({ language: "fr", theme: value, emergencyCountry }));
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      window.location.reload();
+      return "applied";
     }
-    void setLocalValue(STORAGE_KEY, JSON.stringify({ language, theme: value })).finally(reloadInterface);
-  }, [language, theme, systemScheme, reloadInterface]);
+    if (__DEV__) {
+      DevSettings.reload();
+      return "applied";
+    }
+    // DevSettings.reload() does nothing in release builds and the stylesheets
+    // are built at launch: the new theme is applied at the next start.
+    return "next-launch";
+  }, [theme, emergencyCountry]);
+
   const resolvedTheme = theme === "system" ? (systemScheme === "dark" ? "dark" : "light") : theme;
-  const t = useCallback((key: TranslationKey) => STRINGS[language][key], [language]);
-  const value = useMemo(() => ({ language, theme, resolvedTheme, isRTL: language === "ar", hydrated, setLanguage, setTheme, t }), [language, theme, resolvedTheme, hydrated, setLanguage, setTheme, t]);
+  const t = useCallback((key: TranslationKey) => STRINGS[key], []);
+  const emergency = EMERGENCY_NUMBERS[emergencyCountry];
+  const value = useMemo(
+    () => ({ language: "fr" as const, theme, resolvedTheme, isRTL: false, hydrated, setTheme, emergencyCountry, emergency, setEmergencyCountry, t }),
+    [theme, resolvedTheme, hydrated, setTheme, emergencyCountry, emergency, t],
+  );
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
 }
 

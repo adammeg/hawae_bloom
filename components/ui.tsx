@@ -87,6 +87,22 @@ export function ActionButton({
   );
 }
 
+/**
+ * Persistent notice for features that are simulated until the HawaeMD API is
+ * connected. A simulated feature must never look like a real one.
+ */
+export function DemoNotice({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View accessibilityRole="alert" style={styles.demo}>
+      <Ionicons name="construct-outline" size={20} color="#7A4E00" />
+      <View style={styles.demoCopy}>
+        <Text style={styles.demoTitle}>{title}</Text>
+        <Text style={styles.demoText}>{children}</Text>
+      </View>
+    </View>
+  );
+}
+
 export function LoadingView() {
   return (
     <View style={styles.loading}>
@@ -97,6 +113,10 @@ export function LoadingView() {
 }
 
 const styles = StyleSheet.create({
+  demo: { padding: 13, borderRadius: 15, borderWidth: 1, borderColor: "#E8C77A", backgroundColor: "#FFF6DE", flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  demoCopy: { flex: 1 },
+  demoTitle: { color: "#5C3B00", fontSize: 14, fontWeight: "900" },
+  demoText: { marginTop: 3, color: "#5C3B00", fontSize: 13, lineHeight: 19 },
   page: { flex: 1, backgroundColor: colors.cream },
   pageDark: { backgroundColor: "#102526" },
   roseOrb: {
@@ -119,7 +139,7 @@ const styles = StyleSheet.create({
     left: -110,
     opacity: 0.7,
   },
-  eyebrow: { color: colors.roseDeep, fontSize: 11, fontWeight: "900", letterSpacing: 1.4 },
+  eyebrow: { color: colors.roseDeep, fontSize: 14, fontWeight: "900", letterSpacing: 1.4 },
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",

@@ -1,0 +1,68 @@
+/**
+ * Privacy policy shown in the app and accepted at sign-up.
+ *
+ * ⚠️ DRAFT to be reviewed by a lawyer before publication (Tunisian organic law
+ * n° 2004-63 on personal data protection and INPDP requirements; GDPR for users
+ * in the European Union). Fields between [brackets] must be completed.
+ * Changing the content in a way that matters to patients requires a new
+ * PRIVACY_POLICY_VERSION: patients are then asked to accept it again.
+ */
+export const PRIVACY_POLICY_VERSION = "2026-12-19";
+
+export type PolicySection = { title: string; paragraphs: string[] };
+
+export const PRIVACY_POLICY: PolicySection[] = [
+  {
+    title: "Qui est responsable de vos données ?",
+    paragraphs: [
+      "L’application HawaeMD Patiente est éditée par [raison sociale, forme juridique, adresse, numéro d’immatriculation]. Contact pour vos données : [adresse e-mail dédiée].",
+    ],
+  },
+  {
+    title: "Quelles données ?",
+    paragraphs: [
+      "Votre prénom, votre adresse e-mail et un mot de passe (enregistré sous forme chiffrée, jamais en clair).",
+      "Des données de santé que vous saisissez : dates de règles, grossesse, parcours de PMA, symptômes, mesures (poids, tension, glycémie, dosages hormonaux), rappels de médicaments et d’examens, rendez-vous, notes et documents joints.",
+    ],
+  },
+  {
+    title: "Pourquoi ?",
+    paragraphs: [
+      "Uniquement pour vous permettre de suivre votre santé : calendrier, repères, signes d’alerte, rappels et export de votre suivi. Vos données ne sont jamais vendues ni utilisées à des fins publicitaires.",
+      "Les données de santé sont des données sensibles : elles ne sont traitées qu’avec votre consentement explicite, que vous pouvez retirer à tout moment en supprimant votre compte.",
+    ],
+  },
+  {
+    title: "Où sont-elles conservées ?",
+    paragraphs: [
+      "Dans cette version, vos données restent uniquement sur ce téléphone, dans une base de données chiffrée dont la clé est protégée par le système (trousseau iOS ou Keystore Android). Elles ne sont envoyées à aucun serveur, ni à HawaeMD, ni à votre équipe de soins.",
+      "Les notifications de rappel n’affichent aucun détail de santé sur l’écran verrouillé, sauf si vous l’activez dans les réglages.",
+      "Les sauvegardes de votre téléphone (iCloud, Google) peuvent contenir ces données sous forme chiffrée.",
+    ],
+  },
+  {
+    title: "Partage avec votre équipe de soins",
+    paragraphs: [
+      "Le partage avec une équipe de soins n’est pas encore disponible. Lorsqu’il le sera, il ne se fera qu’avec votre accord, donnée par donnée, et cette politique sera mise à jour avant toute transmission.",
+    ],
+  },
+  {
+    title: "Combien de temps ?",
+    paragraphs: [
+      "Tant que vous utilisez l’application. Vous pouvez tout supprimer à tout moment depuis Profil › Supprimer mon compte et mes données : la suppression est immédiate et définitive.",
+    ],
+  },
+  {
+    title: "Vos droits",
+    paragraphs: [
+      "Vous pouvez consulter, corriger, exporter (Réglages › Exporter mon suivi en PDF) et supprimer vos données directement dans l’application, et retirer votre consentement en supprimant votre compte.",
+      "Pour toute question : [adresse e-mail dédiée]. Vous pouvez aussi saisir l’Instance nationale de protection des données personnelles (INPDP, Tunisie) ou, si vous résidez dans l’Union européenne, l’autorité de protection des données de votre pays.",
+    ],
+  },
+  {
+    title: "Information médicale",
+    paragraphs: [
+      "L’application donne des repères généraux et ne remplace pas un avis médical, une contraception ou une prise en charge d’urgence.",
+    ],
+  },
+];

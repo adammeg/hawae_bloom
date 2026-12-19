@@ -9,7 +9,9 @@ export default function Index() {
   if (!auth.hydrated || !cycle.hydrated) return <LoadingView />;
   const destination = (!auth.user
     ? "/auth"
-    : cycle.settings.onboardingComplete
+    : !auth.privacyAccepted
+      ? "/privacy"
+      : cycle.settings.onboardingComplete
       ? "/(tabs)"
       : "/welcome") as Href;
   return <Redirect href={destination} />;

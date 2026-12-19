@@ -14,17 +14,67 @@ Application mobile Expo destinée aux patientes. Cette première version fonctio
 
 ## Lancer l'application
 
+Les données de santé sont stockées dans une base SQLite **chiffrée** (SQLCipher). SQLCipher n'existe pas dans Expo Go : l'application mobile se lance dans un **build de développement**.
+
 ```powershell
 npm.cmd install
+```
+
+Build de développement local (Android Studio ou Xcode requis) :
+
+```powershell
+npm.cmd run android
+```
+
+Ou build de développement dans le cloud avec EAS (compte Expo requis), à installer une fois sur le téléphone :
+
+```powershell
+npx eas-cli build --profile development --platform android
+```
+
+Ensuite, à chaque session :
+
+```powershell
 npm.cmd start
 ```
+
+Dans Expo Go, l'application refuse volontairement de lire ou d'écrire des données de santé (écran « Vos données n'ont pas pu être lues »).
+
+Aperçu web : `npm.cmd run web`. Sur le web, les données restent dans le `localStorage` du navigateur, **non chiffrées** : ne l'utilisez jamais avec de vraies données de patientes.
+
+## Stockage et sécurité
+
+| Donnée | Mobile | Web (aperçu) |
+|---|---|---|
+| Cycle, grossesse, PMA, symptômes, mesures, rappels, RDV… | SQLite chiffré SQLCipher (`src/lib/health-store.ts`) | `localStorage` |
+| Clé de chiffrement (256 bits, générée sur le téléphone) | Keychain / Keystore via SecureStore | — |
+| Compte local (mot de passe haché), session, préférences | SecureStore | `localStorage` |
+
+- Les données sont validées (zod) et versionnées à chaque lecture (`src/lib/persisted-state.ts`). Une lecture en échec n'écrase jamais les données.
+- Les données des versions précédentes, stockées dans SecureStore, sont déplacées automatiquement dans la base chiffrée à la première lecture.
+
+## Vérifications
+
+```powershell
+npm.cmd run typecheck
+```
+
+```powershell
+npm.cmd run lint
+```
+
+```powershell
+npm.cmd test
+```
+
+Ces trois vérifications tournent aussi en CI (`.github/workflows/ci.yml`).
 
 ## Préparer l'API
 
 Les écrans ne lisent pas directement des constantes :
 
 - `src/data/doctors.ts` expose `listDoctors()` ;
-- `src/data/tips.ts` expose `listPregnancyTips()` ;
+- `src/data/care-content.ts` expose `tipsForMode()` ;
 - `.env.example` prépare `EXPO_PUBLIC_API_URL`.
 
 Lorsque le contrat API sera fourni, ces fonctions pourront être remplacées par un client HTTP sans modifier les composants visuels.

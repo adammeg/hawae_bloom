@@ -7,20 +7,40 @@
     "scheme": "hawaemdpatient",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.hawaemd.patient"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.hawaemd.patient",
+      "icon": "./assets/images/icon.png"
     },
     "android": {
       "package": "com.hawaemd.patient",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "monochromeImage": "./assets/images/adaptive-icon-monochrome.png",
+        "backgroundColor": "#0A5C5C"
+      },
+      "allowBackup": false
     },
     "web": {
       "bundler": "metro",
-      "output": "static"
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       "expo-router",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#FBF8F3",
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#102526"
+          }
+        }
+      ],
       "expo-localization",
       [
         "expo-notifications",
@@ -29,14 +49,15 @@
         }
       ],
       [
-        "expo-image-picker",
+        "expo-sqlite",
         {
-          "photosPermission": "HawaeMD utilise vos photos uniquement pour joindre un document à votre suivi."
+          "useSQLCipher": true
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "icon": "./assets/images/icon.png"
   }
 }

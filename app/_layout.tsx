@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "react-native-reanimated";
+import { StorageGate } from "@/components/storage-gate";
 import { AuthProvider } from "@/src/state/auth-context";
 import { CycleProvider } from "@/src/state/cycle-context";
 import { PatientDataProvider } from "@/src/state/patient-data-context";
@@ -25,7 +26,9 @@ function RootProviders() {
       <CycleProvider>
         <PatientDataProvider>
           <StatusBar style={resolvedTheme === "dark" ? "light" : "dark"} />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: resolvedTheme === "dark" ? "#102526" : colors.cream } }} />
+          <StorageGate>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: resolvedTheme === "dark" ? "#102526" : colors.cream } }} />
+          </StorageGate>
         </PatientDataProvider>
       </CycleProvider>
     </AuthProvider>

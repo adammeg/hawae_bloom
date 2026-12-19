@@ -4,8 +4,8 @@ const light = {
   teal: "#0A5C5C", tealDeep: "#073E42", tealSoft: "#DDF1EE", tealMist: "#EFF8F6",
   rose: "#D87992", roseDeep: "#A94866", roseSoft: "#F9E8ED", blush: "#F5DCE3",
   plum: "#56364D", gold: "#C7A65A", cream: "#FBF8F3", paper: "#FFFFFF",
-  ink: "#193B3B", inkSoft: "#557070", muted: "#829595", border: "#E5ECE9",
-  danger: "#C94D67", shadow: "#153E3E",
+  ink: "#193B3B", inkSoft: "#557070", muted: "#566B6B", border: "#E5ECE9",
+  danger: "#AE3A55", shadow: "#153E3E",
 };
 
 const dark: typeof light = {
@@ -16,18 +16,32 @@ const dark: typeof light = {
   danger: "#FF8FA4", shadow: "#000000",
 };
 
-function selectedColorScheme(): "light" | "dark" {
-  if (Platform.OS === "web" && typeof window !== "undefined") {
-    try {
-      const raw = window.localStorage.getItem("hawae-patient-preferences-v1");
-      if (raw) {
-        const stored = JSON.parse(raw) as { theme?: "light" | "dark" | "system" };
-        if (stored.theme === "light" || stored.theme === "dark") return stored.theme;
-      }
-    } catch {
-      // The browser can block localStorage in private or restricted contexts.
-    }
+export type ThemeMode = "light" | "dark" | "system";
+export const PREFERENCES_STORAGE_KEY = "hawae-patient-preferences-v1";
+
+/**
+ * Stylesheets are built once, when the modules load, so the saved theme must
+ * be read synchronously here (before React runs). On mobile the preferences
+ * live in SecureStore, which offers a synchronous read.
+ */
+function storedTheme(): ThemeMode | null {
+  try {
+    const raw = Platform.OS === "web"
+      ? (typeof window !== "undefined" ? window.localStorage.getItem(PREFERENCES_STORAGE_KEY) : null)
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      : (require("expo-secure-store") as typeof import("expo-secure-store")).getItem(PREFERENCES_STORAGE_KEY);
+    if (!raw) return null;
+    const stored = JSON.parse(raw) as { theme?: unknown };
+    return stored.theme === "light" || stored.theme === "dark" || stored.theme === "system" ? stored.theme : null;
+  } catch {
+    // Storage can be unavailable (private browsing, phone locked): fall back to the system theme.
+    return null;
   }
+}
+
+function selectedColorScheme(): "light" | "dark" {
+  const theme = storedTheme();
+  if (theme === "light" || theme === "dark") return theme;
   return Appearance.getColorScheme() === "dark" ? "dark" : "light";
 }
 

@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
   copy: { flex: 1, marginLeft: 11 },
   title: { color: colors.ink, fontSize: 12, fontWeight: "900" },
   titleSelected: { color: colors.roseDeep },
-  description: { marginTop: 3, color: colors.muted, fontSize: 9, lineHeight: 13 },
+  description: { marginTop: 3, color: colors.muted, fontSize: 12, lineHeight: 17 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: colors.muted, alignItems: "center", justifyContent: "center" },
   radioSelected: { borderColor: colors.roseDeep },
   radioCenter: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.roseDeep },

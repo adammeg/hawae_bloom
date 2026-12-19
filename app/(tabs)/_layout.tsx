@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Redirect, Tabs } from "expo-router";
+import { Redirect, Tabs, type Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { LoadingView } from "@/components/ui";
 import { useAuth } from "@/src/state/auth-context";
@@ -28,6 +28,7 @@ export default function TabsLayout() {
 
   if (!auth.hydrated || !cycle.hydrated || !patientData.hydrated) return <LoadingView />;
   if (!auth.user) return <Redirect href="/auth" />;
+  if (!auth.privacyAccepted) return <Redirect href={"/privacy" as Href} />;
   if (!cycle.settings.onboardingComplete) return <Redirect href="/welcome" />;
 
   return (
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   barDark: { backgroundColor: "#173536", borderTopColor: "#29494A" },
-  label: { fontSize: 8, fontWeight: "800" },
+  label: { fontSize: 11, fontWeight: "800" },
   iconWrap: { width: 32, height: 27, alignItems: "center", justifyContent: "center", borderRadius: 11 },
   iconWrapActive: { backgroundColor: colors.tealSoft },
 });

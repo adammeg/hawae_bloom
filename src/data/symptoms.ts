@@ -9,8 +9,8 @@ export type SymptomDefinition = {
   label: string;
   category: SymptomCategory;
   modes: CareMode[];
-  trimesters?: Array<1 | 2 | 3>;
-  pmaStages?: Array<1 | 2 | 3 | 4 | 5 | 6>;
+  trimesters?: (1 | 2 | 3)[];
+  pmaStages?: (1 | 2 | 3 | 4 | 5 | 6)[];
   baseLevel?: SymptomEntry["alertLevel"];
   contactAt?: number;
   urgentAt?: number;
@@ -26,8 +26,8 @@ export const SYMPTOM_CATALOG: SymptomDefinition[] = [
   { id: "breathlessness", label: "Essoufflement inhabituel", category: "Général", modes: ALL_MODES, baseLevel: "contact", urgentAt: 6, guidance: "S’il persiste au repos, apparaît brutalement ou s’accompagne de douleur thoracique, demandez une aide urgente." },
   { id: "chest-pain", label: "Douleur dans la poitrine", category: "Douleur", modes: ALL_MODES, baseLevel: "urgent", guidance: "Une douleur thoracique nécessite une évaluation médicale immédiate." },
   { id: "calf", label: "Mollet gonflé, dur ou douloureux", category: "Douleur", modes: ALL_MODES, baseLevel: "urgent", guidance: "Ce signe peut évoquer une phlébite et nécessite une évaluation urgente." },
-  { id: "headache", label: "Maux de tête", category: "Douleur", modes: ["cycle", "pma"], contactAt: 7, guidance: "Précisez si la douleur est nouvelle, persistante ou accompagnée de troubles visuels." },
-  { id: "emotional", label: "Anxiété, tristesse ou détresse", category: "Émotionnel", modes: ALL_MODES, contactAt: 7, guidance: "Votre santé psychique fait partie du suivi. En cas d’idées suicidaires ou de danger immédiat, appelez le 15/112." },
+  { id: "headache", label: "Maux de tête", category: "Douleur", modes: ["cycle", "pma", "pregnancy"], trimesters: [1], contactAt: 7, guidance: "Précisez si la douleur est nouvelle, persistante ou accompagnée de troubles visuels." },
+  { id: "emotional", label: "Anxiété, tristesse ou détresse", category: "Émotionnel", modes: ALL_MODES, contactAt: 7, guidance: "Votre santé psychique fait partie du suivi. En cas d’idées suicidaires ou de danger immédiat, appelez immédiatement les urgences." },
 
   { id: "cycle-cramps", label: "Crampes menstruelles", category: "Douleur", modes: ["cycle"], contactAt: 7, guidance: "Notez leur lien avec les règles, leur durée et l’efficacité des mesures habituelles." },
   { id: "cycle-pelvic", label: "Douleur pelvienne", category: "Douleur", modes: ["cycle"], contactAt: 6, urgentAt: 9, guidance: "Une douleur brutale, intense, unilatérale, avec malaise ou possibilité de grossesse doit être évaluée rapidement." },
@@ -58,6 +58,8 @@ export const SYMPTOM_CATALOG: SymptomDefinition[] = [
   { id: "preg-t1-one-sided", label: "Douleur d’un seul côté", category: "Douleur", modes: ["pregnancy"], trimesters: [1], baseLevel: "urgent", guidance: "Une grossesse extra-utérine doit être exclue, surtout avec saignement, douleur d’épaule ou malaise." },
   { id: "preg-t1-shoulder", label: "Douleur au bout de l’épaule", category: "Douleur", modes: ["pregnancy"], trimesters: [1], baseLevel: "urgent", guidance: "Ce signe associé à une grossesse possible nécessite un avis médical urgent." },
 
+  { id: "preg-urinary", label: "Brûlures urinaires ou envies fréquentes douloureuses", category: "Urinaire", modes: ["pregnancy"], baseLevel: "contact", urgentAt: 8, guidance: "Une infection urinaire pendant la grossesse doit être traitée rapidement. Fièvre, frissons ou douleur dans le dos : consultez en urgence (risque de pyélonéphrite)." },
+  { id: "preg-itching", label: "Démangeaisons intenses (paumes, plantes des pieds)", category: "Grossesse", modes: ["pregnancy"], trimesters: [2, 3], baseLevel: "contact", guidance: "Des démangeaisons intenses sans éruption, surtout la nuit et sur les paumes ou les pieds, doivent faire rechercher une cholestase gravidique. Signalez-les rapidement à la maternité." },
   { id: "preg-reflux", label: "Reflux ou brûlures d’estomac", category: "Digestif", modes: ["pregnancy"], trimesters: [2, 3], contactAt: 8, guidance: "Notez les circonstances. Une douleur forte sous les côtes qui persiste n’est pas un simple reflux et doit être évaluée." },
   { id: "preg-constipation", label: "Constipation", category: "Digestif", modes: ["pregnancy"], trimesters: [2, 3], contactAt: 8, guidance: "Notez la durée et les douleurs associées ; demandez conseil avant de prendre un traitement." },
   { id: "preg-ligament", label: "Tiraillements ligamentaires", category: "Douleur", modes: ["pregnancy"], trimesters: [2, 3], contactAt: 7, guidance: "Une douleur brève liée aux mouvements peut être fréquente ; consultez si elle devient forte, persistante ou s’accompagne d’autres signes." },
@@ -76,7 +78,8 @@ export const SYMPTOM_CATALOG: SymptomDefinition[] = [
 export function symptomsForSettings(settings: CycleSettings): SymptomDefinition[] {
   return SYMPTOM_CATALOG.filter((symptom) => {
     if (!symptom.modes.includes(settings.careMode)) return false;
-    if (settings.careMode === "pregnancy" && symptom.trimesters && !symptom.trimesters.includes(settings.pregnancyTrimester)) return false;
+    // While the pregnancy is not dated, every trimester's warning signs are offered.
+    if (settings.careMode === "pregnancy" && settings.pregnancyLastPeriodStart && symptom.trimesters && !symptom.trimesters.includes(settings.pregnancyTrimester)) return false;
     if (settings.careMode === "pma" && symptom.pmaStages && !symptom.pmaStages.includes(settings.pmaStage)) return false;
     return true;
   });
@@ -108,6 +111,7 @@ export function combinedSymptomAssessment(symptoms: SymptomDefinition[], primary
   if (ids.has("preg-t1-bleeding") && ["preg-t1-one-sided", "preg-t1-shoulder", "preg-t1-cramps", "dizziness", "fever"].some((id) => ids.has(id))) elevate("urgent", "Saignement du premier trimestre associé à douleur, malaise ou fièvre.");
   if (ids.has("cycle-pelvic") && ["fever", "cycle-discharge", "cycle-dyspareunia"].some((id) => ids.has(id))) elevate("contact", "Douleur pelvienne associée à un signe infectieux ou à des pertes anormales.");
   if (ids.has("cycle-urinary") && (ids.has("fever") || ids.has("cycle-pelvic"))) elevate("urgent", "Symptôme urinaire associé à fièvre ou douleur pelvienne.");
+  if (ids.has("preg-urinary") && (ids.has("fever") || ids.has("preg-back"))) elevate("urgent", "Symptôme urinaire pendant la grossesse associé à fièvre ou douleur du dos.");
 
   const ohssIds = ["pma-swelling", "pma-weight", "pma-urine", "pma-abdominal-pain", "pma-vomiting", "breathlessness"];
   if (ohssIds.filter((id) => ids.has(id)).length >= 2) elevate("urgent", "Association de plusieurs signes compatibles avec une complication du protocole ou une hyperstimulation.");
@@ -119,12 +123,12 @@ export function combinedSymptomAssessment(symptoms: SymptomDefinition[], primary
 }
 
 export function careContextLabel(settings: CycleSettings): string {
-  if (settings.careMode === "pregnancy") return `Grossesse · T${settings.pregnancyTrimester}`;
+  if (settings.careMode === "pregnancy") return settings.pregnancyLastPeriodStart ? `Grossesse · T${settings.pregnancyTrimester}` : "Grossesse · non datée";
   if (settings.careMode === "pma") return `PMA · étape ${settings.pmaStage}/6`;
   return "Cycle & gynécologie";
 }
 
-export const SYMPTOM_SOURCES: Record<CareMode, Array<{ label: string; url: string }>> = {
+export const SYMPTOM_SOURCES: Record<CareMode, { label: string; url: string }[]> = {
   cycle: [
     { label: "HAS · Infections génitales hautes", url: "https://www.has-sante.fr/jcms/p_3575605/fr/choix-et-durees-d-antibiotherapie-dans-les-infections-genitales-hautes-non-compliquees" },
     { label: "Assurance Maladie · Saignements anormaux", url: "https://www.ameli.fr/assure/sante/themes/saignements-gynecologiques-anormaux/saignements-entre-les-regles-ou-regles-tres-abondantes-longues-le-bilan" },

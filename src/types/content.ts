@@ -26,14 +26,3 @@ export type CareTip = {
   sourceLabel: string;
   sourceUrl: string;
 };
-
-export type PregnancyTip = {
-  id: string;
-  trimester: 1 | 2 | 3 | "all";
-  category: "Bien-être" | "Nutrition" | "Suivi" | "Préparation";
-  title: string;
-  summary: string;
-  body: string;
-  icon: "leaf" | "nutrition" | "medical" | "heart";
-  featured?: boolean;
-};

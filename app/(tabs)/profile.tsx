@@ -1,20 +1,65 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, type Href } from "expo-router";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useState } from "react";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BrandMark } from "@/components/brand";
+import type { CareMode } from "@/src/types/content";
 import { CareModeSelector } from "@/components/care-mode-selector";
 import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
+import { cycleStats } from "@/src/lib/cycle-history";
 import { formatShortDate } from "@/src/lib/dates";
 import { useAuth } from "@/src/state/auth-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
+import { useWipeDevice } from "@/src/state/use-wipe-device";
 import { colors } from "@/src/theme/colors";
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
   const { settings, updateSettings, reset } = useCycle();
   const { resetPatientData } = usePatientData();
+  const wipeDevice = useWipeDevice();
+  const learnedCycle = cycleStats(settings.periodHistory).averageLength;
+  // Edited locally and saved when editing ends, so compound first names can be typed.
+  const [nameDraft, setNameDraft] = useState(settings.firstName);
+
+  function commitName() {
+    const firstName = nameDraft.trim();
+    setNameDraft(firstName);
+    if (firstName !== settings.firstName) updateSettings({ firstName });
+  }
+
+  function changeMode(careMode: CareMode) {
+    if (careMode === settings.careMode) return;
+    const previous = settings.careMode;
+    updateSettings({ careMode });
+    // Each mode keeps its own dates: ask the patient to check the one the new mode relies on.
+    if (careMode === "pregnancy" && !settings.pregnancyLastPeriodStart) {
+      Alert.alert("Datez votre grossesse", "Indiquez le premier jour de vos dernières règles pour calculer le terme et adapter les signes d’alerte.", [
+        { text: "Plus tard", style: "cancel" },
+        { text: "Dater maintenant", onPress: () => router.push("/(tabs)/cycle") },
+      ]);
+    } else if (careMode === "cycle" && previous !== "cycle") {
+      Alert.alert("Vos dernières règles", `Les prévisions utilisent le ${formatShortDate(settings.lastPeriodStart)} comme début de vos dernières règles. Mettez cette date à jour dans le calendrier si besoin.`, [
+        { text: "C’est correct", style: "cancel" },
+        { text: "Ouvrir le calendrier", onPress: () => router.push("/(tabs)/cycle") },
+      ]);
+    }
+  }
+
+  function confirmDeleteAccount() {
+    const message = "Votre compte et toutes vos données de santé enregistrées sur ce téléphone seront définitivement supprimés, ainsi que les rappels programmés. Cette action est irréversible.";
+    const run = () => void wipeDevice().then(() => router.replace("/auth" as Href));
+    if (Platform.OS === "web") {
+      if (typeof window !== "undefined" && window.confirm(message)) run();
+      return;
+    }
+    Alert.alert("Supprimer mon compte ?", message, [
+      { text: "Annuler", style: "cancel" },
+      { text: "Supprimer définitivement", style: "destructive", onPress: run },
+    ]);
+  }
 
   function confirmLogout() {
     Alert.alert(
@@ -60,12 +105,17 @@ export default function ProfileScreen() {
           </View>
 
           <Card style={styles.identityCard}>
-            <View style={styles.avatar}><Text style={styles.avatarText}>{(settings.firstName || "V").slice(0, 1).toUpperCase()}</Text></View>
+            <View style={styles.avatar}><Text style={styles.avatarText}>{(nameDraft.trim() || "V").slice(0, 1).toUpperCase()}</Text></View>
             <View style={styles.identityCopy}>
               <Text style={styles.inputLabel}>MON PRÉNOM</Text>
               <TextInput
-                value={settings.firstName}
-                onChangeText={(firstName) => updateSettings({ firstName })}
+                value={nameDraft}
+                onChangeText={setNameDraft}
+                onBlur={commitName}
+                onSubmitEditing={commitName}
+                maxLength={40}
+                autoCapitalize="words"
+                accessibilityLabel="Mon prénom"
                 style={styles.nameInput}
                 placeholder="Votre prénom"
                 placeholderTextColor={colors.muted}
@@ -82,7 +132,7 @@ export default function ProfileScreen() {
           <Card style={styles.modeCard}>
             <Text style={styles.modeHint}>L’accueil et les conseils s’adaptent immédiatement à votre choix.</Text>
             <View style={styles.modeSelector}>
-              <CareModeSelector value={settings.careMode} onChange={(careMode) => updateSettings({ careMode })} />
+              <CareModeSelector value={settings.careMode} onChange={changeMode} />
             </View>
           </Card>
 
@@ -93,7 +143,7 @@ export default function ProfileScreen() {
             <Stepper
               icon="repeat-outline"
               label="Durée du cycle"
-              hint="Entre deux débuts de règles"
+              hint={learnedCycle !== null ? `Cycle moyen enregistré : ${learnedCycle} jours (utilisé pour les prévisions)` : "Utilisée tant que moins de 3 débuts de règles sont enregistrés"}
               value={settings.cycleLength}
               unit="jours"
               min={20}
@@ -142,7 +192,10 @@ export default function ProfileScreen() {
             <View style={styles.privacyIcon}><Ionicons name="lock-closed-outline" size={22} color={colors.teal} /></View>
             <View style={styles.privacyCopy}>
               <Text style={styles.privacyTitle}>Stockage local</Text>
-              <Text style={styles.privacyText}>Vos informations de suivi sont enregistrées uniquement sur cet appareil dans cette première version.</Text>
+              <Text style={styles.privacyText}>Vos données de suivi sont enregistrées uniquement sur ce téléphone, dans une base chiffrée. Elles ne sont envoyées à personne.</Text>
+              <Pressable accessibilityRole="link" onPress={() => router.push("/privacy" as Href)} hitSlop={6}>
+                <Text style={styles.privacyLink}>Lire la politique de confidentialité</Text>
+              </Pressable>
             </View>
           </Card>
 
@@ -154,6 +207,11 @@ export default function ProfileScreen() {
           <Pressable accessibilityRole="button" onPress={confirmLogout} style={styles.logoutButton}>
             <Ionicons name="log-out-outline" size={18} color={colors.teal} />
             <Text style={styles.logoutText}>Se déconnecter</Text>
+          </Pressable>
+
+          <Pressable accessibilityRole="button" onPress={confirmDeleteAccount} style={styles.deleteButton}>
+            <Ionicons name="trash-outline" size={18} color={colors.danger} />
+            <Text style={styles.resetText}>Supprimer mon compte et mes données</Text>
           </Pressable>
 
           <Text style={styles.version}>HawaeMD Patiente · version 0.1</Text>
@@ -213,6 +271,8 @@ function ProfileLink({ icon, label, hint, onPress }: { icon: "alarm-outline" | "
 }
 
 const styles = StyleSheet.create({
+  privacyLink: { marginTop: 8, color: colors.teal, fontSize: 13, fontWeight: "900", textDecorationLine: "underline" },
+  deleteButton: { marginTop: 10, minHeight: 48, borderRadius: 15, borderWidth: 1, borderColor: colors.danger, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   safe: { flex: 1 },
   content: { padding: 20, paddingBottom: 36 },
   topbar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
@@ -224,42 +284,42 @@ const styles = StyleSheet.create({
   avatar: { width: 58, height: 58, borderRadius: 20, backgroundColor: colors.roseSoft, alignItems: "center", justifyContent: "center" },
   avatarText: { color: colors.roseDeep, fontSize: 22, fontWeight: "900" },
   identityCopy: { flex: 1, marginLeft: 13 },
-  inputLabel: { color: colors.muted, fontSize: 8, fontWeight: "900", letterSpacing: 1 },
+  inputLabel: { color: colors.muted, fontSize: 12, fontWeight: "900", letterSpacing: 1 },
   nameInput: { marginTop: 2, paddingVertical: 3, color: colors.ink, fontSize: 19, fontWeight: "900", borderBottomWidth: 1, borderBottomColor: colors.border },
   emailRow: { marginTop: 9, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
-  emailText: { color: colors.inkSoft, fontSize: 11, fontWeight: "700" },
+  emailText: { color: colors.inkSoft, fontSize: 14, fontWeight: "700" },
   modeCard: { shadowOpacity: 0.045 },
-  modeHint: { color: colors.inkSoft, fontSize: 10, lineHeight: 15 },
+  modeHint: { color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
   modeSelector: { marginTop: 11 },
-  sectionLabel: { marginTop: 24, marginBottom: 9, color: colors.muted, fontSize: 9, fontWeight: "900", letterSpacing: 1.2 },
+  sectionLabel: { marginTop: 24, marginBottom: 9, color: colors.muted, fontSize: 12, fontWeight: "900", letterSpacing: 1.2 },
   settingsCard: { paddingVertical: 6, shadowOpacity: 0.045 },
   menuList: { paddingVertical: 4, shadowOpacity: 0.035 },
   profileLink: { minHeight: 65, flexDirection: "row", alignItems: "center" },
   profileLinkIcon: { width: 39, height: 39, borderRadius: 13, backgroundColor: colors.tealMist, alignItems: "center", justifyContent: "center" },
   profileLinkCopy: { flex: 1, marginLeft: 10 },
-  profileLinkTitle: { color: colors.ink, fontSize: 11, fontWeight: "900" },
-  profileLinkHint: { marginTop: 3, color: colors.muted, fontSize: 8 },
+  profileLinkTitle: { color: colors.ink, fontSize: 14, fontWeight: "900" },
+  profileLinkHint: { marginTop: 3, color: colors.muted, fontSize: 12 },
   stepperRow: { minHeight: 76, flexDirection: "row", alignItems: "center" },
   settingIcon: { width: 39, height: 39, borderRadius: 13, backgroundColor: colors.roseSoft, alignItems: "center", justifyContent: "center" },
   settingCopy: { flex: 1, marginLeft: 10 },
   settingTitle: { color: colors.ink, fontSize: 12, fontWeight: "900" },
-  settingHint: { marginTop: 3, color: colors.muted, fontSize: 9 },
+  settingHint: { marginTop: 3, color: colors.muted, fontSize: 12 },
   divider: { height: 1, backgroundColor: colors.border },
   stepper: { flexDirection: "row", alignItems: "center", borderRadius: 13, backgroundColor: colors.tealMist, overflow: "hidden" },
   stepButton: { width: 32, height: 42, alignItems: "center", justifyContent: "center" },
   stepValue: { minWidth: 39, alignItems: "center" },
   stepNumber: { color: colors.teal, fontSize: 14, fontWeight: "900" },
-  stepUnit: { color: colors.muted, fontSize: 7, fontWeight: "700" },
+  stepUnit: { color: colors.muted, fontSize: 10, fontWeight: "700" },
   dateRow: { minHeight: 76, flexDirection: "row", alignItems: "center" },
-  dateValue: { color: colors.roseDeep, fontSize: 11, fontWeight: "900" },
+  dateValue: { color: colors.roseDeep, fontSize: 14, fontWeight: "900" },
   privacyCard: { flexDirection: "row", alignItems: "flex-start", backgroundColor: colors.tealMist, shadowOpacity: 0 },
   privacyIcon: { width: 43, height: 43, borderRadius: 14, backgroundColor: colors.tealSoft, alignItems: "center", justifyContent: "center" },
   privacyCopy: { flex: 1, marginLeft: 11 },
   privacyTitle: { color: colors.tealDeep, fontSize: 12, fontWeight: "900" },
-  privacyText: { marginTop: 4, color: colors.inkSoft, fontSize: 10, lineHeight: 15 },
+  privacyText: { marginTop: 4, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
   resetButton: { marginTop: 18, minHeight: 46, borderRadius: 15, borderWidth: 1, borderColor: "#F0CED5", backgroundColor: "#FFF6F7", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   resetText: { color: colors.danger, fontSize: 12, fontWeight: "900" },
   logoutButton: { marginTop: 10, minHeight: 46, borderRadius: 15, borderWidth: 1, borderColor: colors.tealSoft, backgroundColor: colors.tealMist, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   logoutText: { color: colors.teal, fontSize: 12, fontWeight: "900" },
-  version: { marginTop: 19, textAlign: "center", color: colors.muted, fontSize: 9 },
+  version: { marginTop: 19, textAlign: "center", color: colors.muted, fontSize: 12 },
 });
