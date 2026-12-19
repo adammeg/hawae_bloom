@@ -1,6 +1,7 @@
 import type { CareMode } from "@/src/types/content";
 import type { Measurement } from "@/src/types/patient";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tMeasurements as t } from "@/src/i18n/texts/measurements";
 
 /**
  * Alert thresholds for self-measurements.
@@ -54,22 +55,20 @@ export function assessMeasurement(
     if (pregnant && (systolic >= 160 || diastolic >= 110)) {
       alerts.push({
         level: "urgent",
-        title: "Tension très élevée",
-        message: `${value} pendant la grossesse nécessite une évaluation immédiate. Contactez votre maternité ou les urgences sans attendre, même si vous vous sentez bien.`,
+        title: t("bpVeryHigh"),
+        message: t("bpVeryHighPregnant", { value }),
       });
     } else if (!pregnant && (systolic >= 180 || diastolic >= 120)) {
       alerts.push({
         level: "urgent",
-        title: "Tension très élevée",
-        message: `${value} nécessite un avis médical immédiat, surtout en cas de maux de tête, douleur thoracique, essoufflement ou trouble de la vue.`,
+        title: t("bpVeryHigh"),
+        message: t("bpVeryHighOther", { value }),
       });
     } else if (systolic >= 140 || diastolic >= 90) {
       alerts.push({
         level: "contact",
-        title: "Tension élevée",
-        message: pregnant
-          ? `${value} est au-dessus de la normale pendant la grossesse. Contactez votre sage-femme, votre médecin ou la maternité aujourd’hui. Maux de tête, troubles visuels, douleur sous les côtes ou gonflement soudain : appelez les urgences.`
-          : `${value} est au-dessus de la normale. Reprenez la mesure au calme après 5 minutes de repos et parlez-en à votre médecin.`,
+        title: t("bpHigh"),
+        message: pregnant ? t("bpHighPregnant", { value }) : t("bpHighOther", { value }),
       });
     }
   }
@@ -79,8 +78,8 @@ export function assessMeasurement(
     if (glucoseMgDl < 70) {
       alerts.push({
         level: "contact",
-        title: "Glycémie basse",
-        message: `${value} est une valeur basse. Suivez les consignes reçues de votre équipe et contactez-la si cela se répète ou si vous vous sentez mal.`,
+        title: t("glucoseLow"),
+        message: t("glucoseLowText", { value }),
       });
     } else if (pregnant) {
       const target =
@@ -88,8 +87,8 @@ export function assessMeasurement(
       if (glucoseMgDl >= target) {
         alerts.push({
           level: "contact",
-          title: "Glycémie au-dessus des objectifs",
-          message: `${value} dépasse l’objectif habituel de la grossesse pour ce moment de mesure. Signalez-le à votre équipe de suivi (diabète gestationnel).`,
+          title: t("glucoseHigh"),
+          message: t("glucoseHighText", { value }),
         });
       }
     }

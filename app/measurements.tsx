@@ -21,6 +21,7 @@ import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import type { Measurement } from "@/src/types/patient";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tMeasurements as t } from "@/src/i18n/texts/measurements";
 
 type NumericField = keyof Pick<
   Measurement,
@@ -37,18 +38,18 @@ type NumericField = keyof Pick<
 type GlucoseTiming = NonNullable<Measurement["glucoseTiming"]>;
 
 const GLUCOSE_TIMINGS: { value: GlucoseTiming; label: string }[] = [
-  { value: "fasting", label: "À jeun" },
-  { value: "1h", label: "1 h après repas" },
-  { value: "2h", label: "2 h après repas" },
-  { value: "other", label: "Autre" },
+  { value: "fasting", label: t("fasting") },
+  { value: "1h", label: t("after1h") },
+  { value: "2h", label: t("after2h") },
+  { value: "other", label: t("other") },
 ];
 
 const HORMONES: { key: NumericField; label: string; unit: string; color: string }[] = [
   { key: "lhMiUml", label: "LH", unit: "mUI/mL", color: colors.teal },
   { key: "fshMiUml", label: "FSH", unit: "mUI/mL", color: colors.roseDeep },
-  { key: "progesteroneNgMl", label: "Progestérone", unit: "ng/mL", color: colors.gold },
-  { key: "estradiolPgMl", label: "Œstradiol (E2)", unit: "pg/mL", color: colors.rose },
-  { key: "prolactinNgMl", label: "Prolactinémie", unit: "ng/mL", color: colors.plum },
+  { key: "progesteroneNgMl", label: t("progesterone"), unit: "ng/mL", color: colors.gold },
+  { key: "estradiolPgMl", label: t("estradiol"), unit: "pg/mL", color: colors.rose },
+  { key: "prolactinNgMl", label: t("prolactin"), unit: "ng/mL", color: colors.plum },
 ];
 
 function parseNumber(value: string): number | undefined {
@@ -143,10 +144,7 @@ export default function MeasurementsScreen() {
     );
 
     if (!hasAnyValue || pressureInvalid || invalidGeneral || invalidGlucose || invalidHormone) {
-      Alert.alert(
-        "Mesure invalide",
-        "Ajoutez au moins une valeur numérique cohérente. La tension nécessite les deux valeurs. Vérifiez l’unité de la glycémie.",
-      );
+      Alert.alert(t("invalidTitle"), t("invalidText"));
       return;
     }
 
@@ -172,13 +170,13 @@ export default function MeasurementsScreen() {
         mostSevere.message,
         mostSevere.level === "urgent"
           ? [
-              { text: "Fermer", style: "cancel" },
+              { text: t("close"), style: "cancel" },
               {
-                text: `Appeler le ${emergency.medical}`,
+                text: t("call", { number: emergency.medical }),
                 onPress: () => void Linking.openURL(`tel:${emergency.medical}`),
               },
             ]
-          : [{ text: "Compris" }],
+          : [{ text: t("understood") }],
       );
     }
     setValues(
@@ -194,7 +192,7 @@ export default function MeasurementsScreen() {
           <View style={styles.topbar}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Retour"
+              accessibilityLabel={t("back")}
               onPress={() => router.back()}
               style={styles.back}
             >
@@ -209,30 +207,36 @@ export default function MeasurementsScreen() {
               <Text style={styles.exportText}>PDF</Text>
             </Pressable>
           </View>
-          <Eyebrow>MES MESURES</Eyebrow>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text style={styles.title}>
-            Vos courbes,{`\n`}en un <Text style={styles.accent}>coup d’œil.</Text>
+            {t("titleStart")}
+            <Text style={styles.accent}>{t("titleAccent")}</Text>
           </Text>
 
           <Card style={styles.form}>
-            <Text style={styles.formTitle}>Ajouter une mesure</Text>
-            <Text style={styles.groupTitle}>MESURES GÉNÉRALES</Text>
+            <Text style={styles.formTitle}>{t("addTitle")}</Text>
+            <Text style={styles.groupTitle}>{t("general")}</Text>
             <View style={styles.inputs}>
-              <MeasureInput label="Poids" unit="kg" value={values.weightKg} onChange={setField("weightKg")} />
-              <MeasureInput label="Systolique" unit="mmHg" value={values.systolic} onChange={setField("systolic")} />
-              <MeasureInput label="Diastolique" unit="mmHg" value={values.diastolic} onChange={setField("diastolic")} />
+              <MeasureInput label={t("weight")} unit="kg" value={values.weightKg} onChange={setField("weightKg")} />
+              <MeasureInput label={t("systolic")} unit="mmHg" value={values.systolic} onChange={setField("systolic")} />
+              <MeasureInput
+                label={t("diastolic")}
+                unit="mmHg"
+                value={values.diastolic}
+                onChange={setField("diastolic")}
+              />
             </View>
 
             {isPregnancy ? (
               <>
-                <Text style={styles.groupTitle}>GLYCÉMIE · GROSSESSE</Text>
+                <Text style={styles.groupTitle}>{t("glucosePregnancy")}</Text>
                 <MeasureInput
-                  label="Glycémie capillaire"
+                  label={t("capillaryGlucose")}
                   unit={glucoseUnit}
                   value={values.glucoseMgDl}
                   onChange={setField("glucoseMgDl")}
                 />
-                <Text style={styles.contextLabel}>Unité indiquée sur votre lecteur ou votre résultat</Text>
+                <Text style={styles.contextLabel}>{t("unitHint")}</Text>
                 <View style={styles.chips}>
                   {GLUCOSE_UNITS.map((unit) => (
                     <Pressable
@@ -246,7 +250,7 @@ export default function MeasurementsScreen() {
                     </Pressable>
                   ))}
                 </View>
-                <Text style={styles.contextLabel}>Contexte du prélèvement</Text>
+                <Text style={styles.contextLabel}>{t("sampleContext")}</Text>
                 <View style={styles.chips}>
                   {GLUCOSE_TIMINGS.map((timing) => (
                     <Pressable
@@ -268,7 +272,7 @@ export default function MeasurementsScreen() {
             {showHormones ? (
               <>
                 <Text style={styles.groupTitle}>
-                  BILAN HORMONAL · {settings.careMode === "pma" ? "PMA" : "GYNÉCOLOGIE"}
+                  {t("hormones", { context: settings.careMode === "pma" ? t("contextPma") : t("contextGyn") })}
                 </Text>
                 <View style={styles.hormoneInputs}>
                   {HORMONES.map((hormone) => (
@@ -282,15 +286,12 @@ export default function MeasurementsScreen() {
                     />
                   ))}
                 </View>
-                <Text style={styles.formHint}>
-                  Touchez l’unité pour choisir celle de votre compte rendu (ex. œstradiol en pg/mL ou pmol/L). Les
-                  valeurs sont converties automatiquement.
-                </Text>
+                <Text style={styles.formHint}>{t("unitTapHint")}</Text>
               </>
             ) : null}
 
             <Pressable accessibilityRole="button" onPress={save} style={styles.save}>
-              <Text style={styles.saveText}>Enregistrer</Text>
+              <Text style={styles.saveText}>{t("save")}</Text>
             </Pressable>
           </Card>
 
@@ -319,30 +320,30 @@ export default function MeasurementsScreen() {
                     style={styles.alertCall}
                   >
                     <Ionicons name="call" size={16} color={colors.danger} />
-                    <Text style={styles.alertCallText}>Appeler le {emergency.medicalLabel}</Text>
+                    <Text style={styles.alertCallText}>{t("callLabel", { label: emergency.medicalLabel })}</Text>
                   </Pressable>
                 ) : null}
               </View>
             </View>
           ))}
 
-          <Text style={styles.sectionLabel}>ÉVOLUTION DU POIDS</Text>
+          <Text style={styles.sectionLabel}>{t("weightTrend")}</Text>
           <Card>
             <MetricChart values={metricValues(data.measurements, "weightKg")} color={colors.roseDeep} suffix=" kg" />
           </Card>
-          <Text style={styles.sectionLabel}>TENSION ARTÉRIELLE</Text>
+          <Text style={styles.sectionLabel}>{t("bloodPressure")}</Text>
           <Card>
             <BloodPressureChart
               values={data.measurements
                 .filter((item) => item.systolic !== undefined && item.diastolic !== undefined)
                 .map((item) => ({ systolic: item.systolic!, diastolic: item.diastolic!, measuredAt: item.measuredAt }))}
             />
-            <Text style={styles.chartHint}>Systolique et diastolique · à interpréter selon le contexte clinique.</Text>
+            <Text style={styles.chartHint}>{t("bpHint")}</Text>
           </Card>
 
           {isPregnancy ? (
             <>
-              <Text style={styles.sectionLabel}>GLYCÉMIE · GROSSESSE</Text>
+              <Text style={styles.sectionLabel}>{t("glucosePregnancy")}</Text>
               <Card>
                 <GlucoseChart measurements={data.measurements} />
               </Card>
@@ -352,7 +353,7 @@ export default function MeasurementsScreen() {
           {showHormones ? (
             <>
               <Text style={styles.sectionLabel}>
-                COURBES HORMONALES · {settings.careMode === "pma" ? "PMA" : "GYNÉCOLOGIE"}
+                {t("hormoneCurves", { context: settings.careMode === "pma" ? t("contextPma") : t("contextGyn") })}
               </Text>
               {HORMONES.map((hormone) => (
                 <Card key={hormone.key} style={styles.metricCard}>
@@ -369,7 +370,7 @@ export default function MeasurementsScreen() {
             </>
           ) : null}
 
-          <Text style={styles.sectionLabel}>HISTORIQUE</Text>
+          <Text style={styles.sectionLabel}>{t("history")}</Text>
           {[...data.measurements].reverse().map((item) => (
             <MeasurementRow key={item.id} item={item} />
           ))}
@@ -386,7 +387,7 @@ function metricValues(measurements: Measurement[], key: NumericField): { value: 
 }
 
 function glucoseTimingLabel(value?: Measurement["glucoseTiming"]): string {
-  return GLUCOSE_TIMINGS.find((item) => item.value === value)?.label ?? "Contexte non renseigné";
+  return GLUCOSE_TIMINGS.find((item) => item.value === value)?.label ?? t("noContext");
 }
 
 function MeasureInput({
@@ -407,7 +408,7 @@ function MeasureInput({
       <Text style={styles.inputLabel}>{label}</Text>
       <View style={styles.inputWrap}>
         <TextInput
-          accessibilityLabel={`${label} en ${unit}`}
+          accessibilityLabel={t("inputLabel", { label, unit })}
           value={value}
           onChangeText={onChange}
           keyboardType="decimal-pad"
@@ -418,7 +419,7 @@ function MeasureInput({
         {onUnitPress ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Unité : ${unit}. Changer d’unité`}
+            accessibilityLabel={t("unitLabel", { unit })}
             onPress={onUnitPress}
             hitSlop={8}
             style={styles.unitButton}
@@ -467,12 +468,11 @@ function MetricChart({
             })}
           </View>
           <Text style={styles.latest}>
-            Dernière valeur : {formatNumber(visible[visible.length - 1]!.value)}
-            {suffix}
+            {t("latest", { value: `${formatNumber(visible[visible.length - 1]!.value)}${suffix}` })}
           </Text>
         </>
       ) : (
-        <Text style={styles.empty}>Aucune mesure</Text>
+        <Text style={styles.empty}>{t("noMeasurement")}</Text>
       )}
     </View>
   );
@@ -501,23 +501,24 @@ function GlucoseChart({ measurements }: { measurements: Measurement[] }) {
                 />
                 <Text style={styles.glucoseContext}>
                   {item.glucoseTiming === "fasting"
-                    ? "À jeun"
+                    ? t("fasting")
                     : item.glucoseTiming === "1h"
-                      ? "1 h"
+                      ? t("short1h")
                       : item.glucoseTiming === "2h"
-                        ? "2 h"
-                        : "Autre"}
+                        ? t("short2h")
+                        : t("other")}
                 </Text>
               </View>
             ))}
           </View>
           <Text style={styles.latest}>
-            Dernière valeur : {formatGlucose(visible[visible.length - 1]!.glucoseMgDl!)} ·{" "}
-            {glucoseTimingLabel(visible[visible.length - 1]!.glucoseTiming)}
+            {t("latest", {
+              value: `${formatGlucose(visible[visible.length - 1]!.glucoseMgDl!)} · ${glucoseTimingLabel(visible[visible.length - 1]!.glucoseTiming)}`,
+            })}
           </Text>
         </>
       ) : (
-        <Text style={styles.empty}>Aucune glycémie enregistrée</Text>
+        <Text style={styles.empty}>{t("noGlucose")}</Text>
       )}
     </View>
   );
@@ -533,11 +534,11 @@ function BloodPressureChart({ values }: { values: { systolic: number; diastolic:
           <View style={styles.bpLegend}>
             <View style={styles.legendItem}>
               <View style={[styles.legendDot, { backgroundColor: colors.teal }]} />
-              <Text style={styles.legendText}>Systolique</Text>
+              <Text style={styles.legendText}>{t("systolic")}</Text>
             </View>
             <View style={styles.legendItem}>
               <View style={[styles.legendDot, { backgroundColor: colors.rose }]} />
-              <Text style={styles.legendText}>Diastolique</Text>
+              <Text style={styles.legendText}>{t("diastolic")}</Text>
             </View>
           </View>
           <View style={styles.chart}>
@@ -559,11 +560,13 @@ function BloodPressureChart({ values }: { values: { systolic: number; diastolic:
             ))}
           </View>
           <Text style={styles.latest}>
-            Dernière tension : {visible[visible.length - 1]!.systolic}/{visible[visible.length - 1]!.diastolic} mmHg
+            {t("latestBp", {
+              value: `${visible[visible.length - 1]!.systolic}/${visible[visible.length - 1]!.diastolic}`,
+            })}
           </Text>
         </>
       ) : (
-        <Text style={styles.empty}>Aucune tension complète</Text>
+        <Text style={styles.empty}>{t("noBp")}</Text>
       )}
     </View>
   );
@@ -575,7 +578,9 @@ function MeasurementRow({ item }: { item: Measurement }) {
   if (item.systolic !== undefined && item.diastolic !== undefined)
     details.push(`${item.systolic}/${item.diastolic} mmHg`);
   if (item.glucoseMgDl !== undefined)
-    details.push(`Glycémie ${formatGlucose(item.glucoseMgDl)} (${glucoseTimingLabel(item.glucoseTiming)})`);
+    details.push(
+      t("glucose", { value: formatGlucose(item.glucoseMgDl), context: glucoseTimingLabel(item.glucoseTiming) }),
+    );
   HORMONES.forEach((hormone) => {
     const value = item[hormone.key];
     if (typeof value === "number") details.push(`${hormone.label} ${formatNumber(value)} ${hormone.unit}`);
@@ -591,7 +596,7 @@ function MeasurementRow({ item }: { item: Measurement }) {
             new Date(item.measuredAt),
           )}
         </Text>
-        <Text style={styles.rowValue}>{details.join(" · ") || "Aucune valeur"}</Text>
+        <Text style={styles.rowValue}>{details.join(" · ") || t("noValue")}</Text>
       </View>
     </Card>
   );
