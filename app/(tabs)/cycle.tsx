@@ -17,14 +17,15 @@ import { cycleStats, predictionCycleLength } from "@/src/lib/cycle-history";
 import { formatFrenchInputDate, localDateKey, parseFrenchDate } from "@/src/lib/reminders";
 import { useCycle, type CycleSettings } from "@/src/state/cycle-context";
 import { colors } from "@/src/theme/colors";
+import { tCycle as t } from "@/src/i18n/texts/cycle";
 
-const WEEKDAYS = ["L", "M", "M", "J", "V", "S", "D"];
+const WEEKDAYS = t("weekdays").split(",");
 
 const PHASE_LABELS: Record<Exclude<CyclePhase, null>, string> = {
-  period: "règles",
-  predicted: "règles prévues",
-  fertile: "fenêtre fertile estimée",
-  ovulation: "ovulation estimée",
+  period: t("phasePeriod"),
+  predicted: t("phasePredicted"),
+  fertile: t("phaseFertile"),
+  ovulation: t("phaseOvulation"),
 };
 
 const phaseColors: Record<Exclude<CyclePhase, null>, { bg: string; text: string; border?: string }> = {
@@ -42,18 +43,18 @@ export default function CycleScreen() {
 
   function savePeriodStart() {
     markPeriodStart(selected);
-    setPeriodSaved(`Début des règles enregistré le ${formatShortDate(selected)}. Les prévisions ont été mises à jour.`);
+    setPeriodSaved(t("periodSaved", { date: formatShortDate(selected) }));
   }
 
   function confirmRemove(date: string) {
-    const message = `Retirer le ${formatShortDate(date)} de votre historique ?`;
+    const message = t("removeQuestion", { date: formatShortDate(date) });
     if (Platform.OS === "web") {
       if (typeof window !== "undefined" && window.confirm(message)) removePeriodStart(date);
       return;
     }
-    Alert.alert("Retirer cette date ?", message, [
-      { text: "Annuler", style: "cancel" },
-      { text: "Retirer", style: "destructive", onPress: () => removePeriodStart(date) },
+    Alert.alert(t("removeTitle"), message, [
+      { text: t("cancel"), style: "cancel" },
+      { text: t("remove"), style: "destructive", onPress: () => removePeriodStart(date) },
     ]);
   }
   const [month, setMonth] = useState(() => new Date());
@@ -74,20 +75,18 @@ export default function CycleScreen() {
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Eyebrow>MON CYCLE</Eyebrow>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text style={styles.title}>
-            Votre calendrier,{"\n"}
-            <Text style={styles.titleAccent}>simple et rassurant.</Text>
+            {t("titleStart")}
+            <Text style={styles.titleAccent}>{t("titleAccent")}</Text>
           </Text>
-          <Text style={styles.subtitle}>
-            Touchez une date pour la sélectionner, puis indiquez le début de vos règles.
-          </Text>
+          <Text style={styles.subtitle}>{t("subtitle")}</Text>
 
           <Card style={styles.calendarCard}>
             <View style={styles.monthNav}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Mois précédent"
+                accessibilityLabel={t("previousMonth")}
                 onPress={() => moveMonth(-1)}
                 style={styles.navButton}
               >
@@ -96,7 +95,7 @@ export default function CycleScreen() {
               <Text style={styles.monthTitle}>{formatMonth(month)}</Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Mois suivant"
+                accessibilityLabel={t("nextMonth")}
                 onPress={() => moveMonth(1)}
                 style={styles.navButton}
               >
@@ -123,7 +122,7 @@ export default function CycleScreen() {
                   <Pressable
                     key={cell.iso}
                     accessibilityRole="button"
-                    accessibilityLabel={`${formatShortDate(cell.date)}${phase ? `, ${PHASE_LABELS[phase]}` : ""}${isToday ? ", aujourd’hui" : ""}`}
+                    accessibilityLabel={`${formatShortDate(cell.date)}${phase ? `, ${PHASE_LABELS[phase]}` : ""}${isToday ? `, ${t("today")}` : ""}`}
                     accessibilityState={{ selected: isSelected, disabled: isFuture }}
                     disabled={isFuture}
                     onPress={() => setSelected(cell.iso)}
@@ -155,10 +154,10 @@ export default function CycleScreen() {
             </View>
 
             <View style={styles.legend}>
-              <Legend color={colors.rose} label="Règles" />
-              <Legend color={colors.roseSoft} border={colors.rose} label="Prévues" />
-              <Legend color={colors.tealSoft} label="Fertilité" />
-              <Legend color={colors.gold} label="Ovulation" />
+              <Legend color={colors.rose} label={t("legendPeriod")} />
+              <Legend color={colors.roseSoft} border={colors.rose} label={t("legendPredicted")} />
+              <Legend color={colors.tealSoft} label={t("legendFertile")} />
+              <Legend color={colors.gold} label={t("legendOvulation")} />
             </View>
           </Card>
 
@@ -167,13 +166,13 @@ export default function CycleScreen() {
               <Ionicons name="calendar-clear-outline" size={22} color={colors.roseDeep} />
             </View>
             <View style={styles.selectedCopy}>
-              <Text style={styles.selectedLabel}>DATE SÉLECTIONNÉE</Text>
+              <Text style={styles.selectedLabel}>{t("selectedDate")}</Text>
               <Text style={styles.selectedDate}>{formatShortDate(selected)}</Text>
             </View>
           </Card>
 
           <View style={styles.action}>
-            <ActionButton label="Définir comme début des règles" icon="water-outline" onPress={savePeriodStart} />
+            <ActionButton label={t("setPeriodStart")} icon="water-outline" onPress={savePeriodStart} />
             {periodSaved ? (
               <Text accessibilityRole="alert" style={styles.savedText}>
                 {periodSaved}
@@ -181,23 +180,23 @@ export default function CycleScreen() {
             ) : null}
           </View>
 
-          <Text style={styles.historyLabel}>MON HISTORIQUE</Text>
+          <Text style={styles.historyLabel}>{t("history")}</Text>
           <Card>
             <Text style={styles.historySummary}>
               {stats.averageLength !== null
-                ? `Cycle moyen : ${stats.averageLength} jours, calculé sur vos ${stats.lengths.length} derniers cycles${stats.variation !== null && stats.variation > 7 ? `. Vos cycles varient de ${stats.variation} jours : les prévisions sont moins fiables.` : "."}`
-                : `Prévisions basées sur un cycle de ${settings.cycleLength} jours (réglable dans le profil). Enregistrez au moins 3 débuts de règles pour calculer votre cycle moyen.`}
+                ? `${t("averageCycle", { days: stats.averageLength, count: stats.lengths.length })}${stats.variation !== null && stats.variation > 7 ? ` ${t("irregular", { days: stats.variation })}` : ""}`
+                : t("defaultCycle", { days: settings.cycleLength })}
             </Text>
             {settings.periodHistory.map((date, index) => (
               <View key={date} style={styles.historyRow}>
                 <Ionicons name="water" size={16} color={colors.roseDeep} />
                 <Text style={styles.historyDate}>
                   {formatShortDate(date)}
-                  {index === 0 ? " · dernières règles" : ""}
+                  {index === 0 ? t("lastPeriod") : ""}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Retirer le ${formatShortDate(date)}`}
+                  accessibilityLabel={t("removeDate", { date: formatShortDate(date) })}
                   onPress={() => confirmRemove(date)}
                   hitSlop={8}
                   style={styles.historyRemove}
@@ -212,10 +211,7 @@ export default function CycleScreen() {
 
           <Card style={styles.infoCard}>
             <Ionicons name="information-circle-outline" size={21} color={colors.teal} />
-            <Text style={styles.infoText}>
-              Les dates de fertilité et d’ovulation sont des estimations. Elles ne remplacent ni une contraception ni un
-              avis médical.
-            </Text>
+            <Text style={styles.infoText}>{t("estimatesNotice")}</Text>
           </Card>
         </ScrollView>
       </SafeAreaView>
@@ -247,52 +243,41 @@ function CareJourney({
   );
   const [resultDate, setResultDate] = useState(formatFrenchInputDate(new Date(`${settings.pmaResultDate}T12:00:00`)));
   const procedureLabel =
-    protocolType === "iiu"
-      ? "Insémination"
-      : protocolType === "tec"
-        ? "Transfert embryonnaire"
-        : "Ponction / transfert";
+    protocolType === "iiu" ? t("procedureIui") : protocolType === "tec" ? t("procedureFet") : t("procedureIvf");
   const steps = isPregnancy
     ? [
-        ["1er trimestre", "Première consultation, déclaration, bilan initial et première échographie."],
-        ["2e trimestre", "Suivi mensuel, deuxième échographie et préparation à la naissance."],
-        ["3e trimestre", "Suivi mensuel, troisième échographie, anesthésie et préparation du retour."],
+        [t("t1"), t("t1Text")],
+        [t("t2"), t("t2Text")],
+        [t("t3"), t("t3Text")],
       ]
     : [
-        ["1. Protocole à configurer", "Ajoutez les dates prescrites par votre centre pour activer la chronologie."],
-        ["2. Traitement programmé", "Le protocole est enregistré et le début du traitement approche."],
-        ["3. Traitement en cours", "Traitement et surveillance selon les prescriptions de l’équipe."],
-        [`4. ${procedureLabel}`, "Étape procédurale prévue aujourd’hui selon votre calendrier."],
-        ["5. Attente du résultat", "Période comprise entre la procédure et le contrôle biologique."],
-        ["6. Résultat et suivi", "Le contrôle prévu est atteint ; poursuivez selon les consignes du centre."],
+        [t("pma1"), t("pma1Text")],
+        [t("pma2"), t("pma2Text")],
+        [t("pma3"), t("pma3Text")],
+        [t("pma4", { procedure: procedureLabel }), t("pma4Text")],
+        [t("pma5"), t("pma5Text")],
+        [t("pma6"), t("pma6Text")],
       ];
 
   function savePregnancyDating() {
     const parsed = parseFrenchDate(pregnancyDate);
     const error = pregnancyLmpError(parsed);
     setDatingError(error ?? "");
-    if (error || !parsed) return Alert.alert("Date à vérifier", error ?? "");
+    if (error || !parsed) return Alert.alert(t("checkDate"), error ?? "");
     onUpdate({ pregnancyLastPeriodStart: localDateKey(parsed) });
-    Alert.alert(
-      "Datation mise à jour",
-      "La semaine d’aménorrhée, le trimestre et la date prévue d’accouchement ont été recalculés.",
-    );
+    Alert.alert(t("datingUpdated"), t("datingUpdatedText"));
   }
 
   function savePmaTimeline() {
     const treatment = parseFrenchDate(treatmentDate);
     const procedure = parseFrenchDate(procedureDate);
     const result = parseFrenchDate(resultDate);
-    if (!treatment || !procedure || !result)
-      return Alert.alert("Dates à vérifier", "Utilisez le format JJ/MM/AAAA pour les trois dates.");
+    if (!treatment || !procedure || !result) return Alert.alert(t("checkDates"), t("dateFormat"));
     const treatmentIso = localDateKey(treatment);
     const procedureIso = localDateKey(procedure);
     const resultIso = localDateKey(result);
     if (!isChronologicalProtocol(treatmentIso, procedureIso, resultIso))
-      return Alert.alert(
-        "Chronologie incorrecte",
-        "La procédure doit suivre le début du traitement et précéder le contrôle biologique.",
-      );
+      return Alert.alert(t("wrongOrder"), t("wrongOrderText"));
     onUpdate({
       pmaTimelineEnabled: true,
       pmaProtocolType: protocolType,
@@ -300,7 +285,7 @@ function CareJourney({
       pmaProcedureDate: procedureIso,
       pmaResultDate: resultIso,
     });
-    Alert.alert("Protocole synchronisé", "L’étape PMA s’actualisera automatiquement selon ces dates.");
+    Alert.alert(t("protocolSynced"), t("protocolSyncedText"));
   }
 
   return (
@@ -308,25 +293,22 @@ function CareJourney({
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Eyebrow>{isPregnancy ? "MON SUIVI DE GROSSESSE" : "MON PARCOURS PMA"}</Eyebrow>
+          <Eyebrow>{isPregnancy ? t("eyebrowPregnancy") : t("eyebrowPma")}</Eyebrow>
           <Text style={styles.title}>
-            {isPregnancy ? "Vos grandes étapes," : "Un parcours lisible,"}
-            {"\n"}
-            <Text style={styles.titleAccent}>{isPregnancy ? "trimestre par trimestre." : "étape par étape."}</Text>
+            {isPregnancy ? t("titlePregnancyStart") : t("titlePmaStart")}
+            <Text style={styles.titleAccent}>{isPregnancy ? t("titlePregnancyAccent") : t("titlePmaAccent")}</Text>
           </Text>
-          <Text style={styles.subtitle}>
-            {isPregnancy
-              ? "Le calendrier exact est défini avec votre médecin ou votre sage-femme."
-              : "Chaque parcours est personnalisé par l’équipe de votre centre de PMA."}
-          </Text>
+          <Text style={styles.subtitle}>{isPregnancy ? t("subtitlePregnancy") : t("subtitlePma")}</Text>
 
           {isPregnancy ? (
             <Card style={styles.timelineCard}>
               <View style={styles.timelineHero}>
                 <View>
-                  <Text style={styles.timelineEyebrow}>ÂGE GESTATIONNEL CALCULÉ</Text>
+                  <Text style={styles.timelineEyebrow}>{t("gestationalAgeLabel")}</Text>
                   <Text style={styles.timelineValue}>
-                    {progress ? `${progress.weeks} SA + ${progress.extraDays} j` : "Grossesse non datée"}
+                    {progress
+                      ? t("gestationalAge", { weeks: progress.weeks, days: progress.extraDays })
+                      : t("notDated")}
                   </Text>
                 </View>
                 {progress ? (
@@ -336,25 +318,23 @@ function CareJourney({
                 ) : null}
               </View>
               <Text style={styles.dueDate}>
-                {progress
-                  ? `DPA estimée : ${formatShortDate(progress.estimatedDueDate)}`
-                  : "Indiquez le premier jour de vos dernières règles pour calculer le terme."}
+                {progress ? t("dueDate", { date: formatShortDate(progress.estimatedDueDate) }) : t("needsLmp")}
               </Text>
               {progress?.beyondTerm ? (
                 <Text accessibilityRole="alert" style={styles.datingError}>
-                  Cette datation dépasse 42 semaines d’aménorrhée. Mettez-la à jour ou changez de mode d’accompagnement.
+                  {t("beyondTerm")}
                 </Text>
               ) : null}
-              <Text style={styles.timelineLabel}>PREMIER JOUR DES DERNIÈRES RÈGLES</Text>
+              <Text style={styles.timelineLabel}>{t("lmpLabel")}</Text>
               <TextInput
                 value={pregnancyDate}
                 onChangeText={(value) => {
                   setPregnancyDate(value);
                   setDatingError("");
                 }}
-                accessibilityLabel="Premier jour des dernières règles"
+                accessibilityLabel={t("lmp")}
                 keyboardType="numbers-and-punctuation"
-                placeholder="JJ/MM/AAAA"
+                placeholder={t("datePlaceholder")}
                 placeholderTextColor={colors.muted}
                 style={styles.timelineInput}
               />
@@ -364,14 +344,12 @@ function CareJourney({
                 </Text>
               ) : null}
               <Pressable accessibilityRole="button" onPress={savePregnancyDating} style={styles.timelineSave}>
-                <Text style={styles.timelineSaveText}>
-                  {progress ? "Recalculer la grossesse" : "Dater ma grossesse"}
-                </Text>
+                <Text style={styles.timelineSaveText}>{progress ? t("recalculate") : t("datePregnancy")}</Text>
               </Pressable>
             </Card>
           ) : (
             <Card style={styles.timelineCard}>
-              <Text style={styles.timelineTitle}>Synchroniser mon protocole</Text>
+              <Text style={styles.timelineTitle}>{t("syncProtocol")}</Text>
               <View style={styles.protocolTypes}>
                 {(["fiv", "tec", "iiu"] as const).map((item) => (
                   <Pressable
@@ -387,12 +365,12 @@ function CareJourney({
                   </Pressable>
                 ))}
               </View>
-              <ProtocolDate label="Début du traitement" value={treatmentDate} onChange={setTreatmentDate} />
+              <ProtocolDate label={t("treatmentStart")} value={treatmentDate} onChange={setTreatmentDate} />
               <ProtocolDate label={procedureLabel} value={procedureDate} onChange={setProcedureDate} />
-              <ProtocolDate label="Contrôle β-hCG / résultat" value={resultDate} onChange={setResultDate} />
+              <ProtocolDate label={t("resultCheck")} value={resultDate} onChange={setResultDate} />
               <Pressable accessibilityRole="button" onPress={savePmaTimeline} style={styles.timelineSave}>
                 <Text style={styles.timelineSaveText}>
-                  {settings.pmaTimelineEnabled ? "Mettre à jour le protocole" : "Activer la synchronisation"}
+                  {settings.pmaTimelineEnabled ? t("updateProtocol") : t("enableSync")}
                 </Text>
               </Pressable>
             </Card>
@@ -413,9 +391,7 @@ function CareJourney({
                   <View style={styles.journeyCopy}>
                     <Text style={[styles.journeyTitle, active && styles.journeyTitleActive]}>{title}</Text>
                     <Text style={styles.journeyText}>{description}</Text>
-                    {!isPregnancy && active ? (
-                      <Text style={styles.stageHint}>Étape calculée automatiquement</Text>
-                    ) : null}
+                    {!isPregnancy && active ? <Text style={styles.stageHint}>{t("autoStep")}</Text> : null}
                   </View>
                 </Card>
               );
@@ -426,10 +402,7 @@ function CareJourney({
 
           <Card style={styles.infoCard}>
             <Ionicons name="information-circle-outline" size={21} color={colors.teal} />
-            <Text style={styles.infoText}>
-              Ces étapes sont des repères généraux issus des recommandations françaises. Suivez toujours le calendrier
-              et les prescriptions de votre équipe.
-            </Text>
+            <Text style={styles.infoText}>{t("stepsNotice")}</Text>
           </Card>
         </ScrollView>
       </SafeAreaView>
@@ -445,7 +418,7 @@ function ProtocolDate({ label, value, onChange }: { label: string; value: string
         value={value}
         onChangeText={onChange}
         keyboardType="numbers-and-punctuation"
-        placeholder="JJ/MM/AAAA"
+        placeholder={t("datePlaceholder")}
         placeholderTextColor={colors.muted}
         style={styles.timelineInput}
       />
@@ -459,15 +432,15 @@ function FollowUpLinks() {
     <View style={styles.followLinks}>
       <Pressable accessibilityRole="button" onPress={() => router.push("/measurements")} style={styles.followLink}>
         <Ionicons name="analytics-outline" size={21} color={colors.teal} />
-        <Text style={styles.followLinkTitle}>Mes courbes</Text>
+        <Text style={styles.followLinkTitle}>{t("curves")}</Text>
         <Text style={styles.followLinkText}>
-          {settings.careMode === "pregnancy" ? "Poids, tension et glycémie" : "Poids, tension et hormones"}
+          {settings.careMode === "pregnancy" ? t("curvesPregnancy") : t("curvesOther")}
         </Text>
       </Pressable>
       <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/symptoms")} style={styles.followLink}>
         <Ionicons name="pulse-outline" size={21} color={colors.roseDeep} />
-        <Text style={styles.followLinkTitle}>Mes symptômes</Text>
-        <Text style={styles.followLinkText}>Journal quotidien</Text>
+        <Text style={styles.followLinkTitle}>{t("symptoms")}</Text>
+        <Text style={styles.followLinkText}>{t("symptomsText")}</Text>
       </Pressable>
     </View>
   );
