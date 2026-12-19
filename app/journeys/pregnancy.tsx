@@ -21,6 +21,7 @@ import { useJournals } from "@/src/state/journals-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import { tJourneys as t } from "@/src/i18n/texts/journeys";
+import { academyContentPath } from "@/src/lib/academy";
 
 export default function PregnancyJourneyScreen() {
   const { settings, updateSettings } = useCycle();
@@ -43,7 +44,8 @@ export default function PregnancyJourneyScreen() {
   const progress = lmp ? pregnancyProgress(lmp) : null;
   const guide = progress ? pregnancyWeekGuide(progress.weeks) : undefined;
   // The guide counts as reviewed only if the published content is exactly the text bundled in this app.
-  const published = useApiResource<{ content: EducationContent }>(`/v1/academy/${PREGNANCY_GUIDE_SLUG}`).data?.content;
+  const published = useApiResource<{ content: EducationContent }>(academyContentPath(PREGNANCY_GUIDE_SLUG)).data
+    ?.content;
   const guideReview =
     published?.status === "published" &&
     published.reviewer &&

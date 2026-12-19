@@ -61,6 +61,10 @@ export type EligibilityProfile = {
 // ---------------------------------------------------------------------------
 
 export type ReviewStatus = "draft" | "in_review" | "approved" | "published" | "archived";
+
+/** Languages of education contents; each language version is reviewed separately. */
+export type ContentLanguage = "fr" | "ar" | "en" | "aeb";
+export const CONTENT_LANGUAGES: ContentLanguage[] = ["fr", "ar", "en", "aeb"];
 export type Jurisdiction = "INT" | "TN" | "FR";
 
 export type Reference = { organisation: string; title: string; url: string; year?: number };
@@ -85,6 +89,8 @@ export type EducationContent = {
   /** ISO date after which the content must be reviewed again (missions stop being offered). */
   reviewDueAt: string;
   status: ReviewStatus;
+  /** Defaults to French, the reference language. */
+  language?: ContentLanguage;
 };
 
 // ---------------------------------------------------------------------------

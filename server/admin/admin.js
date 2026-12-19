@@ -142,6 +142,7 @@ function showTab(tab) {
 // ---------------------------------------------------------------- Contents
 let contents = [];
 $("#content-filter").addEventListener("change", renderContents);
+$("#content-language").addEventListener("change", renderContents);
 
 async function loadContents() {
   contents = (await api("/v1/admin/contents")).contents;
@@ -150,10 +151,13 @@ async function loadContents() {
 
 async function contentAction(content, action, body) {
   try {
-    await api(`/v1/admin/contents/${encodeURIComponent(content.slug)}/${content.version}/${action}`, {
-      method: "POST",
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    await api(
+      `/v1/admin/contents/${encodeURIComponent(content.slug)}/${content.version}/${action}?language=${content.language ?? "fr"}`,
+      {
+        method: "POST",
+        body: body ? JSON.stringify(body) : undefined,
+      },
+    );
     say(`${content.title} (v${content.version}) : ${action} effectué.`);
     await loadContents();
   } catch (error) {
@@ -164,12 +168,17 @@ async function contentAction(content, action, body) {
 // ---------------------------------------------------------------- Review of several contents at once
 // Each content is still approved by its own request, so the audit log keeps one entry per content.
 const selected = new Set();
-const keyOf = (content) => `${content.slug}@${content.version}`;
+const keyOf = (content) => `${content.slug}@${content.language ?? "fr"}@${content.version}`;
+/** Each language version is reviewed separately; French is the reference. */
+const LANGUAGE_NAMES = { fr: "Français", ar: "Arabe", en: "Anglais", aeb: "Derja" };
 const selectable = (content) => can.review() && (content.status === "in_review" || content.status === "approved");
 
 function visibleContents() {
   const filter = $("#content-filter").value;
-  return contents.filter((content) => !filter || content.status === filter);
+  const language = $("#content-language").value;
+  return contents.filter(
+    (content) => (!filter || content.status === filter) && (!language || (content.language ?? "fr") === language),
+  );
 }
 
 function updateBulkBar() {
@@ -185,10 +194,13 @@ async function bulkAction(status, action, body) {
   const failures = [];
   for (const content of targets) {
     try {
-      await api(`/v1/admin/contents/${encodeURIComponent(content.slug)}/${content.version}/${action}`, {
-        method: "POST",
-        body: body ? JSON.stringify(body) : undefined,
-      });
+      await api(
+        `/v1/admin/contents/${encodeURIComponent(content.slug)}/${content.version}/${action}?language=${content.language ?? "fr"}`,
+        {
+          method: "POST",
+          body: body ? JSON.stringify(body) : undefined,
+        },
+      );
     } catch (error) {
       failures.push(`${content.title} : ${error.message}`);
     }
@@ -300,6 +312,7 @@ function renderContents() {
         {},
         el("td", {}, checkbox),
         el("td", {}, el("strong", {}, content.title), el("div", { class: "muted" }, content.slug)),
+        el("td", {}, LANGUAGE_NAMES[content.language ?? "fr"]),
         el("td", {}, `v${content.version}`),
         el("td", {}, content.category),
         el("td", {}, el("span", { class: `badge ${content.status}` }, content.status)),

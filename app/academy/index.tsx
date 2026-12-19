@@ -12,6 +12,7 @@ import { useBloom } from "@/src/state/bloom-context";
 import { colors } from "@/src/theme/colors";
 import { tBloom as t } from "@/src/i18n/texts/bloom";
 import { FLIP } from "@/src/i18n/core";
+import { academyListPath } from "@/src/lib/academy";
 
 type AcademyItem = { slug: string; title: string; category: MissionCategory; summary: string; status: string };
 
@@ -19,7 +20,9 @@ type AcademyItem = { slug: string; title: string; category: MissionCategory; sum
 export default function AcademyScreen() {
   const bloom = useBloom();
   const enabled = bloom.status === "ready" || bloom.status === "offline";
-  const { data, error, loading, retry } = useApiResource<{ contents: AcademyItem[] }>(enabled ? "/v1/academy" : null);
+  const { data, error, loading, retry } = useApiResource<{ contents: AcademyItem[] }>(
+    enabled ? academyListPath() : null,
+  );
   const { track } = bloom;
   useEffect(() => track("academy_view"), [track]);
 

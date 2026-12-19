@@ -15,6 +15,7 @@ import { RARITY_COLORS, rarityLabel } from "@/components/garden/rarity";
 import { DATE_LOCALE } from "@/src/i18n/core";
 import { tBloom as t } from "@/src/i18n/texts/bloom";
 import { objectDescription, objectName } from "@/src/i18n/texts/catalog";
+import { academyContentPath } from "@/src/lib/academy";
 
 const REASONS: Record<string, () => string> = {
   daily_done: () => t("reasonDailyDone"),
@@ -179,7 +180,7 @@ function ActiveMission({
 }) {
   const started = view.state === "ACCEPTED" || view.state === "IN_PROGRESS";
   const content = useApiResource<{ content: EducationContent }>(
-    started ? `/v1/academy/${encodeURIComponent(view.mission.contentSlug)}` : null,
+    started ? academyContentPath(view.mission.contentSlug) : null,
   );
   const [openedAt] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());

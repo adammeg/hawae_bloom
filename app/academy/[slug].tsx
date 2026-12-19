@@ -7,11 +7,12 @@ import type { EducationContent } from "@/shared/types";
 import { useApiResource } from "@/src/lib/use-api";
 import { colors } from "@/src/theme/colors";
 import { tBloom as t } from "@/src/i18n/texts/bloom";
+import { academyContentPath } from "@/src/lib/academy";
 
 export default function AcademyContentScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { data, error, loading, retry } = useApiResource<{ content: EducationContent }>(
-    slug ? `/v1/academy/${encodeURIComponent(slug)}` : null,
+    slug ? academyContentPath(slug) : null,
   );
   return (
     <Page>

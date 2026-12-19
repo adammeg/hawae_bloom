@@ -144,6 +144,7 @@ export async function adminRoutes(
         .max(15),
       jurisdictions: z.array(z.enum(["INT", "TN", "FR"])).min(1),
       reviewDueAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      language: z.enum(["fr", "ar", "en", "aeb"]).default("fr"),
     })
     .strict();
 
@@ -157,8 +158,8 @@ export async function adminRoutes(
       (await db.query<{ first_name: string }>("SELECT first_name FROM users WHERE id = $1", [user.id]))[0]
         ?.first_name ?? "Équipe";
     const rows = await db.query<{ version: number }>(
-      `INSERT INTO education_contents (slug, version, title, category, target_population, summary, sections, warning_signs, references_list, jurisdictions, author, review_due_at, status)
-       VALUES ($1, COALESCE((SELECT max(version) FROM education_contents WHERE slug = $1), 0) + 1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8::jsonb, $9, $10, $11, 'draft')
+      `INSERT INTO education_contents (slug, language, version, title, category, target_population, summary, sections, warning_signs, references_list, jurisdictions, author, review_due_at, status)
+       VALUES ($1, $12, COALESCE((SELECT max(version) FROM education_contents WHERE slug = $1 AND language = $12), 0) + 1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8::jsonb, $9, $10, $11, 'draft')
        RETURNING version`,
       [
         slug,
@@ -172,46 +173,66 @@ export async function adminRoutes(
         body.jurisdictions,
         author,
         body.reviewDueAt,
+        body.language,
       ],
     );
-    await audit(db, user.id, "admin.content.draft", `${slug}@${rows[0]!.version}`);
-    return { slug, version: rows[0]!.version, status: "draft" };
+    await audit(db, user.id, "admin.content.draft", `${slug}@${body.language}@${rows[0]!.version}`);
+    return { slug, language: body.language, version: rows[0]!.version, status: "draft" };
   });
 
   const versionParams = z.object({ slug: z.string().min(1).max(80), version: z.coerce.number().int().min(1) });
+  // Each language version is reviewed on its own: ?language= selects it (French by default).
+  const languageQuery = z.object({ language: z.enum(["fr", "ar", "en", "aeb"]).default("fr") });
+  const target = (request: { params: unknown; query: unknown }) => ({
+    ...parse(versionParams, request.params),
+    ...parse(languageQuery, request.query),
+  });
 
   async function moveContent(
-    slug: string,
-    version: number,
+    { slug, version, language }: { slug: string; version: number; language: string },
     from: string[],
     to: string,
     extra = "",
     params: unknown[] = [],
   ) {
     const rows = await db.query(
-      `UPDATE education_contents SET status = $3, updated_at = now()${extra} WHERE slug = $1 AND version = $2 AND status = ANY($4) RETURNING slug`,
-      [slug, version, to, from, ...params],
+      `UPDATE education_contents SET status = $3, updated_at = now()${extra}
+       WHERE slug = $1 AND version = $2 AND status = ANY($4) AND language = $5 RETURNING slug`,
+      [slug, version, to, from, language, ...params],
     );
     if (!rows.length) throw new HttpError(409, `Transition impossible vers « ${to} » depuis l'état actuel`);
   }
 
   app.post("/v1/admin/contents/:slug/:version/submit", { preHandler: editor }, async (request) => {
-    const { slug, version } = parse(versionParams, request.params);
-    await moveContent(slug, version, ["draft"], "in_review");
-    await audit(db, userOf(request).id, "admin.content.submitted", `${slug}@${version}`);
+    const content = target(request);
+    await moveContent(content, ["draft"], "in_review");
+    await audit(
+      db,
+      userOf(request).id,
+      "admin.content.submitted",
+      `${content.slug}@${content.language}@${content.version}`,
+    );
     return { ok: true };
   });
 
   app.post("/v1/admin/contents/:slug/:version/return", { preHandler: reviewer }, async (request) => {
-    const { slug, version } = parse(versionParams, request.params);
+    const content = target(request);
     const { comment } = parse(z.object({ comment: z.string().min(3).max(1000) }).strict(), request.body);
-    await moveContent(slug, version, ["in_review", "approved"], "draft");
-    await audit(db, userOf(request).id, "medical.content.returned", `${slug}@${version}`, { comment });
+    await moveContent(content, ["in_review", "approved"], "draft");
+    await audit(
+      db,
+      userOf(request).id,
+      "medical.content.returned",
+      `${content.slug}@${content.language}@${content.version}`,
+      {
+        comment,
+      },
+    );
     return { ok: true };
   });
 
   app.post("/v1/admin/contents/:slug/:version/approve", { preHandler: reviewer }, async (request) => {
-    const { slug, version } = parse(versionParams, request.params);
+    const content = target(request);
     const body = parse(
       z
         .object({ reviewerName: z.string().min(3).max(120), reviewDueAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) })
@@ -223,39 +244,45 @@ export async function adminRoutes(
       throw new HttpError(422, "La date de prochaine relecture doit être dans les 3 ans.");
     const user = userOf(request);
     await moveContent(
-      slug,
-      version,
+      content,
       ["in_review"],
       "approved",
-      ", reviewer = $5, reviewer_user_id = $6, validated_at = current_date, review_due_at = $7",
+      ", reviewer = $6, reviewer_user_id = $7, validated_at = current_date, review_due_at = $8",
       [body.reviewerName, user.id, body.reviewDueAt],
     );
-    await audit(db, user.id, "medical.content.approved", `${slug}@${version}`, { reviewDueAt: body.reviewDueAt });
+    await audit(db, user.id, "medical.content.approved", `${content.slug}@${content.language}@${content.version}`, {
+      reviewDueAt: body.reviewDueAt,
+    });
     return { ok: true };
   });
 
   app.post("/v1/admin/contents/:slug/:version/publish", { preHandler: reviewer }, async (request) => {
-    const { slug, version } = parse(versionParams, request.params);
+    const { slug, version, language } = target(request);
     await db.transaction(async (tx) => {
       const rows = await tx.query(
-        "UPDATE education_contents SET status = 'published', updated_at = now() WHERE slug = $1 AND version = $2 AND status = 'approved' RETURNING slug",
-        [slug, version],
+        "UPDATE education_contents SET status = 'published', updated_at = now() WHERE slug = $1 AND version = $2 AND language = $3 AND status = 'approved' RETURNING slug",
+        [slug, version, language],
       );
       if (!rows.length)
         throw new HttpError(409, "Seul un contenu validé par une relectrice médicale peut être publié.");
       await tx.query(
-        "UPDATE education_contents SET status = 'archived', updated_at = now() WHERE slug = $1 AND version <> $2 AND status = 'published'",
-        [slug, version],
+        "UPDATE education_contents SET status = 'archived', updated_at = now() WHERE slug = $1 AND language = $3 AND version <> $2 AND status = 'published'",
+        [slug, version, language],
       );
-      await audit(tx, userOf(request).id, "medical.content.published", `${slug}@${version}`);
+      await audit(tx, userOf(request).id, "medical.content.published", `${slug}@${language}@${version}`);
     });
     return { ok: true };
   });
 
   app.post("/v1/admin/contents/:slug/:version/archive", { preHandler: reviewer }, async (request) => {
-    const { slug, version } = parse(versionParams, request.params);
-    await moveContent(slug, version, ["draft", "in_review", "approved", "published"], "archived");
-    await audit(db, userOf(request).id, "medical.content.archived", `${slug}@${version}`);
+    const content = target(request);
+    await moveContent(content, ["draft", "in_review", "approved", "published"], "archived");
+    await audit(
+      db,
+      userOf(request).id,
+      "medical.content.archived",
+      `${content.slug}@${content.language}@${content.version}`,
+    );
     return { ok: true };
   });
 

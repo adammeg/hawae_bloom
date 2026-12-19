@@ -16,3 +16,6 @@ export const EDUCATION_CONTENTS: EducationContent[] = [
 export const EDUCATION_CONTENTS_BY_SLUG: ReadonlyMap<string, EducationContent> = new Map(
   EDUCATION_CONTENTS.map((content) => [content.slug, content]),
 );
+
+/** Translated education contents (each in medical review). Filled in by translations/*.ts. */
+export { TRANSLATED_CONTENTS } from "./translations/all";

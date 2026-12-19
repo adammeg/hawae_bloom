@@ -1,5 +1,5 @@
-import { COLLECTIONS, EDUCATION_CONTENTS, GARDEN_OBJECTS, MISSIONS } from "../../shared/catalog";
-import type { EducationContent, GardenObject, Mission, RewardConfig } from "../../shared/types";
+import { COLLECTIONS, EDUCATION_CONTENTS, GARDEN_OBJECTS, MISSIONS, TRANSLATED_CONTENTS } from "../../shared/catalog";
+import type { ContentLanguage, EducationContent, GardenObject, Mission, RewardConfig } from "../../shared/types";
 import type { Queryable } from "./db";
 
 /**
@@ -36,11 +36,11 @@ export async function seedCatalog(db: Queryable): Promise<{ missions: number; co
     );
   }
   let contents = 0;
-  for (const content of EDUCATION_CONTENTS) {
+  for (const content of [...EDUCATION_CONTENTS, ...TRANSLATED_CONTENTS]) {
     const inserted = await db.query(
-      `INSERT INTO education_contents (slug, version, title, category, target_population, summary, sections, warning_signs, references_list, jurisdictions, author, review_due_at, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9::jsonb, $10, $11, $12, $13)
-       ON CONFLICT (slug, version) DO NOTHING RETURNING slug`,
+      `INSERT INTO education_contents (slug, language, version, title, category, target_population, summary, sections, warning_signs, references_list, jurisdictions, author, review_due_at, status)
+       VALUES ($1, $14, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9::jsonb, $10, $11, $12, $13)
+       ON CONFLICT (slug, language, version) DO NOTHING RETURNING slug`,
       [
         content.slug,
         content.version,
@@ -55,6 +55,7 @@ export async function seedCatalog(db: Queryable): Promise<{ missions: number; co
         content.author,
         content.reviewDueAt,
         content.status,
+        content.language ?? "fr",
       ],
     );
     contents += inserted.length;
@@ -64,7 +65,8 @@ export async function seedCatalog(db: Queryable): Promise<{ missions: number; co
   await db.query(
     `UPDATE education_contents AS old SET status = 'archived', updated_at = now()
      WHERE old.status IN ('draft', 'in_review')
-       AND EXISTS (SELECT 1 FROM education_contents AS newer WHERE newer.slug = old.slug AND newer.version > old.version)`,
+       AND EXISTS (SELECT 1 FROM education_contents AS newer
+                   WHERE newer.slug = old.slug AND newer.language = old.language AND newer.version > old.version)`,
   );
   let missions = 0;
   for (const mission of MISSIONS) {
@@ -106,9 +108,10 @@ type ContentRow = {
   validated_at: string | null;
   review_due_at: string;
   status: EducationContent["status"];
+  language: ContentLanguage;
 };
 
-const CONTENT_COLUMNS = `slug, version, title, category, target_population, summary, sections, warning_signs, references_list, jurisdictions, author, reviewer,
+const CONTENT_COLUMNS = `slug, language, version, title, category, target_population, summary, sections, warning_signs, references_list, jurisdictions, author, reviewer,
   validated_at::text AS validated_at, review_due_at::text AS review_due_at, status`;
 
 export function toContent(row: ContentRow): EducationContent {
@@ -128,28 +131,50 @@ export function toContent(row: ContentRow): EducationContent {
     validatedAt: row.validated_at ?? undefined,
     reviewDueAt: row.review_due_at,
     status: row.status,
+    language: row.language,
   };
 }
 
-/** The content version patients see: the latest published one; otherwise the latest version (development only). */
-export async function loadCurrentContents(db: Queryable): Promise<Map<string, EducationContent>> {
+/**
+ * The content version patients see, per slug: in the requested language when
+ * that language has a published version (or when French has none either,
+ * in development); otherwise the French reference. Within a language, the
+ * latest published version wins; otherwise the latest version.
+ */
+export async function loadCurrentContents(
+  db: Queryable,
+  language: ContentLanguage = "fr",
+): Promise<Map<string, EducationContent>> {
   const rows = await db.query<ContentRow>(
-    `SELECT ${CONTENT_COLUMNS} FROM education_contents WHERE status <> 'archived' ORDER BY slug, version`,
+    `SELECT ${CONTENT_COLUMNS} FROM education_contents WHERE status <> 'archived' AND language = ANY($1)
+     ORDER BY slug, version`,
+    [language === "fr" ? ["fr"] : ["fr", language]],
   );
-  const bySlug = new Map<string, EducationContent>();
+  const best = new Map<string, EducationContent>();
   for (const row of rows) {
     const content = toContent(row);
-    const current = bySlug.get(content.slug);
+    const key = `${content.slug}|${row.language}`;
+    const current = best.get(key);
     // Rows are ordered by version: a later published version always wins; an
     // unpublished version only replaces another unpublished one.
-    if (!current || content.status === "published" || current.status !== "published") bySlug.set(content.slug, content);
+    if (!current || content.status === "published" || current.status !== "published") best.set(key, content);
   }
+  const bySlug = new Map<string, EducationContent>();
+  for (const [key, content] of best) {
+    if (!key.endsWith("|fr")) continue;
+    const translated = language === "fr" ? undefined : best.get(`${content.slug}|${language}`);
+    const useTranslation = translated && (translated.status === "published" || content.status !== "published");
+    bySlug.set(content.slug, useTranslation ? translated : content);
+  }
+  // A translation without a French reference is shown on its own.
+  for (const [key, content] of best)
+    if (key.endsWith(`|${language}`) && !bySlug.has(content.slug)) bySlug.set(content.slug, content);
   return bySlug;
 }
 
 export async function loadContentVersions(db: Queryable, slug?: string): Promise<EducationContent[]> {
   const rows = await db.query<ContentRow>(
-    `SELECT ${CONTENT_COLUMNS} FROM education_contents ${slug ? "WHERE slug = $1" : ""} ORDER BY slug, version`,
+    `SELECT ${CONTENT_COLUMNS} FROM education_contents ${slug ? "WHERE slug = $1" : ""} ORDER BY slug, language, version`,
     slug ? [slug] : [],
   );
   return rows.map(toContent);

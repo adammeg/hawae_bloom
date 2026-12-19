@@ -452,14 +452,18 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
   });
 
   // ------------------------------------------------------------------ Bloom Academy (never locked behind gameplay)
-  app.get("/v1/academy", { preHandler: auth }, async () => {
-    const contents = [...(await loadCurrentContents(db)).values()].filter(
+  // Contents in the patient's language (?lang=), falling back to the published French reference.
+  const langQuery = z.object({ lang: z.enum(["fr", "ar", "en", "aeb"]).default("fr") });
+  app.get("/v1/academy", { preHandler: auth }, async (request) => {
+    const { lang } = parse(langQuery, request.query);
+    const contents = [...(await loadCurrentContents(db, lang)).values()].filter(
       (content) => !contentUsability(content, new Date(), config.missions),
     );
     return {
       contents: contents.map(
-        ({ slug, title, category, summary, status, version, reviewDueAt, validatedAt, reviewer }) => ({
+        ({ slug, title, category, summary, status, version, reviewDueAt, validatedAt, reviewer, language }) => ({
           slug,
+          language,
           title,
           category,
           summary,
@@ -475,7 +479,8 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
 
   app.get("/v1/academy/:slug", { preHandler: auth }, async (request) => {
     const { slug } = parse(z.object({ slug: z.string().min(1).max(80) }), request.params);
-    const content = (await loadCurrentContents(db)).get(slug);
+    const { lang } = parse(langQuery, request.query);
+    const content = (await loadCurrentContents(db, lang)).get(slug);
     if (!content || contentUsability(content, new Date(), config.missions))
       throw new HttpError(404, "Contenu indisponible");
     await countMetric(db, "content_view", content.category);
