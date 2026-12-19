@@ -7,6 +7,7 @@ import { CARE_MODE_CONTENT, tipsForMode } from "@/src/data/care-content";
 import { useCycle } from "@/src/state/cycle-context";
 import type { CareTip } from "@/src/types/content";
 import { colors } from "@/src/theme/colors";
+import { tTips as t } from "@/src/i18n/texts/tips";
 
 const iconNames = {
   leaf: "leaf-outline",
@@ -31,25 +32,26 @@ export default function TipsScreen() {
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <Eyebrow>{modeContent.eyebrow}</Eyebrow>
           <Text style={styles.title}>
-            Des repères fiables,{`\n`}pour votre <Text style={styles.titleAccent}>parcours.</Text>
+            {t("titleStart")}
+            <Text style={styles.titleAccent}>{t("titleAccent")}</Text>
           </Text>
           <Text style={styles.subtitle}>{modeContent.subtitle}</Text>
 
           {settings.careMode === "pregnancy" ? (
             <View style={styles.trimesterCard}>
-              <Text style={styles.trimesterLabel}>JE SUIS AU</Text>
+              <Text style={styles.trimesterLabel}>{t("iAmIn")}</Text>
               <View style={styles.trimesterRow}>
                 <View style={[styles.trimesterButton, styles.trimesterButtonActive]}>
                   <Text style={[styles.trimesterNumber, styles.trimesterNumberActive]}>
                     {settings.pregnancyLastPeriodStart ? settings.pregnancyTrimester : "?"}
                   </Text>
                   <Text style={[styles.trimesterText, styles.trimesterTextActive]}>
-                    {settings.pregnancyLastPeriodStart ? "trimestre calculé" : "à dater"}
+                    {settings.pregnancyLastPeriodStart ? t("computed") : t("toDate")}
                   </Text>
                 </View>
                 <View style={styles.trimesterAuto}>
                   <Ionicons name="calendar-outline" size={18} color={colors.teal} />
-                  <Text style={styles.trimesterAutoText}>Calculé depuis les dernières règles dans l’onglet Suivi</Text>
+                  <Text style={styles.trimesterAutoText}>{t("computedFrom")}</Text>
                 </View>
               </View>
             </View>
@@ -60,21 +62,18 @@ export default function TipsScreen() {
             <View style={styles.featuredIcon}>
               <Ionicons name="shield-checkmark" size={22} color={colors.paper} />
             </View>
-            <Text style={styles.featuredEyebrow}>INFORMATIONS VÉRIFIÉES</Text>
-            <Text style={styles.featuredTitle}>Votre situation reste unique.</Text>
-            <Text style={styles.featuredText}>
-              Ces repères proviennent de sources officielles. Ils préparent la discussion mais ne remplacent ni une
-              consultation, ni une prescription.
-            </Text>
+            <Text style={styles.featuredEyebrow}>{t("verified")}</Text>
+            <Text style={styles.featuredTitle}>{t("unique")}</Text>
+            <Text style={styles.featuredText}>{t("uniqueText")}</Text>
           </View>
 
           <View style={styles.listHeader}>
             <Text style={styles.listTitle}>
               {settings.careMode === "pregnancy"
-                ? `Conseils du ${settings.pregnancyTrimester}${settings.pregnancyTrimester === 1 ? "er" : "e"} trimestre`
+                ? t("trimesterTips", { trimester: settings.pregnancyTrimester })
                 : modeContent.label}
             </Text>
-            <Text style={styles.count}>{tips.length} REPÈRES</Text>
+            <Text style={styles.count}>{t("count", { count: tips.length })}</Text>
           </View>
 
           <View style={styles.list}>
@@ -93,11 +92,8 @@ export default function TipsScreen() {
               <Ionicons name="call-outline" size={21} color={colors.danger} />
             </View>
             <View style={styles.urgentCopy}>
-              <Text style={styles.urgentTitle}>Un symptôme vous inquiète ?</Text>
-              <Text style={styles.urgentText}>
-                Contactez votre professionnel, votre centre, votre maternité ou les urgences. N’attendez pas une réponse
-                de l’application.
-              </Text>
+              <Text style={styles.urgentTitle}>{t("worried")}</Text>
+              <Text style={styles.urgentText}>{t("worriedText")}</Text>
             </View>
           </Card>
         </ScrollView>
