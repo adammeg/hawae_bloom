@@ -1,3 +1,4 @@
+import { dayIn } from "../day";
 import { effectiveLifeStages } from "../life-stages";
 import { pickWeighted, type Rng } from "../random";
 import type { EducationContent, EligibilityProfile, Mission, MissionHistoryEntry, MissionState } from "../types";
@@ -156,9 +157,9 @@ export function canOfferMission(
 ): boolean {
   const offers = history.filter((entry) => entry.state !== "SKIPPED" && entry.state !== "AVAILABLE");
   if (kind === "daily") {
-    const today = now.toISOString().slice(0, 10);
+    const today = dayIn(now);
     const offeredToday = new Set(
-      offers.filter((entry) => entry.at.slice(0, 10) === today).map((entry) => entry.missionSlug),
+      offers.filter((entry) => dayIn(new Date(entry.at)) === today).map((entry) => entry.missionSlug),
     );
     return offeredToday.size < config.dailyLimit;
   }

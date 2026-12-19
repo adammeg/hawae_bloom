@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { MISSIONS } from "../../shared/catalog";
 import {
   createStaff,
@@ -18,6 +18,7 @@ const categoryOf = (slug: string) => MISSIONS.find((mission) => mission.slug ===
 type MissionView = {
   id: string;
   state: string;
+  offeredOn?: string;
   mission: { slug: string; category: string; completion: { type: string; questions?: { id: string }[] } };
 };
 
@@ -200,6 +201,19 @@ describe("5–8. missions", () => {
       expect(response.reason).toBe("no_eligible_mission");
     } finally {
       await fresh.close();
+    }
+  });
+
+  it("dates missions in Tunis time: just after midnight there, it is already the next day", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      // 00:30 in Tunis on 20 December, still 19 December in UTC.
+      vi.setSystemTime(new Date("2026-12-19T23:30:00Z"));
+      const user = await register(t);
+      const { mission } = await today(user.headers);
+      expect(mission?.offeredOn).toBe("2026-12-20");
+    } finally {
+      vi.useRealTimers();
     }
   });
 

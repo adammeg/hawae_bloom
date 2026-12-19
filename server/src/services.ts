@@ -9,6 +9,7 @@ import {
   type Inventory,
   type Rotation,
 } from "../../shared/garden/engine";
+import { dayIn } from "../../shared/day";
 import { normaliseLifeStages } from "../../shared/life-stages";
 import {
   canOfferMission,
@@ -59,9 +60,9 @@ export async function audit(
 
 export async function countMetric(db: Queryable, metric: string, dimension = "", by = 1): Promise<void> {
   await db.query(
-    `INSERT INTO analytics_daily (day, metric, dimension, value) VALUES (current_date, $1, $2, $3)
+    `INSERT INTO analytics_daily (day, metric, dimension, value) VALUES ($4::date, $1, $2, $3)
      ON CONFLICT (day, metric, dimension) DO UPDATE SET value = analytics_daily.value + EXCLUDED.value`,
-    [metric, dimension, by],
+    [metric, dimension, by, dayIn(new Date())],
   );
 }
 
@@ -70,9 +71,9 @@ export async function recordActivity(db: Queryable, config: ServerConfig, userId
   const userHash = createHash("sha256").update(`${config.analyticsSalt}:${userId}`).digest("hex");
   await db.query(
     `INSERT INTO activity_days (day, user_hash, first_day)
-     VALUES (current_date, $1, COALESCE((SELECT min(first_day) FROM activity_days WHERE user_hash = $1), current_date))
+     VALUES ($2::date, $1, COALESCE((SELECT min(first_day) FROM activity_days WHERE user_hash = $1), $2::date))
      ON CONFLICT (day, user_hash) DO NOTHING`,
-    [userHash],
+    [userHash, dayIn(new Date())],
   );
 }
 
@@ -437,8 +438,8 @@ function publicCompletion(completion: Mission["completion"]) {
 
 export async function expireOldOffers(tx: Queryable, userId: string): Promise<void> {
   const stale = await tx.query<UserMissionRow>(
-    `SELECT ${USER_MISSION_COLUMNS} FROM user_missions WHERE user_id = $1 AND state IN ('OFFERED', 'ACCEPTED', 'IN_PROGRESS') AND offered_on < current_date - 6`,
-    [userId],
+    `SELECT ${USER_MISSION_COLUMNS} FROM user_missions WHERE user_id = $1 AND state IN ('OFFERED', 'ACCEPTED', 'IN_PROGRESS') AND offered_on < $2::date - 6`,
+    [userId, dayIn(new Date())],
   );
   for (const row of stale) await setMissionState(tx, row, "expire");
 }
@@ -486,10 +487,7 @@ export async function offerMission(tx: Queryable, config: ServerConfig, userId: 
     kind === "daily" &&
     history.some(
       (row) =>
-        row.kind === "daily" &&
-        row.offered_on === now.toISOString().slice(0, 10) &&
-        row.state !== "SKIPPED" &&
-        row.state !== "AVAILABLE",
+        row.kind === "daily" && row.offered_on === dayIn(now) && row.state !== "SKIPPED" && row.state !== "AVAILABLE",
     )
   ) {
     return { row: null, created: false, reason: "daily_done" as const };
@@ -510,8 +508,16 @@ export async function offerMission(tx: Queryable, config: ServerConfig, userId: 
   const at = now.toISOString();
   const inserted = await tx.query<UserMissionRow>(
     `INSERT INTO user_missions (id, user_id, mission_slug, kind, state, offered_on, selection_seed, history)
-     VALUES ($1, $2, $3, $4, 'OFFERED', current_date, $5, $6::jsonb) RETURNING ${USER_MISSION_COLUMNS}`,
-    [randomUUID(), userId, mission.slug, kind, seed, JSON.stringify([{ state: "OFFERED", at, event: "offer" }])],
+     VALUES ($1, $2, $3, $4, 'OFFERED', $7::date, $5, $6::jsonb) RETURNING ${USER_MISSION_COLUMNS}`,
+    [
+      randomUUID(),
+      userId,
+      mission.slug,
+      kind,
+      seed,
+      JSON.stringify([{ state: "OFFERED", at, event: "offer" }]),
+      dayIn(now),
+    ],
   );
   await countMetric(tx, "mission_offered", mission.category);
   return { row: inserted[0]!, created: true };

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { dayIn } from "../../shared/day";
 import type { RewardConfig } from "../../shared/types";
 import { AGE_RANGES, LIFE_STAGES, MISSION_CATEGORIES, SENSITIVE_TOPICS } from "../../shared/types";
 import { parse, requireAuth, userOf, type AppContext } from "./app";
@@ -247,8 +248,8 @@ export async function adminRoutes(
       content,
       ["in_review"],
       "approved",
-      ", reviewer = $6, reviewer_user_id = $7, validated_at = current_date, review_due_at = $8",
-      [body.reviewerName, user.id, body.reviewDueAt],
+      ", reviewer = $6, reviewer_user_id = $7, validated_at = $9::date, review_due_at = $8",
+      [body.reviewerName, user.id, body.reviewDueAt, dayIn(new Date())],
     );
     await audit(db, user.id, "medical.content.approved", `${content.slug}@${content.language}@${content.version}`, {
       reviewDueAt: body.reviewDueAt,
@@ -364,19 +365,22 @@ export async function adminRoutes(
   // ---------------------------------------------------------------- Aggregated statistics (no individual data)
   app.get("/v1/admin/stats", { preHandler: staff }, async () => {
     const dau = await db.query(
-      "SELECT day::text AS day, count(*)::int AS users FROM activity_days WHERE day >= current_date - 30 GROUP BY day ORDER BY day",
+      "SELECT day::text AS day, count(*)::int AS users FROM activity_days WHERE day >= $1::date - 30 GROUP BY day ORDER BY day",
+      [dayIn(new Date())],
     );
     const retention = await db.query(
-      `WITH cohorts AS (SELECT DISTINCT user_hash, first_day FROM activity_days WHERE first_day >= current_date - 60)
+      `WITH cohorts AS (SELECT DISTINCT user_hash, first_day FROM activity_days WHERE first_day >= $1::date - 60)
        SELECT
          count(*)::int AS cohort_size,
          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM activity_days a WHERE a.user_hash = c.user_hash AND a.day = c.first_day + 1))::int AS d1,
          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM activity_days a WHERE a.user_hash = c.user_hash AND a.day = c.first_day + 7))::int AS d7,
          count(*) FILTER (WHERE EXISTS (SELECT 1 FROM activity_days a WHERE a.user_hash = c.user_hash AND a.day = c.first_day + 30))::int AS d30
        FROM cohorts c`,
+      [dayIn(new Date())],
     );
     const metrics = await db.query(
-      "SELECT metric, dimension, sum(value)::int AS value FROM analytics_daily WHERE day >= current_date - 30 GROUP BY metric, dimension ORDER BY metric, dimension",
+      "SELECT metric, dimension, sum(value)::int AS value FROM analytics_daily WHERE day >= $1::date - 30 GROUP BY metric, dimension ORDER BY metric, dimension",
+      [dayIn(new Date())],
     );
     // Small groups are hidden to avoid re-identification.
     return {
