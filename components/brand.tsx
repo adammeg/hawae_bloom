@@ -1,9 +1,10 @@
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "@/src/theme/colors";
+import { tComponents as t } from "@/src/i18n/texts/components";
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <View style={styles.row} accessibilityLabel="HawaeMD Patiente">
+    <View style={styles.row} accessibilityLabel={t("brandLabel")}>
       <View style={[styles.mark, compact && styles.markCompact]}>
         <Text style={[styles.h, compact && styles.hCompact]}>H</Text>
         <View style={styles.dot} />
@@ -13,7 +14,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
           <Text style={styles.name}>
             Hawae<Text style={styles.nameRose}>MD</Text>
           </Text>
-          <Text style={styles.caption}>MON ESPACE SANTÉ</Text>
+          <Text style={styles.caption}>{t("brandCaption")}</Text>
         </View>
       ) : null}
     </View>

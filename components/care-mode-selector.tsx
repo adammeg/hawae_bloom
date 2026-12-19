@@ -2,16 +2,17 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "@/src/theme/colors";
 import type { CareMode } from "@/src/types/content";
+import { tComponents as t } from "@/src/i18n/texts/components";
 
 const OPTIONS = [
   {
     value: "cycle",
     icon: "calendar-outline",
-    title: "Cycle & gynécologie",
-    description: "Règles, prévention et suivi gynécologique",
+    title: t("modeCycle"),
+    description: t("modeCycleText"),
   },
-  { value: "pregnancy", icon: "heart-outline", title: "Grossesse", description: "Repères et suivi par trimestre" },
-  { value: "pma", icon: "flask-outline", title: "Parcours PMA", description: "Bilan, traitement et accompagnement" },
+  { value: "pregnancy", icon: "heart-outline", title: t("modePregnancy"), description: t("modePregnancyText") },
+  { value: "pma", icon: "flask-outline", title: t("modePma"), description: t("modePmaText") },
 ] as const;
 
 export function CareModeSelector({ value, onChange }: { value: CareMode; onChange: (mode: CareMode) => void }) {

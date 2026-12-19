@@ -239,8 +239,7 @@ export const tJourneys = defineTexts({
     datePregnancy: "تأريخ حملي",
     gestationalAge: "عمر الحمل",
     gestationalValue: "{weeks} أسبوع + {days} يوم · الثلث {trimester}",
-    embryonicAge:
-      "أي حوالي {weeks} أسبوعًا من نموّ الجنين (العمر الجنيني: أقل بحوالي أسبوعين من أسابيع انقطاع الطمث).",
+    embryonicAge: "أي حوالي {weeks} أسبوعًا من نموّ الجنين (العمر الجنيني: أقل بحوالي أسبوعين من أسابيع انقطاع الطمث).",
     dueDate: "موعد الولادة المتوقّع: {date}.",
     datingClinician: "تأريخ أكّده فريقكِ.",
     datingLmp: "حساب انطلاقًا من آخر دورة: تأريخ فريقكِ (بالصدى) هو المرجع.",
@@ -332,11 +331,9 @@ export const tJourneys = defineTexts({
     ppWarning: "علامات الخطر: اتصلي بالطوارئ",
     resumeCycle: "استئناف متابعة الدورة متى شئتِ، من الملف الشخصي.",
     phasePeri: "ما قبل الإياس",
-    phasePeriText:
-      "المرحلة الانتقالية: دورات غير منتظمة وهبّات حرارية ممكنة. تدوم غالبًا عدة سنوات، ويبقى الحمل ممكنًا.",
+    phasePeriText: "المرحلة الانتقالية: دورات غير منتظمة وهبّات حرارية ممكنة. تدوم غالبًا عدة سنوات، ويبقى الحمل ممكنًا.",
     phaseMeno: "الإياس",
-    phaseMenoText:
-      "يُؤكَّد لاحقًا، بعد 12 شهرًا متتاليًا دون حيض (في المتوسط حوالي سن 51). لا يكفي العمر وحده لتشخيصه.",
+    phaseMenoText: "يُؤكَّد لاحقًا، بعد 12 شهرًا متتاليًا دون حيض (في المتوسط حوالي سن 51). لا يكفي العمر وحده لتشخيصه.",
     phasePost: "ما بعد الإياس",
     phasePostText: "السنوات التالية: تأخذ الوقاية للعظام والقلب كل مكانتها. يجب الإبلاغ عن أي نزيف.",
     reportError: "تعذّر إنشاء الملخّص. أعيدي المحاولة.",
@@ -412,8 +409,7 @@ export const tJourneys = defineTexts({
     hubEyebrow: "MY LIFE STAGES",
     hubTitle: "At every stage,",
     hubAccent: "by your side.",
-    hubIntro:
-      "Freely choose the pathways that concern you: they can be combined, and your notes stay on your phone.",
+    hubIntro: "Freely choose the pathways that concern you: they can be combined, and your notes stay on your phone.",
     hubPregnancy: "Pregnancy",
     hubPregnancyText: "Weeks of pregnancy, weekly guide, journal, tests and warning signs.",
     hubPostpartum: "Postpartum",
@@ -446,8 +442,7 @@ export const tJourneys = defineTexts({
     reviewedBy: "Landmarks reviewed by {reviewer}{date}. They do not replace your consultations.",
     reviewedOn: " on {date}",
     guideInReview: "Guide under medical review",
-    guideInReviewText:
-      "General landmarks, to be approved by the medical team. They do not replace your consultations.",
+    guideInReviewText: "General landmarks, to be approved by the medical team. They do not replace your consultations.",
     development: "Development",
     forYou: "For you",
     followUp: "Your care",
@@ -473,8 +468,7 @@ export const tJourneys = defineTexts({
     endPregnancy: "ENDING PREGNANCY FOLLOW-UP",
     gaveBirth: "I have given birth",
     stopPregnancy: "Stop pregnancy follow-up",
-    toPostpartumText:
-      "Your support will move to the postpartum pathway. Your garden items and notes are kept.",
+    toPostpartumText: "Your support will move to the postpartum pathway. Your garden items and notes are kept.",
     confirmPostpartum: "Confirm and move to postpartum",
     stopText:
       "Pregnancy follow-up will stop, with no other question. If you are going through a pregnancy loss, take care of yourself: your doctor, midwife or a psychologist can support you, and so can your loved ones.",
@@ -488,7 +482,8 @@ export const tJourneys = defineTexts({
     weeks: "Weeks: {weeks}",
     ppEarly:
       "Lochia (bleeding) gradually decreases over 4 to 6 weeks. Rest whenever you can and accept the help offered.",
-    ppVisit: "This is the time for the postnatal visit: recovery, contraception, pelvic floor and mood are on the agenda.",
+    ppVisit:
+      "This is the time for the postnatal visit: recovery, contraception, pelvic floor and mood are on the agenda.",
     ppLater: "Every recovery has its own pace. Feel free to bring up your pain, pelvic floor or mood again.",
     ppJournal: "MY JOURNAL (PRIVATE)",
     ppJournalText: "There is no right or wrong answer. Your notes stay on this phone.",
@@ -533,8 +528,7 @@ export const tJourneys = defineTexts({
     phaseMenoText:
       "It is confirmed afterwards, after 12 consecutive months without a period (on average around 51). Age alone cannot diagnose it.",
     phasePost: "Postmenopause",
-    phasePostText:
-      "The years that follow: bone and heart prevention become central. Any bleeding must be reported.",
+    phasePostText: "The years that follow: bone and heart prevention become central. Any bleeding must be reported.",
     reportError: "The summary could not be generated. Try again.",
     menoEyebrow: "PERIMENOPAUSE AND MENOPAUSE",
     menoTitle: "A new season,",
@@ -722,7 +716,8 @@ export const tJourneys = defineTexts({
     phasePeri: "قبل انقطاع العادة",
     phasePeriText: "المرحلة الانتقالية: دورات موش منتظمة، سخانة فجئية ممكنة. تدوم برشا سنين، والحمل يبقى ممكن.",
     phaseMeno: "انقطاع العادة",
-    phaseMenoText: "تتأكّد من بعد، كي تفوت 12 شهر متتابعين من غير عادة (في المعدّل قريب 51 سنة). العمر وحدو ما يكفيش باش نشخّصوها.",
+    phaseMenoText:
+      "تتأكّد من بعد، كي تفوت 12 شهر متتابعين من غير عادة (في المعدّل قريب 51 سنة). العمر وحدو ما يكفيش باش نشخّصوها.",
     phasePost: "بعد انقطاع العادة",
     phasePostText: "السنين اللي بعدها: الوقاية متاع العظام والقلب تولّي مهمّة برشا. أي دم لازم يتقال.",
     reportError: "الملخّص ما تعملش. عاودي.",
@@ -764,7 +759,8 @@ export const tJourneys = defineTexts({
     summaryGsm: "• أعراض البول والمهبل: الأيّام المكتوبة {days}",
     menoQuestionsPlaceholder: "شنوّة يقلقني أكثر، السوابق متاعي، حلول العلاج…",
     shareReport: "اعمل الملخّص وشاركو (PDF)",
-    reportNote: "إنتي اللي تختاري مع شكون تشاركيه. الملخّص يوصف الملاحظات متاعك من غير تفسير طبّي، ومكتوب بالفرنساوي للطبيب متاعك.",
+    reportNote:
+      "إنتي اللي تختاري مع شكون تشاركيه. الملخّص يوصف الملاحظات متاعك من غير تفسير طبّي، ومكتوب بالفرنساوي للطبيب متاعك.",
     fillJournal: "عمّري الكرّاس متاعك كم من نهار باش تعملي ملخّص.",
     understand: "افهم وحضّر",
     linkHormones: "التبديلات الهرمونية قبل انقطاع العادة",

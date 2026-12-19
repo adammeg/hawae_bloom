@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { colors, shadows } from "@/src/theme/colors";
 import { usePreferences } from "@/src/state/preferences-context";
+import { tComponents as t } from "@/src/i18n/texts/components";
 
 export function Page({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { resolvedTheme } = usePreferences();
@@ -95,7 +96,7 @@ export function LoadingView() {
   return (
     <View style={styles.loading}>
       <ActivityIndicator color={colors.rose} />
-      <Text style={styles.loadingText}>Votre espace se prépare…</Text>
+      <Text style={styles.loadingText}>{t("loading")}</Text>
     </View>
   );
 }

@@ -7,7 +7,7 @@
  * Changing the content in a way that matters to patients requires a new
  * PRIVACY_POLICY_VERSION: patients are then asked to accept it again.
  */
-export const PRIVACY_POLICY_VERSION = "2026-12-19";
+export const PRIVACY_POLICY_VERSION = "2026-12-20";
 
 export type PolicySection = { title: string; paragraphs: string[] };
 
@@ -22,7 +22,8 @@ export const PRIVACY_POLICY: PolicySection[] = [
     title: "Quelles données ?",
     paragraphs: [
       "Votre prénom, votre adresse e-mail et un mot de passe (enregistré sous forme chiffrée, jamais en clair).",
-      "Des données de santé que vous saisissez : dates de règles, grossesse, parcours de PMA, symptômes, mesures (poids, tension, glycémie, dosages hormonaux), rappels de médicaments et d’examens, rendez-vous, notes et documents joints.",
+      "Des données de santé que vous saisissez : dates de règles, grossesse, parcours de PMA, symptômes, mesures (poids, tension, glycémie, dosages hormonaux), journaux de grossesse, de post-partum et de ménopause, rappels de médicaments et d’examens, rendez-vous, notes et documents joints.",
+      "Pour le jardin Bloom : votre jardin, vos missions et vos récompenses, et, seulement si vous l’activez, les étapes de vie que vous choisissez (par exemple « grossesse ») pour adapter les missions.",
     ],
   },
   {
@@ -35,7 +36,8 @@ export const PRIVACY_POLICY: PolicySection[] = [
   {
     title: "Où sont-elles conservées ?",
     paragraphs: [
-      "Dans cette version, vos données restent uniquement sur ce téléphone, dans une base de données chiffrée dont la clé est protégée par le système (trousseau iOS ou Keystore Android). Elles ne sont envoyées à aucun serveur, ni à HawaeMD, ni à votre équipe de soins.",
+      "Vos données de santé (cycle, grossesse, symptômes, mesures, journaux, rappels, documents) restent uniquement sur ce téléphone, dans une base de données chiffrée dont la clé est protégée par le système (trousseau iOS ou Keystore Android). Elles ne sont envoyées à aucun serveur, ni à HawaeMD, ni à votre équipe de soins.",
+      "Le jardin Bloom est enregistré sur un serveur HawaeMD pour ne pas être perdu : votre compte (prénom, adresse e-mail, mot de passe chiffré), votre jardin, vos missions et vos récompenses, et les étapes de vie que vous avez choisi de partager. Aucune date, aucun symptôme ni aucune mesure n’y est envoyé. Les statistiques d’usage sont agrégées et anonymisées, sans service d’analyse tiers.",
       "Les notifications de rappel n’affichent aucun détail de santé sur l’écran verrouillé, sauf si vous l’activez dans les réglages.",
       "Les sauvegardes de votre téléphone (iCloud, Google) peuvent contenir ces données sous forme chiffrée.",
     ],
@@ -49,7 +51,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
   {
     title: "Combien de temps ?",
     paragraphs: [
-      "Tant que vous utilisez l’application. Vous pouvez tout supprimer à tout moment depuis Profil › Supprimer mon compte et mes données : la suppression est immédiate et définitive.",
+      "Tant que vous utilisez l’application. Vous pouvez tout supprimer à tout moment depuis Profil › Supprimer mon compte et mes données : la suppression est immédiate et définitive, sur ce téléphone et sur le serveur du jardin Bloom.",
     ],
   },
   {

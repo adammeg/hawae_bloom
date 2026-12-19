@@ -3,7 +3,7 @@ import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { Card } from "@/components/ui";
-import { LIFE_STAGE_INFO, normaliseLifeStages, suggestLifeStages } from "@/shared/life-stages";
+import { normaliseLifeStages, suggestLifeStages } from "@/shared/life-stages";
 import {
   AGE_RANGES,
   LIFE_STAGES,
@@ -16,29 +16,22 @@ import {
 import { useBloom } from "@/src/state/bloom-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { colors } from "@/src/theme/colors";
+import { tComponents as t } from "@/src/i18n/texts/components";
 
-export const TOPIC_LABELS: Record<SensitiveTopic, string> = {
-  sexuality: "Sexualité",
-  contraception: "Contraception",
-  fertility: "Fertilité",
-  pregnancy: "Grossesse",
-  pregnancy_loss: "Perte de grossesse",
-  mental_health: "Santé mentale",
-  nutrition_weight: "Alimentation et poids",
-};
+export const TOPIC_LABELS = Object.fromEntries(SENSITIVE_TOPICS.map((topic) => [topic, t(`topic_${topic}`)])) as Record<
+  SensitiveTopic,
+  string
+>;
 
-export const CATEGORY_LABELS: Record<MissionCategory, string> = {
-  body_awareness: "Connaissance du corps",
-  menstrual_health: "Santé menstruelle",
-  emotional_wellness: "Bien-être émotionnel",
-  prevention: "Prévention",
-  lifestyle: "Hygiène de vie",
-  reproductive_health: "Santé reproductive",
-  pregnancy: "Grossesse",
-  postpartum: "Post-partum",
-  perimenopause: "Périménopause",
-  menopause: "Ménopause",
-};
+export const CATEGORY_LABELS = Object.fromEntries(
+  MISSION_CATEGORIES.map((category) => [category, t(`cat_${category}`)]),
+) as Record<MissionCategory, string>;
+
+/** Life-stage names in the interface language. */
+export const STAGE_LABELS = Object.fromEntries(LIFE_STAGES.map((stage) => [stage, t(`stage_${stage}`)])) as Record<
+  LifeStage,
+  string
+>;
 
 function Chip({
   label,
@@ -81,9 +74,7 @@ export function LifeStageSettings() {
   if (bloom.status === "unavailable") {
     return (
       <Card>
-        <Text style={styles.hint}>
-          La personnalisation des missions sera disponible quand le jardin Bloom sera connecté.
-        </Text>
+        <Text style={styles.hint}>{t("stagesUnavailable")}</Text>
       </Card>
     );
   }
@@ -92,9 +83,7 @@ export function LifeStageSettings() {
       <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/garden" as Href)}>
         <Card style={styles.linkCard}>
           <Ionicons name="leaf-outline" size={22} color={colors.teal} />
-          <Text style={styles.linkText}>
-            Activez votre jardin Bloom pour choisir vos étapes de vie et recevoir des missions adaptées.
-          </Text>
+          <Text style={styles.linkText}>{t("stagesActivate")}</Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Card>
       </Pressable>
@@ -107,7 +96,7 @@ export function LifeStageSettings() {
     try {
       await action();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Enregistrement impossible. Réessayez.");
+      setError(reason instanceof Error ? reason.message : t("saveFailed"));
     } finally {
       setBusy(false);
     }
@@ -126,14 +115,11 @@ export function LifeStageSettings() {
     <Card>
       <View style={styles.row}>
         <View style={styles.copy}>
-          <Text style={styles.title}>Personnaliser mes missions</Text>
-          <Text style={styles.hint}>
-            Seules les étapes choisies ci-dessous sont envoyées, pour proposer des missions adaptées. Aucune date ni
-            donnée de santé. Vous pouvez retirer ce choix à tout moment : les étapes sont alors effacées du serveur.
-          </Text>
+          <Text style={styles.title}>{t("personalise")}</Text>
+          <Text style={styles.hint}>{t("personaliseText")}</Text>
         </View>
         <Switch
-          accessibilityLabel="Personnaliser mes missions selon mes étapes de vie"
+          accessibilityLabel={t("personaliseLabel")}
           disabled={busy}
           value={profile.personalisationConsent}
           onValueChange={(granted) => void run(() => bloom.setPersonalisation(granted))}
@@ -142,12 +128,12 @@ export function LifeStageSettings() {
         />
       </View>
 
-      <Text style={styles.label}>MES ÉTAPES DE VIE (PLUSIEURS CHOIX POSSIBLES)</Text>
+      <Text style={styles.label}>{t("myStages")}</Text>
       <View style={styles.chips}>
         {LIFE_STAGES.map((stage) => (
           <Chip
             key={stage}
-            label={LIFE_STAGE_INFO[stage].label}
+            label={STAGE_LABELS[stage]}
             active={profile.lifeStages.includes(stage)}
             disabled={!profile.personalisationConsent || busy}
             onPress={() => void saveStages(toggle(profile.lifeStages, stage))}
@@ -158,7 +144,7 @@ export function LifeStageSettings() {
         <View style={styles.suggestion}>
           <Ionicons name="sparkles-outline" size={16} color={colors.teal} />
           <Text style={styles.suggestionText}>
-            D’après votre mode d’accompagnement : {suggestions.map((stage) => LIFE_STAGE_INFO[stage].label).join(", ")}.
+            {t("suggestion", { list: suggestions.map((stage) => STAGE_LABELS[stage]).join(", ") })}
           </Text>
           <Pressable
             accessibilityRole="button"
@@ -166,15 +152,15 @@ export function LifeStageSettings() {
             onPress={() => void saveStages([...profile.lifeStages, ...suggestions])}
             style={styles.suggestionButton}
           >
-            <Text style={styles.suggestionButtonText}>Ajouter</Text>
+            <Text style={styles.suggestionButtonText}>{t("add")}</Text>
           </Pressable>
         </View>
       ) : null}
 
-      <Text style={styles.label}>TRANCHE D’ÂGE (FACULTATIF)</Text>
+      <Text style={styles.label}>{t("ageRange")}</Text>
       <View style={styles.chips}>
         <Chip
-          label="Ne pas préciser"
+          label={t("noAge")}
           active={!profile.ageRange}
           disabled={busy}
           onPress={() => void run(() => bloom.saveProfile({ ageRange: null }))}
@@ -182,19 +168,16 @@ export function LifeStageSettings() {
         {AGE_RANGES.map((range) => (
           <Chip
             key={range}
-            label={range === "55+" ? "55 ans et +" : `${range} ans`}
+            label={range === "55+" ? t("age55") : t("ageYears", { range })}
             active={profile.ageRange === range}
             disabled={busy}
             onPress={() => void run(() => bloom.saveProfile({ ageRange: range }))}
           />
         ))}
       </View>
-      <Text style={styles.small}>
-        Utilisée seulement pour adapter certains contenus (ex. dépistage). Elle ne sert jamais à deviner une étape de
-        vie.
-      </Text>
+      <Text style={styles.small}>{t("ageNote")}</Text>
 
-      <Text style={styles.label}>NE JAMAIS ME PROPOSER DE MISSIONS SUR</Text>
+      <Text style={styles.label}>{t("neverTopics")}</Text>
       <View style={styles.chips}>
         {SENSITIVE_TOPICS.map((topic) => (
           <Chip
@@ -207,7 +190,7 @@ export function LifeStageSettings() {
         ))}
       </View>
 
-      <Text style={styles.label}>THÈMES PRÉFÉRÉS</Text>
+      <Text style={styles.label}>{t("preferred")}</Text>
       <View style={styles.chips}>
         {MISSION_CATEGORIES.map((category) => (
           <Chip

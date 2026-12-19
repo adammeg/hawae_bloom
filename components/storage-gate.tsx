@@ -6,6 +6,7 @@ import { useStorageWriteFailure } from "@/src/lib/storage-status";
 import { useCycle } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { colors } from "@/src/theme/colors";
+import { tComponents as t } from "@/src/i18n/texts/components";
 
 /**
  * Blocks the app when health data could not be read (instead of silently
@@ -27,21 +28,12 @@ export function StorageGate({ children }: { children: ReactNode }) {
         <View style={styles.errorIcon}>
           <Ionicons name="lock-closed-outline" size={30} color={colors.teal} />
         </View>
-        <Text style={styles.errorTitle}>Vos données n’ont pas pu être lues</Text>
-        <Text style={styles.errorText}>
-          Elles n’ont pas été modifiées. Déverrouillez votre téléphone si nécessaire, puis réessayez. Si le problème
-          persiste, redémarrez l’application.
-        </Text>
-        {__DEV__ ? (
-          <Text style={styles.devHint}>
-            Développement : les données de santé sont stockées dans une base SQLite chiffrée (SQLCipher), indisponible
-            dans Expo Go. Utilisez un build de développement (npm run android / npm run ios ou EAS). Détail dans la
-            console.
-          </Text>
-        ) : null}
+        <Text style={styles.errorTitle}>{t("readErrorTitle")}</Text>
+        <Text style={styles.errorText}>{t("readErrorText")}</Text>
+        {__DEV__ ? <Text style={styles.devHint}>{t("devHint")}</Text> : null}
         <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
           <Ionicons name="refresh" size={18} color={colors.paper} />
-          <Text style={styles.retryText}>Réessayer</Text>
+          <Text style={styles.retryText}>{t("retry")}</Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -54,9 +46,7 @@ export function StorageGate({ children }: { children: ReactNode }) {
         <SafeAreaView pointerEvents="none" edges={["top"]} style={styles.bannerWrap}>
           <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.banner}>
             <Ionicons name="warning-outline" size={18} color={colors.paper} />
-            <Text style={styles.bannerText}>
-              Votre dernière modification n’a pas pu être enregistrée sur ce téléphone.
-            </Text>
+            <Text style={styles.bannerText}>{t("writeError")}</Text>
           </View>
         </SafeAreaView>
       ) : null}

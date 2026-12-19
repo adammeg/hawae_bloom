@@ -1,13 +1,14 @@
 import { Link } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "@/src/theme/colors";
+import { tComponents as t } from "@/src/i18n/texts/components";
 
 export default function NotFound() {
   return (
     <View style={styles.page}>
-      <Text style={styles.title}>Cette page s’est égarée.</Text>
+      <Text style={styles.title}>{t("notFound")}</Text>
       <Link href="/" style={styles.link}>
-        Retour à mon espace
+        {t("backHome")}
       </Link>
     </View>
   );

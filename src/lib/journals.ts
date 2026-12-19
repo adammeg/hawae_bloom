@@ -101,8 +101,7 @@ export function postpartumAlerts(entry: Partial<PostpartumEntry>): JournalAlert[
   if (entry.bleeding === "heavy")
     alerts.push({
       level: "urgent",
-      message:
-        t("alertHeavyBleeding"),
+      message: t("alertHeavyBleeding"),
     });
   if (entry.pain !== undefined && entry.pain >= 8)
     alerts.push({
@@ -112,8 +111,7 @@ export function postpartumAlerts(entry: Partial<PostpartumEntry>): JournalAlert[
   if (entry.mood !== undefined && entry.mood <= 2)
     alerts.push({
       level: "contact",
-      message:
-        t("alertPpMood"),
+      message: t("alertPpMood"),
     });
   return alerts;
 }
