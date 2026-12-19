@@ -7,25 +7,26 @@ import { useAuth } from "@/src/state/auth-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tConsent as t } from "@/src/i18n/texts/consent";
 
 const ITEMS = [
   {
     key: "documents",
     icon: "document-text-outline",
-    title: "Dossier et documents",
-    description: "Partager les informations en lecture seule et vos pièces jointes.",
+    title: t("documentsTitle"),
+    description: t("documentsText"),
   },
   {
     key: "measurements",
     icon: "analytics-outline",
-    title: "Mesures",
-    description: "Partager vos courbes de poids, tension, glycémie et bilan hormonal.",
+    title: t("measurementsTitle"),
+    description: t("measurementsText"),
   },
   {
     key: "symptoms",
     icon: "pulse-outline",
-    title: "Journal de symptômes",
-    description: "Permettre à l’équipe de consulter vos entrées récentes.",
+    title: t("symptomsTitle"),
+    description: t("symptomsText"),
   },
 ] as const;
 
@@ -41,30 +42,28 @@ export default function ConsentScreen() {
         <ScrollView contentContainerStyle={styles.content}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Retour"
+            accessibilityLabel={t("back")}
             onPress={() => router.back()}
             style={styles.back}
           >
             <Ionicons name="arrow-back" size={20} color={colors.teal} />
           </Pressable>
-          <Eyebrow>CONSENTEMENT</Eyebrow>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text style={styles.title}>
-            Vous gardez le{`\n`}contrôle de vos <Text style={styles.accent}>données.</Text>
+            {t("titleStart")}
+            <Text style={styles.accent}>{t("titleAccent")}</Text>
           </Text>
-          <Text style={styles.subtitle}>Chaque autorisation est facultative, modifiable et horodatée.</Text>
+          <Text style={styles.subtitle}>{t("subtitle")}</Text>
           <View style={styles.demoNotice}>
-            <DemoNotice title="Aucune donnée n’est partagée pour l’instant">
-              Vos choix sont enregistrés sur ce téléphone et seront appliqués quand la plateforme HawaeMD sera
-              connectée. Aujourd’hui, personne n’a accès à vos données.
-            </DemoNotice>
+            <DemoNotice title={t("noticeTitle")}>{t("noticeText")}</DemoNotice>
           </View>
           <Card style={styles.master}>
             <View style={styles.masterIcon}>
               <Ionicons name="people-outline" size={23} color={colors.teal} />
             </View>
             <View style={styles.copy}>
-              <Text style={styles.itemTitle}>Autoriser mon équipe de soins</Text>
-              <Text style={styles.itemDescription}>Active le cadre général de partage.</Text>
+              <Text style={styles.itemTitle}>{t("careTeam")}</Text>
+              <Text style={styles.itemDescription}>{t("careTeamText")}</Text>
             </View>
             <Switch
               value={data.consent.careTeam}
@@ -73,7 +72,7 @@ export default function ConsentScreen() {
               thumbColor={data.consent.careTeam ? colors.teal : colors.muted}
             />
           </Card>
-          <Text style={styles.sectionLabel}>DONNÉES PARTAGÉES</Text>
+          <Text style={styles.sectionLabel}>{t("shared")}</Text>
           {ITEMS.map((item) => (
             <Card key={item.key} style={[styles.item, !data.consent.careTeam && styles.disabled]}>
               <View style={styles.itemIcon}>
@@ -96,16 +95,17 @@ export default function ConsentScreen() {
             <Ionicons name="time-outline" size={17} color={colors.teal} />
             <Text style={styles.auditText}>
               {data.consent.updatedAt
-                ? `Dernière modification : ${new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "medium", timeStyle: "short" }).format(new Date(data.consent.updatedAt))}`
-                : "Aucun consentement enregistré pour le moment."}
+                ? t("lastChange", {
+                    date: new Intl.DateTimeFormat(DATE_LOCALE, { dateStyle: "medium", timeStyle: "short" }).format(
+                      new Date(data.consent.updatedAt),
+                    ),
+                  })
+                : t("none")}
             </Text>
           </View>
           <Card style={styles.notice}>
             <Ionicons name="shield-checkmark-outline" size={22} color={colors.teal} />
-            <Text style={styles.noticeText}>
-              Retirer un consentement empêche les nouveaux partages. Les données déjà intégrées à un dossier médical
-              peuvent rester soumises aux obligations légales de conservation.
-            </Text>
+            <Text style={styles.noticeText}>{t("withdrawal")}</Text>
           </Card>
         </ScrollView>
       </SafeAreaView>

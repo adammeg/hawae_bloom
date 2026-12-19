@@ -23,11 +23,12 @@ import { useAuth } from "@/src/state/auth-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { colors, shadows } from "@/src/theme/colors";
 import type { CareMode } from "@/src/types/content";
+import { tWelcome as t } from "@/src/i18n/texts/welcome";
 
 const DATE_OPTIONS = [
-  { offset: 0, label: "Aujourd’hui" },
-  { offset: -3, label: "Il y a 3 jours" },
-  { offset: -7, label: "Il y a 7 jours" },
+  { offset: 0, label: t("today") },
+  { offset: -3, label: t("threeDaysAgo") },
+  { offset: -7, label: t("sevenDaysAgo") },
 ] as const;
 
 export default function WelcomeScreen() {
@@ -53,7 +54,7 @@ export default function WelcomeScreen() {
     const error = careMode === "pregnancy" ? pregnancyLmpError(parsedPregnancyDate) : null;
     if (error) {
       setDateError(error);
-      Alert.alert("Date à vérifier", error);
+      Alert.alert(t("checkDate"), error);
       return;
     }
     updateSettings({
@@ -99,20 +100,19 @@ export default function WelcomeScreen() {
             <View style={styles.panel}>
               {step === 1 ? (
                 <>
-                  <Text style={styles.eyebrow}>BIENVENUE DANS VOTRE ESPACE</Text>
+                  <Text style={styles.eyebrow}>{t("step1Eyebrow")}</Text>
                   <Text style={styles.title}>
-                    Une application pensée{`\n`}pour <Text style={styles.titleAccent}>vous.</Text>
+                    {t("step1TitleStart")}
+                    <Text style={styles.titleAccent}>{t("step1TitleAccent")}</Text>
                   </Text>
-                  <Text style={styles.subtitle}>
-                    Votre accompagnement s’adaptera à votre situation et pourra être modifié à tout moment.
-                  </Text>
-                  <Text style={styles.label}>COMMENT SOUHAITEZ-VOUS ÊTRE APPELÉE ?</Text>
+                  <Text style={styles.subtitle}>{t("step1Subtitle")}</Text>
+                  <Text style={styles.label}>{t("nameQuestion")}</Text>
                   <View style={styles.inputWrap}>
                     <Ionicons name="person-outline" size={19} color={colors.teal} />
                     <TextInput
                       value={firstName}
                       onChangeText={setFirstName}
-                      placeholder="Votre prénom"
+                      placeholder={t("namePlaceholder")}
                       placeholderTextColor={colors.muted}
                       autoCapitalize="words"
                       style={styles.input}
@@ -120,18 +120,17 @@ export default function WelcomeScreen() {
                     />
                   </View>
                   <View style={styles.action}>
-                    <ActionButton label="Continuer" onPress={() => setStep(2)} />
+                    <ActionButton label={t("continue")} onPress={() => setStep(2)} />
                   </View>
                 </>
               ) : step === 2 ? (
                 <>
-                  <Text style={styles.eyebrow}>VOTRE ACCOMPAGNEMENT</Text>
+                  <Text style={styles.eyebrow}>{t("step2Eyebrow")}</Text>
                   <Text style={styles.title}>
-                    Quel parcours souhaitez-vous <Text style={styles.titleAccent}>suivre ?</Text>
+                    {t("step2TitleStart")}
+                    <Text style={styles.titleAccent}>{t("step2TitleAccent")}</Text>
                   </Text>
-                  <Text style={styles.subtitle}>
-                    Nous personnaliserons l’accueil, les repères et les conseils selon votre choix.
-                  </Text>
+                  <Text style={styles.subtitle}>{t("step2Subtitle")}</Text>
                   <View style={styles.modeList}>
                     <CareModeSelector value={careMode} onChange={setCareMode} />
                   </View>
@@ -141,37 +140,40 @@ export default function WelcomeScreen() {
                 <>
                   <Text style={styles.eyebrow}>
                     {careMode === "pregnancy"
-                      ? "VOTRE GROSSESSE"
+                      ? t("eyebrowPregnancy")
                       : careMode === "pma"
-                        ? "VOTRE PROTOCOLE"
-                        : "VOTRE CYCLE"}
+                        ? t("eyebrowPma")
+                        : t("eyebrowCycle")}
                   </Text>
                   <Text style={styles.title}>
                     {careMode === "pregnancy" ? (
                       <>
-                        Datons votre <Text style={styles.titleAccent}>grossesse.</Text>
+                        {t("titlePregnancyStart")}
+                        <Text style={styles.titleAccent}>{t("titlePregnancyAccent")}</Text>
                       </>
                     ) : careMode === "pma" ? (
                       <>
-                        Votre calendrier sera <Text style={styles.titleAccent}>personnalisé.</Text>
+                        {t("titlePmaStart")}
+                        <Text style={styles.titleAccent}>{t("titlePmaAccent")}</Text>
                       </>
                     ) : (
                       <>
-                        Quand vos dernières règles ont-elles <Text style={styles.titleAccent}>commencé ?</Text>
+                        {t("titleCycleStart")}
+                        <Text style={styles.titleAccent}>{t("titleCycleAccent")}</Text>
                       </>
                     )}
                   </Text>
                   <Text style={styles.subtitle}>
                     {careMode === "pregnancy"
-                      ? "La semaine d’aménorrhée, le trimestre et la date prévue d’accouchement seront calculés automatiquement."
+                      ? t("subtitlePregnancy")
                       : careMode === "pma"
-                        ? "Renseignez ensuite les dates prescrites depuis l’onglet Suivi pour synchroniser automatiquement l’étape du parcours."
-                        : "Cette date permet de préparer vos premières estimations et peut être modifiée plus tard."}
+                        ? t("subtitlePma")
+                        : t("subtitleCycle")}
                   </Text>
 
                   {careMode === "pregnancy" ? (
                     <View style={styles.pregnancyDateBlock}>
-                      <Text style={styles.label}>PREMIER JOUR DES DERNIÈRES RÈGLES</Text>
+                      <Text style={styles.label}>{t("lmpLabel")}</Text>
                       <View style={styles.inputWrap}>
                         <Ionicons name="calendar-outline" size={19} color={colors.teal} />
                         <TextInput
@@ -180,9 +182,9 @@ export default function WelcomeScreen() {
                             setPregnancyDate(value);
                             setDateError("");
                           }}
-                          accessibilityLabel="Premier jour des dernières règles"
+                          accessibilityLabel={t("lmp")}
                           keyboardType="numbers-and-punctuation"
-                          placeholder="JJ/MM/AAAA"
+                          placeholder={t("datePlaceholder")}
                           placeholderTextColor={colors.muted}
                           style={styles.input}
                         />
@@ -225,24 +227,21 @@ export default function WelcomeScreen() {
                   ) : (
                     <View style={styles.protocolInfo}>
                       <Ionicons name="calendar-outline" size={22} color={colors.teal} />
-                      <Text style={styles.protocolInfoText}>
-                        Vous pourrez saisir le début du traitement, la date de ponction/transfert/insémination et la
-                        date du contrôle biologique.
-                      </Text>
+                      <Text style={styles.protocolInfoText}>{t("pmaInfo")}</Text>
                     </View>
                   )}
 
                   <View style={styles.actionRow}>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel="Retour"
+                      accessibilityLabel={t("back")}
                       onPress={() => setStep(2)}
                       style={styles.backButton}
                     >
                       <Ionicons name="arrow-back" size={19} color={colors.teal} />
                     </Pressable>
                     <View style={styles.finishButton}>
-                      <ActionButton label="Découvrir mon espace" icon="sparkles-outline" onPress={finish} />
+                      <ActionButton label={t("discover")} icon="sparkles-outline" onPress={finish} />
                     </View>
                   </View>
                 </>
@@ -251,7 +250,7 @@ export default function WelcomeScreen() {
 
             <View style={styles.privacy}>
               <Ionicons name="shield-checkmark-outline" size={16} color={colors.teal} />
-              <Text style={styles.privacyText}>Conseils généraux · votre équipe médicale reste votre référence.</Text>
+              <Text style={styles.privacyText}>{t("footer")}</Text>
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -263,11 +262,11 @@ export default function WelcomeScreen() {
 function NavigationRow({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   return (
     <View style={styles.actionRow}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={onBack} style={styles.backButton}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t("back")} onPress={onBack} style={styles.backButton}>
         <Ionicons name="arrow-back" size={19} color={colors.teal} />
       </Pressable>
       <View style={styles.finishButton}>
-        <ActionButton label="Continuer" onPress={onNext} />
+        <ActionButton label={t("continue")} onPress={onNext} />
       </View>
     </View>
   );
