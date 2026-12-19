@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property -- three.js props (position, args, attach…) are valid on react-three-fiber elements. */
 import type { ObjectShape } from "@/shared/types";
 
 /**

@@ -344,6 +344,8 @@ export async function applyGardenOperations(
   baseVersion: number,
   operations: GardenOperation[],
 ) {
+  // Lock the garden row so two concurrent requests cannot both pass the version check.
+  await tx.query("SELECT id FROM gardens WHERE user_id = $1 FOR UPDATE", [userId]);
   const { id, state } = await loadGarden(tx, userId);
   if (state.version !== baseVersion)
     throw new HttpError(409, "Le jardin a été modifié ailleurs", { currentVersion: state.version });

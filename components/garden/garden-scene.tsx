@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/immutability -- react-three-fiber moves the camera by mutating it inside useFrame (its documented pattern), outside React rendering. */
+/* eslint-disable react/no-unknown-property -- three.js props (position, args, attach…) are valid on react-three-fiber elements. */
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { OrthographicCamera } from "three";
@@ -54,14 +56,14 @@ function Terrain({ garden, placing, onSelectCell }: Pick<SceneProps, "garden" | 
       const open = garden.unlockedZones.includes(zone.id);
       const path = (garden.terrain.pathVariant + x + z) % 7 === 0 && zone.id === "meadow";
       const color = !open
-        ? "#D8DED9"
+        ? "#DDE2DE"
         : zone.id === "pond"
           ? "#BFE2DC"
           : path
             ? garden.terrain.pathColor
             : (x + z) % 2
               ? garden.terrain.groundColor
-              : "#D3E5D2";
+              : "#B9D8B0";
       const free = open && !occupied.has(`${x}:${z}`);
       tiles.push(
         <mesh
@@ -91,7 +93,7 @@ function Terrain({ garden, placing, onSelectCell }: Pick<SceneProps, "garden" | 
         return (
           <mesh key={zone.id} position={[toWorld(zone.x0) + (width - 1) / 2, 0.35, toWorld(zone.z0) + (depth - 1) / 2]}>
             <boxGeometry args={[width, 0.7, depth]} />
-            <meshStandardMaterial color="#FAF1F3" transparent opacity={0.45} />
+            <meshStandardMaterial color="#FAF1F3" transparent opacity={0.32} />
           </mesh>
         );
       })}
@@ -133,7 +135,10 @@ export function GardenSceneContent(props: SceneProps) {
               onSelectItem(item.id);
             }}
           >
-            <GardenModel shape={object.shape} growth={growth} detail={detail} />
+            {/* Models are drawn 1.5× larger than a cell for readability on phones. */}
+            <group scale={1.5}>
+              <GardenModel shape={object.shape} growth={growth} detail={detail} />
+            </group>
             {selected ? (
               <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[0.38, 0.46, 24]} />

@@ -59,7 +59,7 @@ export type GardenState = {
 
 export type Inventory = Map<string, number>;
 
-const GROUND = ["#CFE3D4", "#D7E6CF", "#C9DFD6", "#DCE8D2"];
+const GROUND = ["#A9CFA0", "#B3D4A2", "#A4CBAA", "#B8D6A8"];
 const PATHS = ["#EFE4D2", "#F2E8DA", "#E9DECB"];
 const ACCENTS = ["#F4D6DA", "#FAF1F3", "#C9A84C", "#1A9A9A"];
 

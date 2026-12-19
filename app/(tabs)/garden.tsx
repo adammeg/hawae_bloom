@@ -4,26 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GardenView } from "@/components/garden/garden-view";
+import { RARITY_COLORS, RARITY_LABELS } from "@/components/garden/rarity";
 import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
 import { COLLECTIONS, GARDEN_OBJECTS_BY_SLUG } from "@/shared/catalog";
 import { growthStage, ZONES, type GardenOperation, type Rotation } from "@/shared/garden/engine";
-import type { Rarity } from "@/shared/types";
 import { newItemId } from "@/src/lib/garden-sync";
 import { useBloom } from "@/src/state/bloom-context";
 import { colors } from "@/src/theme/colors";
-
-export const RARITY_LABELS: Record<Rarity, string> = {
-  common: "Commun",
-  rare: "Rare",
-  epic: "Épique",
-  legendary: "Légendaire",
-};
-export const RARITY_COLORS: Record<Rarity, string> = {
-  common: colors.inkSoft,
-  rare: "#1A7F7F",
-  epic: "#8A4E9A",
-  legendary: "#8A6A1E",
-};
 
 type Placing = { kind: "new"; objectSlug: string } | { kind: "move"; itemId: string } | null;
 
@@ -87,7 +74,7 @@ export default function GardenScreen() {
             <Card style={styles.notice}>
               <Ionicons name="leaf-outline" size={22} color={colors.teal} />
               <Text style={styles.noticeText}>
-                Le jardin Bloom n'est pas encore connecté sur cette version de l'application. Toutes vos fonctions de
+                Le jardin Bloom n’est pas encore connecté sur cette version de l’application. Toutes vos fonctions de
                 suivi restent disponibles.
               </Text>
             </Card>
@@ -201,7 +188,7 @@ export default function GardenScreen() {
                       icon="archive-outline"
                       label="Ranger"
                       onPress={() => {
-                        void run([{ type: "store", itemId: selected.id }], "Rangé dans l'inventaire.");
+                        void run([{ type: "store", itemId: selected.id }], "Rangé dans l’inventaire.");
                         setSelectedItemId(null);
                       }}
                     />
@@ -259,7 +246,7 @@ export default function GardenScreen() {
                       />
                       <Text style={styles.zoneName}>{zone.name}</Text>
                       <Text style={styles.zoneMeta}>
-                        {open ? "Ouverte" : `S'ouvre après ${zone.unlockAtMissions} missions`}
+                        {open ? "Ouverte" : `S’ouvre après ${zone.unlockAtMissions} missions`}
                       </Text>
                     </View>
                   );
@@ -316,7 +303,7 @@ function ActivateGarden() {
       <Text style={styles.activateTitle}>Activez votre jardin Bloom</Text>
       <Text style={styles.noticeText}>
         Votre jardin est enregistré en ligne pour ne jamais être perdu. Il utilise votre compte habituel : confirmez
-        simplement votre mot de passe. Aucune donnée de santé n'est envoyée.
+        simplement votre mot de passe. Aucune donnée de santé n’est envoyée.
       </Text>
       <TextInput
         accessibilityLabel="Mot de passe"

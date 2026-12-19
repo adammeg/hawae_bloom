@@ -1,0 +1,50 @@
+# Jardin secret Bloom et étapes de vie — état de l'implémentation
+
+Date : 19/12/2026 · Branche : `claude/mobile-app-audit-3c4436`.
+
+Ce document distingue ce qui est **fait et vérifié**, ce qui est **fait mais non vérifié**, et ce qui **reste à faire**. Aucune fonctionnalité de la liste « reste à faire » n'est simulée dans le code.
+
+## 1. Fait et vérifié
+
+Vérifications passées : typage TypeScript, ESLint, Prettier, tests Jest de l'application, tests Vitest du serveur (27). Parcours vérifiés à la main dans l'aperçu web, en format mobile (375 × 812) :
+
+| Domaine          | Contenu                                                                                                                                                                                                | Où                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| Moteurs partagés | Sélection des missions (filtres, exclusions, fenêtre anti-répétition), machine à états, validation de complétion, tirage de rareté 60/25/12/3 avec affinités, collections, croissance du jardin, zones | `shared/` (testé)                                           |
+| Catalogue        | 38 objets, 5 collections, 48 missions, 52 fiches Bloom Academy, repères de grossesse par semaine                                                                                                       | `shared/catalog/`                                           |
+| Backend dédié    | Comptes, jetons rotatifs, consentements, export et suppression, jardin versionné, missions du jour, récompenses idempotentes, Academy filtrée, mesures agrégées, administration par rôles              | `server/` (testé)                                           |
+| Panneau d'admin  | Missions, objets, collections, probabilités, circuit de relecture médicale, statistiques                                                                                                               | `server/admin/`                                             |
+| Jardin 3D        | Scène Three.js procédurale, rotation, zoom, mode économie, vue plan 2D accessible, plantation et persistance vérifiées                                                                                 | `components/garden/`, onglet Jardin                         |
+| Missions         | Mission du jour, report, abandon sans pénalité, lecture minutée, quiz, révélation de la récompense                                                                                                     | `app/missions.tsx`                                          |
+| Collections      | Progression par collection, objets non découverts masqués                                                                                                                                              | `app/collections.tsx`                                       |
+| Bloom Academy    | Liste par catégorie, fiche avec signes d'alerte, références et mention « en cours de relecture »                                                                                                       | `app/academy/`                                              |
+| Accueil          | Carte « Mon jardin secret », entrée « Mes parcours de vie »                                                                                                                                            | `components/bloom-home-card.tsx`                            |
+| Étapes de vie    | Déclaration par l'utilisatrice dans le profil, sans déduction par l'âge                                                                                                                                | `components/life-stage-settings.tsx`                        |
+| Ménopause        | Phases, journal (bouffées de chaleur, sommeil, humeur, symptômes génito-urinaires, saignements), alertes, résumé 90 jours, export PDF                                                                  | `app/journeys/menopause.tsx`, `src/lib/menopause-report.ts` |
+
+## 2. Fait mais non vérifié de bout en bout
+
+| Élément                  | Ce qui manque                                                                                                                                                                                   |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parcours grossesse       | Écran écrit et typé (âge gestationnel en SA + jours, âge embryonnaire, datation par la clinicienne prioritaire, « J'ai accouché ») ; pas parcouru dans l'aperçu.                                |
+| Parcours post-partum     | Écran écrit (journal sans jugement sur l'allaitement, alertes, ressources dépression post-partum) ; pas parcouru dans l'aperçu.                                                                 |
+| Partage du PDF ménopause | Le bouton apparaît ; l'impression ou le partage n'ont pas été déclenchés.                                                                                                                       |
+| Application native       | Rien n'a été lancé sur un téléphone Android ou iOS : rendu `expo-gl`, performances de la scène 3D et SQLCipher sont à valider sur appareil.                                                     |
+| Jardin hors ligne        | Les opérations sont appliquées tout de suite et mises en file, puis rejouées sur l’état du serveur en cas de conflit (testé en unitaire) ; la coupure réseau n’a pas été simulée dans l’aperçu. |
+| PostgreSQL de production | Le serveur est testé avec PGlite uniquement. Le pilote `postgres` n'a pas été lancé contre un vrai serveur PostgreSQL.                                                                          |
+
+## 3. Reste à faire
+
+### Bloquant avant des utilisatrices réelles
+
+1. **Relecture médicale des 52 fiches et des repères de grossesse.** Tous les contenus sont au statut `in_review`, rédigés avec assistance IA. En production, aucun n'est visible tant qu'une `medical_reviewer` ne l'a pas approuvé et publié.
+2. **Déclaration INPDP** et choix d'un hébergeur pour l'API.
+3. **Tests sur appareils** Android et iOS, dont un téléphone d'entrée de gamme pour la 3D.
+4. **Réinitialisation du mot de passe.** Il n'existe pas de service d'e-mail. Une utilisatrice qui efface son téléphone via « mot de passe oublié » garde un compte Bloom orphelin sur le serveur. Il faut un parcours de réinitialisation ou de suppression côté serveur.
+
+### Améliorations prévues
+
+- Modèles 3D réalisés par un·e artiste (glTF) à la place des formes procédurales.
+- Notifications de mission (avec désactivation explicite, déjà mesurée par l'événement `notification_opt_out`).
+- Traduction arabe et prise en charge de l'écriture de droite à gauche.
+- Tableau de bord d'analyse plus riche, toujours à partir d'agrégats.

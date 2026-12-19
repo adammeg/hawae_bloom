@@ -38,3 +38,30 @@ jobs:
 
       - name: Unit tests
         run: npm test -- --ci
+
+  server:
+    name: Bloom API (typecheck, tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests (PGlite in memory)
+        run: npm test
+
+      - name: Build
+        run: npm run build

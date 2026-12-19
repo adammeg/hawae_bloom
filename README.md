@@ -69,6 +69,26 @@ npm.cmd test
 
 Ces trois vérifications tournent aussi en CI (`.github/workflows/ci.yml`).
 
+## Jardin secret Bloom et étapes de vie
+
+L'onglet **Jardin** et les écrans Missions, Collections, Bloom Academy et Mes parcours de vie (grossesse, post-partum, ménopause) s'appuient sur une API dédiée, dans `server/`. Les données de santé ne quittent pas le téléphone : le serveur ne détient que le compte, les consentements, le jardin, les missions et les récompenses.
+
+```powershell
+npm.cmd --prefix server install
+```
+
+```powershell
+npm.cmd --prefix server run dev
+```
+
+Puis ajoutez `EXPO_PUBLIC_API_URL=http://localhost:3000` dans `.env`. Documentation :
+
+- `docs/secret-garden/01-architecture.md` : conception ;
+- `docs/secret-garden/02-api-et-deploiement.md` : API, déploiement, revue de sécurité ;
+- `docs/secret-garden/03-etat-implementation.md` : ce qui est fait, vérifié, et ce qui reste à faire.
+
+Les fiches médicales ne sont pas encore relues : elles ne sont visibles qu'en développement.
+
 ## Préparer l'API
 
 Les écrans ne lisent pas directement des constantes :

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Component, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useEffect, useState, type ReactNode } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 import type { GardenState } from "@/shared/garden/engine";
 import { getLocalValue, setLocalValue } from "@/src/lib/local-storage";
@@ -43,9 +43,10 @@ export function GardenView(props: Props) {
   const [economy, setEconomy] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [azimuth, setAzimuth] = useState(45);
-  const [zoom, setZoom] = useState(1);
+  // Starts close on the open meadow; zoom out to see the zones still to unlock.
+  const [zoom, setZoom] = useState(props.compact ? 1.35 : 1.6);
   const [failed, setFailed] = useState(!isThreeDSupported());
-  const started = useRef(Date.now());
+  const [started] = useState(() => Date.now());
   const { onLoaded } = props;
 
   useEffect(() => {
@@ -63,8 +64,8 @@ export function GardenView(props: Props) {
   }, []);
 
   useEffect(() => {
-    onLoaded?.(Date.now() - started.current);
-  }, [onLoaded]);
+    onLoaded?.(Date.now() - started);
+  }, [onLoaded, started]);
 
   const save = (next: { mode: "3d" | "2d"; economy: boolean }) => {
     setMode(next.mode);
@@ -115,8 +116,8 @@ export function GardenView(props: Props) {
             <>
               <Control icon="refresh" label="Tourner à gauche" onPress={() => setAzimuth((value) => value - 45)} flip />
               <Control icon="refresh" label="Tourner à droite" onPress={() => setAzimuth((value) => value + 45)} />
-              <Control icon="remove" label="Dézoomer" onPress={() => setZoom((value) => Math.max(0.7, value - 0.2))} />
-              <Control icon="add" label="Zoomer" onPress={() => setZoom((value) => Math.min(2.2, value + 0.2))} />
+              <Control icon="remove" label="Dézoomer" onPress={() => setZoom((value) => Math.max(0.8, value - 0.2))} />
+              <Control icon="add" label="Zoomer" onPress={() => setZoom((value) => Math.min(2.6, value + 0.2))} />
             </>
           ) : null}
           {!failed ? (
@@ -143,7 +144,7 @@ export function GardenView(props: Props) {
         </View>
       ) : null}
       {failed && !props.compact ? (
-        <Text style={styles.note}>La vue 3D n'est pas disponible sur cet appareil : le jardin s'affiche en plan.</Text>
+        <Text style={styles.note}>La vue 3D n’est pas disponible sur cet appareil : le jardin s’affiche en plan.</Text>
       ) : null}
     </View>
   );

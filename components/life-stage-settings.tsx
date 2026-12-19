@@ -158,7 +158,7 @@ export function LifeStageSettings() {
         <View style={styles.suggestion}>
           <Ionicons name="sparkles-outline" size={16} color={colors.teal} />
           <Text style={styles.suggestionText}>
-            D'après votre mode d'accompagnement : {suggestions.map((stage) => LIFE_STAGE_INFO[stage].label).join(", ")}.
+            D’après votre mode d’accompagnement : {suggestions.map((stage) => LIFE_STAGE_INFO[stage].label).join(", ")}.
           </Text>
           <Pressable
             accessibilityRole="button"
@@ -171,7 +171,7 @@ export function LifeStageSettings() {
         </View>
       ) : null}
 
-      <Text style={styles.label}>TRANCHE D'ÂGE (FACULTATIF)</Text>
+      <Text style={styles.label}>TRANCHE D’ÂGE (FACULTATIF)</Text>
       <View style={styles.chips}>
         <Chip
           label="Ne pas préciser"

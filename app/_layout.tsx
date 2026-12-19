@@ -5,6 +5,7 @@ import "react-native-reanimated";
 import { StorageGate } from "@/components/storage-gate";
 import { AuthProvider } from "@/src/state/auth-context";
 import { BloomProvider } from "@/src/state/bloom-context";
+import { JournalsProvider } from "@/src/state/journals-context";
 import { CycleProvider } from "@/src/state/cycle-context";
 import { PatientDataProvider } from "@/src/state/patient-data-context";
 import { PreferencesProvider, usePreferences } from "@/src/state/preferences-context";
@@ -31,12 +32,14 @@ function RootProviders() {
           <StatusBar style={resolvedTheme === "dark" ? "light" : "dark"} />
           <StorageGate>
             <BloomProvider>
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  contentStyle: { backgroundColor: resolvedTheme === "dark" ? "#102526" : colors.cream },
-                }}
-              />
+              <JournalsProvider>
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: { backgroundColor: resolvedTheme === "dark" ? "#102526" : colors.cream },
+                  }}
+                />
+              </JournalsProvider>
             </BloomProvider>
           </StorageGate>
         </PatientDataProvider>

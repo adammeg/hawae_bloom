@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property -- three.js props are valid on react-three-fiber elements. */
 import { Canvas } from "@react-three/fiber";
 import { GardenSceneContent, type SceneProps } from "./garden-scene";
 

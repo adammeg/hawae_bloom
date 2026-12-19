@@ -231,10 +231,8 @@ export function BloomProvider({ children }: { children: ReactNode }) {
   // Load the encrypted cache, then refresh from the server.
   useEffect(() => {
     let active = true;
-    if (!user) {
-      replaceCache(EMPTY);
-      return;
-    }
+    // Signed out: nothing is loaded and the cache is hidden (see `visible` below).
+    if (!user) return;
     getHealthValue(CACHE_KEY)
       .then((raw) => {
         if (active && raw) replaceCache({ ...EMPTY, ...(JSON.parse(raw) as Cache) });
@@ -412,9 +410,11 @@ export function BloomProvider({ children }: { children: ReactNode }) {
     [status],
   );
 
+  // Never expose a previous session's garden while signed out.
+  const visible = user ? cache : EMPTY;
   const value = useMemo(
     () => ({
-      ...cache,
+      ...visible,
       status,
       syncMessage,
       refresh,
@@ -431,7 +431,7 @@ export function BloomProvider({ children }: { children: ReactNode }) {
       track,
     }),
     [
-      cache,
+      visible,
       status,
       syncMessage,
       refresh,

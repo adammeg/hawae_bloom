@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BloomHomeCard } from "@/components/bloom-home-card";
 import { BrandMark } from "@/components/brand";
 import { ActionButton, Card, DecorativeBackdrop, Eyebrow, IconBadge, Page, SectionTitle } from "@/components/ui";
 import { CARE_MODE_CONTENT, tipsForMode } from "@/src/data/care-content";
@@ -72,6 +73,8 @@ export default function HomeScreen() {
           </View>
 
           <ModeHero settings={settings} />
+
+          <BloomHomeCard />
 
           <View style={styles.section}>
             <SectionTitle title="Prochain rendez-vous" />
@@ -204,6 +207,26 @@ export default function HomeScreen() {
                 </Text>
               </Pressable>
             </View>
+            <View style={[styles.quickGrid, styles.quickGridSecond]}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/journeys" as Href)}
+                style={styles.quickCard}
+              >
+                <IconBadge name="git-branch-outline" tone="rose" />
+                <Text style={styles.quickTitle}>Mes parcours de vie</Text>
+                <Text style={styles.quickText}>Grossesse, post-partum, périménopause et ménopause</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/(tabs)/messages")}
+                style={styles.quickCard}
+              >
+                <IconBadge name="chatbubble-outline" />
+                <Text style={styles.quickTitle}>Messagerie</Text>
+                <Text style={styles.quickText}>Notes pour votre équipe (démonstration)</Text>
+              </Pressable>
+            </View>
           </View>
 
           <Card style={styles.reassurance}>
@@ -283,6 +306,39 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
     );
   }
 
+  // In the year after a birth, cycle predictions are not meaningful: show the postpartum journey instead.
+  const weeksSinceBirth = settings.deliveredAt
+    ? Math.floor(daysBetween(fromIsoDate(settings.deliveredAt), new Date()) / 7)
+    : null;
+  if (
+    weeksSinceBirth !== null &&
+    weeksSinceBirth < 52 &&
+    settings.periodHistory.every((date) => date < settings.deliveredAt!)
+  ) {
+    return (
+      <View style={styles.modeHero}>
+        <View style={styles.modeIcon}>
+          <Ionicons name="flower" size={36} color={colors.roseDeep} />
+        </View>
+        <View style={styles.modeCopy}>
+          <Text style={styles.modeLabel}>POST-PARTUM</Text>
+          <Text style={styles.modeTitle}>
+            {weeksSinceBirth === 0 ? "Première semaine" : `${weeksSinceBirth} semaine${weeksSinceBirth > 1 ? "s" : ""}`}
+          </Text>
+          <Text style={styles.modeText}>Récupération, moral et repères : prenez soin de vous aussi.</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/journeys/postpartum" as Href)}
+            style={styles.modeLink}
+          >
+            <Text style={styles.modeLinkText}>Mon parcours post-partum</Text>
+            <Ionicons name="arrow-forward" size={15} color={colors.tealSoft} />
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
   const cycleLength = predictionCycleLength(settings);
   const nextPeriod = getNextPeriodStart(settings.lastPeriodStart, cycleLength);
   const daysUntil = Math.max(0, daysBetween(new Date(), nextPeriod));
@@ -311,6 +367,7 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
 }
 
 const styles = StyleSheet.create({
+  quickGridSecond: { marginTop: 11 },
   safe: { flex: 1 },
   content: { paddingHorizontal: 20, paddingBottom: 34 },
   topbar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 8 },
