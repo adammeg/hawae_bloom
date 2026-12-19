@@ -38,7 +38,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: TREE_ZONES,
     growthStages: 4,
     maxCopies: 2,
-    shape: { type: "tree", crown: "round", crownColor: "#8FAE8B", trunkColor: "#8A6B4A", height: 1.6 },
+    shape: { type: "tree", crown: "round", crownColor: "#8FAE8B", trunkColor: "#8A6B4A", height: 1.6, form: "olive" },
   },
   {
     slug: "daisy",
@@ -50,7 +50,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 3,
     maxCopies: 4,
-    shape: { type: "flower", petals: 12, petalColor: "#FFFFFF", centerColor: "#C9A84C", height: 0.35 },
+    shape: { type: "flower", petals: 12, petalColor: "#FFFFFF", centerColor: "#C9A84C", height: 0.35, form: "daisy" },
   },
   {
     slug: "lavender",
@@ -62,7 +62,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 3,
     maxCopies: 4,
-    shape: { type: "flower", petals: 6, petalColor: "#A99BD1", centerColor: "#7E6FB5", height: 0.5 },
+    shape: { type: "flower", petals: 6, petalColor: "#A99BD1", centerColor: "#7E6FB5", height: 0.5, form: "spike" },
   },
   {
     slug: "blush-carnation",
@@ -74,7 +74,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 3,
     maxCopies: 4,
-    shape: { type: "flower", petals: 10, petalColor: "#F4D6DA", centerColor: "#E8A9B4", height: 0.4 },
+    shape: { type: "flower", petals: 10, petalColor: "#F4D6DA", centerColor: "#E8A9B4", height: 0.4, form: "rose" },
   },
   {
     slug: "garden-lantern",
@@ -123,7 +123,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 3,
     maxCopies: 0,
-    shape: { type: "flower", petals: 4, petalColor: "#D9604F", centerColor: "#2F2A28", height: 0.45 },
+    shape: { type: "flower", petals: 4, petalColor: "#D9604F", centerColor: "#2F2A28", height: 0.45, form: "cup" },
   },
   {
     slug: "sunflower",
@@ -134,7 +134,14 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 4,
     maxCopies: 0,
-    shape: { type: "flower", petals: 16, petalColor: "#E8C35A", centerColor: "#6B4A2B", height: 0.9 },
+    shape: {
+      type: "flower",
+      petals: 16,
+      petalColor: "#E8C35A",
+      centerColor: "#6B4A2B",
+      height: 0.9,
+      form: "sunflower",
+    },
   },
 
   // Jardin Bloom
@@ -148,7 +155,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 3,
     maxCopies: 3,
-    shape: { type: "plant", leaves: 8, color: "#7FA88A", height: 0.6 },
+    shape: { type: "plant", leaves: 8, color: "#7FA88A", height: 0.6, form: "jasmine" },
   },
   {
     slug: "stone-birdbath",
@@ -184,7 +191,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 4,
     maxCopies: 3,
-    shape: { type: "flower", petals: 14, petalColor: "#E7A3B3", centerColor: "#C97A8E", height: 0.6 },
+    shape: { type: "flower", petals: 14, petalColor: "#E7A3B3", centerColor: "#C97A8E", height: 0.6, form: "rose" },
   },
   {
     slug: "peony",
@@ -196,7 +203,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 4,
     maxCopies: 3,
-    shape: { type: "flower", petals: 18, petalColor: "#FAF1F3", centerColor: "#F4D6DA", height: 0.55 },
+    shape: { type: "flower", petals: 18, petalColor: "#FAF1F3", centerColor: "#F4D6DA", height: 0.55, form: "rose" },
   },
   {
     slug: "fig-tree",
@@ -208,7 +215,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: TREE_ZONES,
     growthStages: 5,
     maxCopies: 2,
-    shape: { type: "tree", crown: "round", crownColor: "#6E9A70", trunkColor: "#7C6A58", height: 1.9 },
+    shape: { type: "tree", crown: "round", crownColor: "#6E9A70", trunkColor: "#7C6A58", height: 1.9, form: "fig" },
   },
   {
     slug: "butterfly",
@@ -268,7 +275,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 5,
     maxCopies: 2,
-    shape: { type: "plant", leaves: 14, color: "#C2577A", height: 1.1 },
+    shape: { type: "plant", leaves: 14, color: "#C2577A", height: 1.1, form: "bougainvillea" },
   },
   {
     slug: "lemon-tree",
@@ -280,7 +287,15 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: ["orchard", "grove"],
     growthStages: 5,
     maxCopies: 2,
-    shape: { type: "tree", crown: "round", crownColor: "#5E8F63", trunkColor: "#7C6A58", height: 1.7 },
+    shape: {
+      type: "tree",
+      crown: "round",
+      crownColor: "#5E8F63",
+      trunkColor: "#7C6A58",
+      height: 1.7,
+      form: "citrus",
+      fruitColor: "#E8C94A",
+    },
   },
   {
     slug: "songbird",
@@ -292,7 +307,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: ALL_ZONES,
     growthStages: 1,
     maxCopies: 1,
-    shape: { type: "animal", species: "bird", color: "#1A9A9A" },
+    shape: { type: "animal", species: "bird", color: "#1A9A9A", form: "tit" },
   },
   {
     slug: "garden-pond",
@@ -342,7 +357,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 3,
     maxCopies: 3,
-    shape: { type: "flower", petals: 14, petalColor: "#FFFFFF", centerColor: "#E8C35A", height: 0.3 },
+    shape: { type: "flower", petals: 14, petalColor: "#FFFFFF", centerColor: "#E8C35A", height: 0.3, form: "daisy" },
   },
   {
     slug: "climbing-rose",
@@ -354,7 +369,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 4,
     maxCopies: 2,
-    shape: { type: "plant", leaves: 10, color: "#E7A3B3", height: 0.9 },
+    shape: { type: "plant", leaves: 10, color: "#E7A3B3", height: 0.9, form: "climbing-rose" },
   },
   {
     slug: "confidence-bench",
@@ -378,7 +393,15 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: TREE_ZONES,
     growthStages: 5,
     maxCopies: 1,
-    shape: { type: "tree", crown: "blossom", crownColor: "#FAF1F3", trunkColor: "#7C6A58", height: 1.8 },
+    shape: {
+      type: "tree",
+      crown: "blossom",
+      crownColor: "#FAF1F3",
+      trunkColor: "#7C6A58",
+      height: 1.8,
+      form: "orange-blossom",
+      fruitColor: "#E58A3A",
+    },
   },
   {
     slug: "golden-lantern",
@@ -404,7 +427,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 3,
     maxCopies: 3,
-    shape: { type: "plant", leaves: 9, color: "#6FB08A", height: 0.35 },
+    shape: { type: "plant", leaves: 9, color: "#6FB08A", height: 0.35, form: "mint" },
   },
   {
     slug: "sage",
@@ -416,7 +439,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 3,
     maxCopies: 2,
-    shape: { type: "plant", leaves: 7, color: "#9DB5A0", height: 0.45 },
+    shape: { type: "plant", leaves: 7, color: "#9DB5A0", height: 0.45, form: "sage" },
   },
   {
     slug: "willow",
@@ -428,7 +451,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: ["grove", "pond", "meadow"],
     growthStages: 5,
     maxCopies: 1,
-    shape: { type: "tree", crown: "cone", crownColor: "#9CC2A0", trunkColor: "#7C6A58", height: 2 },
+    shape: { type: "tree", crown: "cone", crownColor: "#9CC2A0", trunkColor: "#7C6A58", height: 2, form: "weeping" },
   },
   {
     slug: "dawn-arch",
@@ -454,7 +477,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 3,
     maxCopies: 3,
-    shape: { type: "plant", leaves: 12, color: "#7E9C8C", height: 0.5 },
+    shape: { type: "plant", leaves: 12, color: "#7E9C8C", height: 0.5, form: "rosemary" },
   },
   {
     slug: "iris",
@@ -466,7 +489,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: PLANT_ZONES,
     growthStages: 4,
     maxCopies: 2,
-    shape: { type: "flower", petals: 6, petalColor: "#6C7FC9", centerColor: "#E8C35A", height: 0.7 },
+    shape: { type: "flower", petals: 6, petalColor: "#6C7FC9", centerColor: "#E8C35A", height: 0.7, form: "iris" },
   },
   {
     slug: "stone-path-bird",
@@ -478,7 +501,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: ALL_ZONES,
     growthStages: 1,
     maxCopies: 1,
-    shape: { type: "animal", species: "bird", color: "#C9A84C" },
+    shape: { type: "animal", species: "bird", color: "#C9A84C", form: "hoopoe" },
   },
   {
     slug: "ancient-olive",
@@ -490,7 +513,7 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     zones: TREE_ZONES,
     growthStages: 5,
     maxCopies: 1,
-    shape: { type: "tree", crown: "round", crownColor: "#8FAE8B", trunkColor: "#6B5642", height: 2.2 },
+    shape: { type: "tree", crown: "round", crownColor: "#8FAE8B", trunkColor: "#6B5642", height: 2.2, form: "olive" },
   },
 ];
 

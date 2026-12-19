@@ -157,11 +157,36 @@ export type CollectionSlug = "bloom" | "mother" | "renewal" | "wisdom" | "first_
 export type ZoneId = "meadow" | "orchard" | "pond" | "grove" | "terrace";
 
 /** Procedural 3D description: the app builds the mesh from it (no heavy asset files). */
+/**
+ * Procedural model description. `form` picks a recognisable silhouette (a
+ * lavender spike, an olive tree, a hoopoe…); without it a generic model is drawn.
+ */
 export type ObjectShape =
-  | { type: "flower"; petals: number; petalColor: string; centerColor: string; height: number }
-  | { type: "tree"; crown: "round" | "cone" | "blossom"; crownColor: string; trunkColor: string; height: number }
-  | { type: "plant"; leaves: number; color: string; height: number }
-  | { type: "animal"; species: "butterfly" | "bird" | "rabbit"; color: string }
+  | {
+      type: "flower";
+      petals: number;
+      petalColor: string;
+      centerColor: string;
+      height: number;
+      form?: "daisy" | "spike" | "cup" | "sunflower" | "rose" | "iris";
+    }
+  | {
+      type: "tree";
+      crown: "round" | "cone" | "blossom";
+      crownColor: string;
+      trunkColor: string;
+      height: number;
+      form?: "olive" | "fig" | "citrus" | "orange-blossom" | "weeping";
+      fruitColor?: string;
+    }
+  | {
+      type: "plant";
+      leaves: number;
+      color: string;
+      height: number;
+      form?: "mint" | "sage" | "rosemary" | "jasmine" | "bougainvillea" | "climbing-rose";
+    }
+  | { type: "animal"; species: "butterfly" | "bird" | "rabbit"; color: string; form?: "tit" | "hoopoe" }
   | {
       type: "structure";
       model: "bench" | "fountain" | "bridge" | "pond" | "gazebo" | "lantern" | "arch" | "birdbath";

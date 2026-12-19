@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { OrthographicCamera } from "three";
 import { GARDEN_OBJECTS_BY_SLUG } from "@/shared/catalog";
 import { GRID_SIZE, growthStage, ZONES, zoneAt, type GardenState } from "@/shared/garden/engine";
+import { TERRAIN_MATERIAL, terrainGeometry } from "./garden-geometry";
 import { GardenModel } from "./garden-models";
 
 /**
@@ -48,45 +49,50 @@ function CameraRig({ azimuth, zoom, reduceMotion }: { azimuth: number; zoom: num
 
 function Terrain({ garden, placing, onSelectCell }: Pick<SceneProps, "garden" | "placing" | "onSelectCell">) {
   const occupied = useMemo(() => new Set(garden.items.map((item) => `${item.x}:${item.z}`)), [garden.items]);
-  const tiles = [];
-  for (let x = 0; x < GRID_SIZE; x += 1) {
-    for (let z = 0; z < GRID_SIZE; z += 1) {
-      const zone = zoneAt(x, z);
-      if (!zone) continue;
-      const open = garden.unlockedZones.includes(zone.id);
-      const path = (garden.terrain.pathVariant + x + z) % 7 === 0 && zone.id === "meadow";
-      const color = !open
-        ? "#DDE2DE"
-        : zone.id === "pond"
-          ? "#BFE2DC"
-          : path
-            ? garden.terrain.pathColor
-            : (x + z) % 2
-              ? garden.terrain.groundColor
-              : "#B9D8B0";
-      const free = open && !occupied.has(`${x}:${z}`);
-      tiles.push(
-        <mesh
-          key={`${x}:${z}`}
-          position={[toWorld(x), -0.05, toWorld(z)]}
-          onClick={(event) => {
-            event.stopPropagation();
-            if (placing && free) onSelectCell(x, z);
-          }}
-        >
-          <boxGeometry args={[0.98, 0.1, 0.98]} />
-          <meshStandardMaterial color={placing && free ? "#F4D6DA" : color} roughness={1} />
-        </mesh>,
-      );
+  const geometry = useMemo(() => {
+    const tiles: { x: number; z: number; color: string }[] = [];
+    for (let x = 0; x < GRID_SIZE; x += 1) {
+      for (let z = 0; z < GRID_SIZE; z += 1) {
+        const zone = zoneAt(x, z);
+        if (!zone) continue;
+        const open = garden.unlockedZones.includes(zone.id);
+        const path = (garden.terrain.pathVariant + x + z) % 7 === 0 && zone.id === "meadow";
+        const free = open && !occupied.has(`${x}:${z}`);
+        const color =
+          placing && free
+            ? "#F4D6DA"
+            : !open
+              ? "#DDE2DE"
+              : zone.id === "pond"
+                ? "#BFE2DC"
+                : path
+                  ? garden.terrain.pathColor
+                  : (x + z) % 2
+                    ? garden.terrain.groundColor
+                    : "#B9D8B0";
+        tiles.push({ x: toWorld(x), z: toWorld(z), color });
+      }
     }
-  }
+    return terrainGeometry(tiles, { width: GRID_SIZE + 0.4, color: "#B9A58A" });
+  }, [garden.unlockedZones, garden.terrain, occupied, placing]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
   return (
     <group>
-      <mesh position={[0, -0.3, 0]}>
-        <boxGeometry args={[GRID_SIZE + 0.4, 0.4, GRID_SIZE + 0.4]} />
-        <meshStandardMaterial color="#B9A58A" roughness={1} />
-      </mesh>
-      {tiles}
+      <mesh
+        geometry={geometry}
+        material={TERRAIN_MATERIAL}
+        onClick={(event) => {
+          event.stopPropagation();
+          // One mesh for the whole terrain: the clicked cell comes from the hit point.
+          const x = Math.round(event.point.x + (GRID_SIZE - 1) / 2);
+          const z = Math.round(event.point.z + (GRID_SIZE - 1) / 2);
+          if (x < 0 || z < 0 || x >= GRID_SIZE || z >= GRID_SIZE) return;
+          const zone = zoneAt(x, z);
+          const free = zone && garden.unlockedZones.includes(zone.id) && !occupied.has(`${x}:${z}`);
+          if (placing && free) onSelectCell(x, z);
+        }}
+      />
       {ZONES.filter((zone) => !garden.unlockedZones.includes(zone.id)).map((zone) => {
         const width = zone.x1 - zone.x0 + 1;
         const depth = zone.z1 - zone.z0 + 1;
@@ -135,10 +141,8 @@ export function GardenSceneContent(props: SceneProps) {
               onSelectItem(item.id);
             }}
           >
-            {/* Models are drawn 1.5× larger than a cell for readability on phones. */}
-            <group scale={1.5}>
-              <GardenModel shape={object.shape} growth={growth} detail={detail} />
-            </group>
+            {/* Each model is scaled to stay readable and within about one cell (see `fit`). */}
+            <GardenModel shape={object.shape} growth={growth} detail={detail} />
             {selected ? (
               <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[0.38, 0.46, 24]} />

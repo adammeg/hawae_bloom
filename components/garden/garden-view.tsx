@@ -30,7 +30,9 @@ class ThreeDBoundary extends Component<{ children: ReactNode; onError: () => voi
   static getDerivedStateFromError() {
     return { failed: true };
   }
-  componentDidCatch() {
+  componentDidCatch(error: unknown) {
+    // In development, show why the 3D view fell back to the plan view.
+    if (__DEV__) console.error("Jardin 3D indisponible, passage en vue plan :", error);
     this.props.onError();
   }
   render() {
