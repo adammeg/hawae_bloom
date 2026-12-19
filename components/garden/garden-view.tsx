@@ -4,6 +4,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-nati
 import type { GardenState } from "@/shared/garden/engine";
 import { getLocalValue, setLocalValue } from "@/src/lib/local-storage";
 import { colors } from "@/src/theme/colors";
+import { AMBIENCES, ambienceAt, type AmbiencePhase } from "./garden-ambience";
 import { GardenCanvas, isThreeDSupported } from "./garden-canvas";
 import { GardenPlan } from "./garden-plan";
 
@@ -21,6 +22,8 @@ type Props = {
   onFallback?: () => void;
   onLoaded?: (ms: number) => void;
   compact?: boolean;
+  /** Forces an ambience (previews); otherwise it follows the time of day. */
+  phase?: AmbiencePhase;
 };
 
 const PREF_KEY = "hawae-garden-view-v1";
@@ -50,6 +53,13 @@ export function GardenView(props: Props) {
   const [failed, setFailed] = useState(!isThreeDSupported());
   const [started] = useState(() => Date.now());
   const { onLoaded } = props;
+  // The garden follows the patient's day: the ambience is re-evaluated every 5 minutes.
+  const [clock, setClock] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setClock(new Date()), 5 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const ambience = props.phase ? AMBIENCES[props.phase] : ambienceAt(clock);
 
   useEffect(() => {
     getLocalValue(PREF_KEY)
@@ -88,7 +98,8 @@ export function GardenView(props: Props) {
           <ThreeDBoundary onError={fallBack}>
             <GardenCanvas
               garden={props.garden}
-              now={new Date()}
+              now={clock}
+              ambience={ambience}
               selectedItemId={props.selectedItemId}
               placing={props.placing}
               onSelectItem={props.onSelectItem}
@@ -113,6 +124,11 @@ export function GardenView(props: Props) {
         )}
       </View>
 
+      {showThreeD && !props.compact ? (
+        <Text style={styles.ambience}>
+          Ambiance : {ambience.label.toLowerCase()}, elle suit l’heure de votre journée.
+        </Text>
+      ) : null}
       {!props.compact ? (
         <View style={styles.controls}>
           {showThreeD ? (
@@ -172,6 +188,7 @@ function Control({
 }
 
 const styles = StyleSheet.create({
+  ambience: { marginTop: 8, color: colors.muted, fontSize: 12 },
   stage: {
     height: 340,
     borderRadius: 24,

@@ -5,7 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { OrthographicCamera } from "three";
 import { GARDEN_OBJECTS_BY_SLUG } from "@/shared/catalog";
 import { GRID_SIZE, growthStage, ZONES, zoneAt, type GardenState } from "@/shared/garden/engine";
-import { TERRAIN_MATERIAL, terrainGeometry } from "./garden-geometry";
+import type { Ambience } from "./garden-ambience";
+import { Halos, Motes, Sky } from "./garden-effects";
+import { gardenGeometry, TERRAIN_MATERIAL, terrainGeometry } from "./garden-geometry";
 import { GardenModel } from "./garden-models";
 
 /**
@@ -25,6 +27,8 @@ export type SceneProps = {
   zoom: number;
   economy: boolean;
   reduceMotion: boolean;
+  /** Fairy-tale ambience of the current time of day. */
+  ambience: Ambience;
 };
 
 const toWorld = (cell: number) => cell - (GRID_SIZE - 1) / 2;
@@ -108,7 +112,20 @@ function Terrain({ garden, placing, onSelectCell }: Pick<SceneProps, "garden" | 
 }
 
 export function GardenSceneContent(props: SceneProps) {
-  const { garden, now, selectedItemId, onSelectItem, economy } = props;
+  const { garden, now, selectedItemId, onSelectItem, economy, ambience } = props;
+  const animate = !props.reduceMotion && !economy;
+  // Rare objects and lanterns get a soft halo at dusk and at night.
+  const halos = useMemo(() => {
+    if (!ambience.halo) return [];
+    return garden.items.flatMap((item): [number, number, number][] => {
+      const object = GARDEN_OBJECTS_BY_SLUG.get(item.objectSlug);
+      if (!object) return [];
+      const lantern = object.shape.type === "structure" && object.shape.model === "lantern";
+      if (!lantern && object.rarity !== "epic" && object.rarity !== "legendary") return [];
+      const { fit } = gardenGeometry(object.shape, 1, 6);
+      return [[toWorld(item.x), (lantern ? 0.68 : 0.45) * fit, toWorld(item.z)]];
+    });
+  }, [garden.items, ambience.halo]);
   const detail = economy ? 6 : 12;
   // Progressive loading: terrain first, then objects in small batches.
   const [visibleCount, setVisibleCount] = useState(0);
@@ -121,9 +138,16 @@ export function GardenSceneContent(props: SceneProps) {
   return (
     <>
       <CameraRig azimuth={props.azimuth} zoom={props.zoom} reduceMotion={props.reduceMotion} />
-      <ambientLight intensity={0.75} color="#FFF8F0" />
-      <directionalLight position={[6, 12, 4]} intensity={1.1} color="#FFFFFF" />
-      <hemisphereLight args={["#FAF1F3", "#7FA88A", 0.35]} />
+      <Sky ambience={ambience} />
+      <ambientLight intensity={ambience.ambient.intensity} color={ambience.ambient.color} />
+      <directionalLight
+        position={ambience.sun.position}
+        intensity={ambience.sun.intensity}
+        color={ambience.sun.color}
+      />
+      <hemisphereLight args={[ambience.hemisphere.sky, ambience.hemisphere.ground, ambience.hemisphere.intensity]} />
+      <Motes ambience={ambience} extent={GRID_SIZE} animate={animate} economy={economy} />
+      <Halos ambience={ambience} positions={halos} animate={animate} />
       <Terrain garden={garden} placing={props.placing} onSelectCell={props.onSelectCell} />
       {garden.items.slice(0, visibleCount).map((item) => {
         const object = GARDEN_OBJECTS_BY_SLUG.get(item.objectSlug);
@@ -142,7 +166,7 @@ export function GardenSceneContent(props: SceneProps) {
             }}
           >
             {/* Each model is scaled to stay readable and within about one cell (see `fit`). */}
-            <GardenModel shape={object.shape} growth={growth} detail={detail} />
+            <GardenModel shape={object.shape} growth={growth} detail={detail} glow={ambience.glow} />
             {selected ? (
               <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[0.38, 0.46, 24]} />

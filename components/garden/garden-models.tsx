@@ -7,9 +7,9 @@ import { GARDEN_MATERIAL, gardenGeometry } from "./garden-geometry";
  * `garden-geometry.ts` (shared by identical objects), plus a soft glow for
  * lanterns. `detail` lowers the segment count in economy mode.
  */
-type ModelProps = { shape: ObjectShape; growth: number; detail: number };
+type ModelProps = { shape: ObjectShape; growth: number; detail: number; glow?: number };
 
-export function GardenModel({ shape, growth, detail }: ModelProps) {
+export function GardenModel({ shape, growth, detail, glow: glowLevel = 1 }: ModelProps) {
   const { geometry, glow, fit } = gardenGeometry(shape, growth, detail);
   return (
     <group scale={fit}>
@@ -20,7 +20,7 @@ export function GardenModel({ shape, growth, detail }: ModelProps) {
           <meshStandardMaterial
             color={glow.color}
             emissive={glow.color}
-            emissiveIntensity={0.9}
+            emissiveIntensity={0.9 * glowLevel}
             transparent
             opacity={0.85}
           />

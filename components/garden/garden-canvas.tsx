@@ -1,4 +1,3 @@
-/* eslint-disable react/no-unknown-property -- three.js props are valid on react-three-fiber elements. */
 import { Canvas } from "@react-three/fiber";
 import { GardenSceneContent, type SceneProps } from "./garden-scene";
 
@@ -12,7 +11,6 @@ export function GardenCanvas(props: SceneProps) {
       gl={{ antialias: !props.economy, powerPreference: props.economy ? "low-power" : "default" }}
       style={{ width: "100%", height: "100%" }}
     >
-      <color attach="background" args={["#F7F5F0"]} />
       <GardenSceneContent {...props} />
     </Canvas>
   );
