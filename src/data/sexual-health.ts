@@ -1,3 +1,5 @@
+import { LANGUAGE } from "@/src/i18n/core";
+import { ARTICLE_TEXTS } from "@/src/i18n/texts/sexual-health";
 export type SexualHealthAudience = "young" | "all" | "menopause";
 
 export type SexualHealthArticle = {
@@ -19,7 +21,7 @@ export type SexualHealthArticle = {
     | "water-outline";
 };
 
-export const SEXUAL_HEALTH_ARTICLES: SexualHealthArticle[] = [
+const ARTICLES_SOURCE: SexualHealthArticle[] = [
   {
     id: "consent",
     audiences: ["young", "all", "menopause"],
@@ -109,8 +111,8 @@ export const SEXUAL_HEALTH_ARTICLES: SexualHealthArticle[] = [
     body: "Un dépistage peut être proposé après une nouvelle exposition, en cas de partenaire multiple, de symptômes ou de projet de grossesse. Après une exposition possible au VIH, un traitement post-exposition doit être discuté en urgence, idéalement sans attendre.",
     keyPoints: [
       "Préservatif externe ou interne selon la pratique",
-      "CeGIDD : dépistage gratuit et confidentiel",
-      "Après exposition au VIH, contactez rapidement urgences ou CeGIDD",
+      "Centres de dépistage anonyme et gratuit, ONFP : dépistage confidentiel",
+      "Après exposition au VIH, contactez rapidement les urgences ou un centre de dépistage",
     ],
     sourceLabel: "HAS · Traitement post-exposition au VIH",
     sourceUrl:
@@ -123,7 +125,7 @@ export const SEXUAL_HEALTH_ARTICLES: SexualHealthArticle[] = [
     category: "Prévention",
     title: "Une contraception choisie, jamais imposée",
     summary: "Le choix dépend des préférences, de la santé et des contre-indications individuelles.",
-    body: "Pilule, implant, dispositif intra-utérin, préservatifs et autres méthodes ont des bénéfices et contraintes différents. Le préservatif est la méthode contraceptive qui protège aussi des IST. Une contraception d’urgence est disponible après un rapport non ou mal protégé.",
+    body: "Pilule, implant, dispositif intra-utérin, préservatifs et autres méthodes ont des bénéfices et contraintes différents. Le préservatif est la méthode contraceptive qui protège aussi des IST. Une contraception d’urgence est disponible après un rapport non ou mal protégé. En Tunisie, l’ONFP et les centres de santé de base proposent des consultations de planification familiale.",
     keyPoints: [
       "Réévaluer si la méthode ne vous convient pas",
       "Associer un préservatif si une protection IST est nécessaire",
@@ -140,15 +142,15 @@ export const SEXUAL_HEALTH_ARTICLES: SexualHealthArticle[] = [
     category: "Prévention",
     title: "HPV : vaccination et dépistage sont complémentaires",
     summary: "La vaccination prévient plusieurs cancers mais ne remplace pas le dépistage du col.",
-    body: "La vaccination HPV est recommandée dès l’adolescence avec rattrapage possible jusqu’à 26 ans révolus. Le dépistage organisé du col concerne les personnes éligibles de 25 à 65 ans, même vaccinées.",
+    body: "En Tunisie, le vaccin HPV est gratuit pour les filles de 12 ans depuis avril 2025 (école ou centre de santé de base). Le dépistage du col est conseillé de 25 à 65 ans, même vaccinée.",
     keyPoints: [
-      "Rattrapage vaccinal à discuter jusqu’à 26 ans",
+      "Pour une jeune fille plus âgée, demander l’avis du centre de santé ou du médecin",
       "Dépistage à poursuivre même vaccinée",
       "Un test positif n’est pas synonyme de cancer",
     ],
-    sourceLabel: "HAS · Vaccination HPV",
+    sourceLabel: "La Presse de Tunisie · Vaccination HPV (2025)",
     sourceUrl:
-      "https://www.has-sante.fr/jcms/p_3605077/fr/papillomavirus-hpv-le-rattrapage-vaccinal-recommande-chez-les-femmes-et-les-hommes-jusqu-a-26-ans-revolus",
+      "https://www.lapresse.tn/2025/03/07/tunisie-lancement-de-la-vaccination-gratuite-contre-le-cancer-du-col-de-luterus/",
     icon: "medical-outline",
   },
   {
@@ -233,3 +235,12 @@ export const SEXUAL_HEALTH_ARTICLES: SexualHealthArticle[] = [
     icon: "medical-outline",
   },
 ];
+
+/** Articles in the interface language (French is the reviewed source). */
+export const SEXUAL_HEALTH_ARTICLES: SexualHealthArticle[] = ARTICLES_SOURCE.map((article) => {
+  if (LANGUAGE === "fr") return article;
+  const entry = ARTICLE_TEXTS[LANGUAGE][article.id];
+  return entry ? { ...article, ...entry, keyPoints: [...entry.keyPoints] } : article;
+});
+
+export { ARTICLES_SOURCE };

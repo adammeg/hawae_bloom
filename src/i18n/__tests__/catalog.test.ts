@@ -23,3 +23,17 @@ describe("advice tip translations", () => {
     for (const tip of CARE_TIPS_SOURCE) expect(TIP_TEXTS[language][tip.id]?.every(Boolean)).toBe(true);
   });
 });
+
+describe("intimate-health article translations", () => {
+  it.each(["ar", "en", "aeb"] as const)("covers every article in %s", (language) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { ARTICLES_SOURCE } = require("@/src/data/sexual-health") as typeof import("@/src/data/sexual-health");
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { ARTICLE_TEXTS } = require("../texts/sexual-health") as typeof import("../texts/sexual-health");
+    for (const article of ARTICLES_SOURCE) {
+      const entry = ARTICLE_TEXTS[language][article.id];
+      expect(entry?.title && entry.summary && entry.body).toBeTruthy();
+      expect(entry?.keyPoints).toHaveLength(article.keyPoints.length);
+    }
+  });
+});

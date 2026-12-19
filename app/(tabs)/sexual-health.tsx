@@ -7,6 +7,7 @@ import { SEXUAL_HEALTH_ARTICLES, type SexualHealthArticle, type SexualHealthAudi
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tSexual as t } from "@/src/i18n/texts/sexual-health";
 
 const AUDIENCES: {
   value: SexualHealthAudience;
@@ -14,9 +15,14 @@ const AUDIENCES: {
   short: string;
   icon: "sparkles-outline" | "heart-outline" | "flower-outline";
 }[] = [
-  { value: "young", label: "Jeunes femmes", short: "Jeune", icon: "sparkles-outline" },
-  { value: "all", label: "Toutes les étapes", short: "Toutes", icon: "heart-outline" },
-  { value: "menopause", label: "Péri & ménopause", short: "Ménopause", icon: "flower-outline" },
+  { value: "young", label: t("audienceYoung"), short: t("audienceYoungShort"), icon: "sparkles-outline" },
+  { value: "all", label: t("audienceAll"), short: t("audienceAllShort"), icon: "heart-outline" },
+  {
+    value: "menopause",
+    label: t("audienceMenopause"),
+    short: t("audienceMenopauseShort"),
+    icon: "flower-outline",
+  },
 ];
 
 const CATEGORIES = [
@@ -60,23 +66,21 @@ export default function SexualHealthScreen() {
         >
           <View style={styles.headingRow}>
             <View style={styles.headingCopy}>
-              <Eyebrow>SEXOLOGIE & SANTÉ INTIME</Eyebrow>
+              <Eyebrow>{t("eyebrow")}</Eyebrow>
               <Text style={styles.title}>
-                Mieux connaître votre corps,{`\n`}sans <Text style={styles.accent}>tabou.</Text>
+                {t("titleStart")}
+                <Text style={styles.accent}>{t("titleAccent")}</Text>
               </Text>
             </View>
             <View style={styles.privateBadge}>
               <Ionicons name="lock-closed" size={14} color={colors.teal} />
-              <Text style={styles.privateText}>PRIVÉ</Text>
+              <Text style={styles.privateText}>{t("private")}</Text>
             </View>
           </View>
-          <Text style={styles.subtitle}>
-            Des informations bienveillantes, inclusives et fondées sur les recommandations médicales. Aucun parcours ni
-            aucune fréquence n’est imposé.
-          </Text>
+          <Text style={styles.subtitle}>{t("subtitle")}</Text>
 
           <View style={styles.audiencePanel}>
-            <Text style={styles.panelLabel}>JE SOUHAITE DES CONSEILS POUR</Text>
+            <Text style={styles.panelLabel}>{t("adviceFor")}</Text>
             <View style={styles.audienceRow}>
               {AUDIENCES.map((item) => {
                 const active = audience === item.value;
@@ -104,7 +108,7 @@ export default function SexualHealthScreen() {
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder="Rechercher : douleur, désir, contraception…"
+              placeholder={t("searchPlaceholder")}
               placeholderTextColor={colors.muted}
               style={styles.searchInput}
             />
@@ -120,7 +124,9 @@ export default function SexualHealthScreen() {
                 onPress={() => setCategory(item)}
                 style={[styles.category, category === item && styles.categoryActive]}
               >
-                <Text style={[styles.categoryText, category === item && styles.categoryTextActive]}>{item}</Text>
+                <Text style={[styles.categoryText, category === item && styles.categoryTextActive]}>
+                  {t(`cat_${item}`)}
+                </Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -130,16 +136,14 @@ export default function SexualHealthScreen() {
               <Ionicons name="heart-circle-outline" size={26} color={colors.paper} />
             </View>
             <View style={styles.featuredCopy}>
-              <Text style={styles.featuredTitle}>Votre confort et votre consentement passent avant tout.</Text>
-              <Text style={styles.featuredText}>
-                La douleur, la peur ou la pression ne sont jamais le prix à payer pour une intimité.
-              </Text>
+              <Text style={styles.featuredTitle}>{t("featuredTitle")}</Text>
+              <Text style={styles.featuredText}>{t("featuredText")}</Text>
             </View>
           </View>
 
           <View style={styles.listHeader}>
             <Text style={styles.listTitle}>{AUDIENCES.find((item) => item.value === audience)?.label}</Text>
-            <Text style={styles.updated}>SOURCES VÉRIFIÉES</Text>
+            <Text style={styles.updated}>{t("verifiedSources")}</Text>
           </View>
           <View style={styles.list}>
             {articles.length ? (
@@ -154,8 +158,8 @@ export default function SexualHealthScreen() {
             ) : (
               <Card style={styles.empty}>
                 <Ionicons name="search-outline" size={24} color={colors.muted} />
-                <Text style={styles.emptyTitle}>Aucun résultat</Text>
-                <Text style={styles.emptyText}>Essayez un autre mot ou affichez toutes les catégories.</Text>
+                <Text style={styles.emptyTitle}>{t("noResults")}</Text>
+                <Text style={styles.emptyText}>{t("noResultsText")}</Text>
               </Card>
             )}
           </View>
@@ -165,21 +169,21 @@ export default function SexualHealthScreen() {
               <Ionicons name="chatbubbles-outline" size={22} color={colors.teal} />
             </View>
             <View style={styles.consultCopy}>
-              <Text style={styles.consultTitle}>Préparer une consultation</Text>
-              <Text style={styles.consultText}>
-                Notez depuis quand le changement existe, ce qui améliore ou aggrave, les médicaments, la douleur, votre
-                ressenti et l’impact sur votre vie. Vous pouvez refuser ou interrompre un examen.
-              </Text>
+              <Text style={styles.consultTitle}>{t("prepareTitle")}</Text>
+              <Text style={styles.consultText}>{t("prepareText")}</Text>
             </View>
           </Card>
 
           <View style={styles.helpCard}>
             <Ionicons name="shield-outline" size={25} color={colors.paper} />
-            <Text style={styles.helpTitle}>Violence, contrainte ou danger ?</Text>
+            <Text style={styles.helpTitle}>{t("helpTitle")}</Text>
             <Text style={styles.helpText}>
-              Vous n’êtes pas responsable. En danger immédiat : {emergency.policeLabel} ou {emergency.medicalLabel} (
-              {emergency.countryLabel}). La {emergency.violenceHelplineLabel} écoute et oriente ; ce n’est pas un numéro
-              d’urgence.
+              {t("helpText", {
+                police: emergency.policeLabel,
+                medical: emergency.medicalLabel,
+                country: emergency.countryLabel,
+                helpline: emergency.violenceHelplineLabel,
+              })}
             </Text>
             <View style={styles.helpActions}>
               <Pressable
@@ -196,15 +200,12 @@ export default function SexualHealthScreen() {
                 style={styles.supportButton}
               >
                 <Ionicons name="call-outline" size={16} color={colors.paper} />
-                <Text style={styles.supportText}>Écoute {emergency.violenceHelpline}</Text>
+                <Text style={styles.supportText}>{t("listen", { number: emergency.violenceHelpline })}</Text>
               </Pressable>
             </View>
           </View>
 
-          <Text style={styles.disclaimer}>
-            Informations générales uniquement. Une douleur intense, un saignement important, un malaise, une agression
-            récente ou une exposition au VIH nécessitent un avis professionnel sans attendre.
-          </Text>
+          <Text style={styles.disclaimer}>{t("disclaimer")}</Text>
         </ScrollView>
       </SafeAreaView>
     </Page>
@@ -228,7 +229,7 @@ function ArticleCard({
             <Ionicons name={article.icon} size={21} color={colors.roseDeep} />
           </View>
           <View style={styles.articleHeading}>
-            <Text style={styles.articleCategory}>{article.category}</Text>
+            <Text style={styles.articleCategory}>{t(`cat_${article.category}`)}</Text>
             <Text style={styles.articleTitle}>{article.title}</Text>
           </View>
           <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={18} color={colors.teal} />
