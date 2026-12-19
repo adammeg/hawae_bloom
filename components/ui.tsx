@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { colors, shadows } from "@/src/theme/colors";
 import { usePreferences } from "@/src/state/preferences-context";
+import { flipIfDirectional } from "@/src/i18n/core";
 import { tComponents as t } from "@/src/i18n/texts/components";
 
 export function Page({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -71,7 +72,7 @@ export function ActionButton({
       style={({ pressed }) => [styles.button, secondary && styles.buttonSecondary, pressed && styles.pressed]}
     >
       <Text style={[styles.buttonText, secondary && styles.buttonTextSecondary]}>{label}</Text>
-      <Ionicons name={icon} size={18} color={secondary ? colors.teal : colors.paper} />
+      <Ionicons name={icon} size={18} color={secondary ? colors.teal : colors.paper} style={flipIfDirectional(icon)} />
     </Pressable>
   );
 }

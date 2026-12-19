@@ -6,6 +6,7 @@ import type { JournalAlert } from "@/src/lib/journals";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import { tJourneys as t } from "@/src/i18n/texts/journeys";
+import { FLIP } from "@/src/i18n/core";
 
 /** Small building blocks shared by the pregnancy, postpartum and menopause journeys. */
 export function Label({ children }: { children: string }) {
@@ -165,7 +166,7 @@ export function AcademyLink({ slug, title }: { slug: string; title: string }) {
       <Card style={styles.link}>
         <Ionicons name="school-outline" size={20} color={colors.teal} />
         <Text style={styles.linkText}>{title}</Text>
-        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.muted} />
       </Card>
     </Pressable>
   );

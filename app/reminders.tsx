@@ -20,6 +20,7 @@ import { useNotifications } from "@/src/state/use-notifications";
 import { colors } from "@/src/theme/colors";
 import type { DailyReminder, ReminderFrequency, ReminderType } from "@/src/types/patient";
 import { tReminders as t } from "@/src/i18n/texts/reminders";
+import { FLIP } from "@/src/i18n/core";
 
 const TYPES: {
   value: ReminderType;
@@ -126,7 +127,7 @@ export default function RemindersScreen() {
             onPress={() => router.back()}
             style={styles.back}
           >
-            <Ionicons name="arrow-back" size={20} color={colors.teal} />
+            <Ionicons name="arrow-back" style={FLIP} size={20} color={colors.teal} />
           </Pressable>
           <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text style={styles.title}>

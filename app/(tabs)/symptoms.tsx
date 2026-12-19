@@ -15,7 +15,7 @@ import { useCycle } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
-import { DATE_LOCALE } from "@/src/i18n/core";
+import { DATE_LOCALE, FLIP } from "@/src/i18n/core";
 import { tSymptoms as t } from "@/src/i18n/texts/symptoms";
 
 const DURATIONS = [t("durationToday"), t("duration2to3"), t("duration4to7"), t("durationWeek")];
@@ -371,7 +371,7 @@ export default function SymptomsScreen() {
                 >
                   <Ionicons name="open-outline" size={16} color={colors.teal} />
                   <Text style={styles.sourceText}>{source.label}</Text>
-                  <Ionicons name="chevron-forward" size={15} color={colors.muted} />
+                  <Ionicons name="chevron-forward" style={FLIP} size={15} color={colors.muted} />
                 </Pressable>
               </View>
             ))}

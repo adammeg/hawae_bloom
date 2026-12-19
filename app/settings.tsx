@@ -11,7 +11,7 @@ import { usePatientData } from "@/src/state/patient-data-context";
 import { useNotifications } from "@/src/state/use-notifications";
 import { usePreferences, type ThemeMode } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
-import { AVAILABLE_LANGUAGES, LANGUAGES, SELECTABLE_LANGUAGES, type Language } from "@/src/i18n/core";
+import { AVAILABLE_LANGUAGES, FLIP, LANGUAGES, SELECTABLE_LANGUAGES, type Language } from "@/src/i18n/core";
 import { tSettings as t } from "@/src/i18n/texts/settings";
 
 const THEMES: { value: ThemeMode; label: string; icon: "sunny-outline" | "moon-outline" | "phone-portrait-outline" }[] =
@@ -54,7 +54,7 @@ export default function SettingsScreen() {
             onPress={() => router.back()}
             style={styles.back}
           >
-            <Ionicons name="arrow-back" size={20} color={colors.teal} />
+            <Ionicons name="arrow-back" style={FLIP} size={20} color={colors.teal} />
           </Pressable>
           <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text style={styles.title}>
@@ -186,7 +186,7 @@ export default function SettingsScreen() {
                 <Text style={styles.toggleTitle}>{t("exportPdf")}</Text>
                 <Text style={styles.toggleText}>{t("exportPdfText")}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+              <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.muted} />
             </Card>
           </Pressable>
         </ScrollView>

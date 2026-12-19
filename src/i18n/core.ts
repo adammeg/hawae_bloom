@@ -124,3 +124,12 @@ export function formatNumber(value: number, options?: Intl.NumberFormatOptions) 
 
 /** Locale for dates (Intl). */
 export const DATE_LOCALE = LANGUAGE === "fr" ? "fr-FR" : LANGUAGE === "en" ? "en-GB" : "ar-TN-u-nu-latn";
+
+/**
+ * Directional icons (back/forward arrows, chevrons) are not mirrored by the
+ * layout: give them this style so they point the right way in Arabic and derja.
+ */
+export const FLIP = IS_RTL ? { transform: [{ scaleX: -1 }] } : undefined;
+
+const DIRECTIONAL_ICONS = new Set(["arrow-back", "arrow-forward", "chevron-back", "chevron-forward"]);
+export const flipIfDirectional = (name: string) => (DIRECTIONAL_ICONS.has(name) ? FLIP : undefined);

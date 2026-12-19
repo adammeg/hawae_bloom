@@ -6,7 +6,7 @@ import { Card, DecorativeBackdrop, DemoNotice, Eyebrow, LoadingView, Page } from
 import { useAuth } from "@/src/state/auth-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { colors } from "@/src/theme/colors";
-import { DATE_LOCALE } from "@/src/i18n/core";
+import { DATE_LOCALE, FLIP } from "@/src/i18n/core";
 import { tConsent as t } from "@/src/i18n/texts/consent";
 
 const ITEMS = [
@@ -46,7 +46,7 @@ export default function ConsentScreen() {
             onPress={() => router.back()}
             style={styles.back}
           >
-            <Ionicons name="arrow-back" size={20} color={colors.teal} />
+            <Ionicons name="arrow-back" style={FLIP} size={20} color={colors.teal} />
           </Pressable>
           <Eyebrow>{t("eyebrow")}</Eyebrow>
           <Text style={styles.title}>

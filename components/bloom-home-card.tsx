@@ -10,6 +10,7 @@ import { useBloom } from "@/src/state/bloom-context";
 import { colors } from "@/src/theme/colors";
 import { tBloom as t } from "@/src/i18n/texts/bloom";
 import { objectName } from "@/src/i18n/texts/catalog";
+import { FLIP } from "@/src/i18n/core";
 
 /**
  * Home screen entry to Bloom: compact garden preview, today's mission,
@@ -34,7 +35,7 @@ export function BloomHomeCard() {
               <Text style={styles.title}>{t("homeIntroTitle")}</Text>
               <Text style={styles.text}>{t("homeIntroText")}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+            <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.muted} />
           </Card>
         </Pressable>
       </View>
@@ -92,7 +93,7 @@ export function BloomHomeCard() {
               </Text>
             ) : null}
           </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+          <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.muted} />
         </Pressable>
 
         {rewardObject && reward ? (
@@ -108,7 +109,7 @@ export function BloomHomeCard() {
 
         <Pressable accessibilityRole="button" onPress={openGarden} style={styles.open}>
           <Text style={styles.openText}>{t("openGarden")}</Text>
-          <Ionicons name="arrow-forward" size={16} color={colors.paper} />
+          <Ionicons name="arrow-forward" style={FLIP} size={16} color={colors.paper} />
         </Pressable>
       </Card>
     </View>

@@ -11,6 +11,7 @@ import { useApiResource } from "@/src/lib/use-api";
 import { useBloom } from "@/src/state/bloom-context";
 import { colors } from "@/src/theme/colors";
 import { tBloom as t } from "@/src/i18n/texts/bloom";
+import { FLIP } from "@/src/i18n/core";
 
 type AcademyItem = { slug: string; title: string; category: MissionCategory; summary: string; status: string };
 
@@ -75,7 +76,7 @@ export default function AcademyScreen() {
                         </Text>
                         {item.status !== "published" ? <Text style={styles.draft}>{t("inReview")}</Text> : null}
                       </View>
-                      <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+                      <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.muted} />
                     </Card>
                   </Pressable>
                 ))}

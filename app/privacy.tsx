@@ -9,7 +9,7 @@ import { useAuth } from "@/src/state/auth-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { useWipeDevice } from "@/src/state/use-wipe-device";
 import { colors } from "@/src/theme/colors";
-import { DATE_LOCALE, LANGUAGE } from "@/src/i18n/core";
+import { DATE_LOCALE, FLIP, LANGUAGE } from "@/src/i18n/core";
 import { POLICY_TEXTS, tPrivacy as t } from "@/src/i18n/texts/privacy";
 
 /**
@@ -66,7 +66,7 @@ export default function PrivacyScreen() {
               onPress={() => (router.canGoBack() ? router.back() : router.replace("/" as Href))}
               style={styles.back}
             >
-              <Ionicons name="arrow-back" size={20} color={colors.teal} />
+              <Ionicons name="arrow-back" style={FLIP} size={20} color={colors.teal} />
             </Pressable>
           ) : null}
           <Eyebrow>{t("eyebrow")}</Eyebrow>

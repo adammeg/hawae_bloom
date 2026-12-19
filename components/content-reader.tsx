@@ -6,7 +6,7 @@ import { DemoNotice, Eyebrow } from "@/components/ui";
 import type { EducationContent } from "@/shared/types";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
-import { DATE_LOCALE } from "@/src/i18n/core";
+import { DATE_LOCALE, FLIP } from "@/src/i18n/core";
 import { tBloom as t } from "@/src/i18n/texts/bloom";
 
 /** Back button + eyebrow + title, shared by the Bloom screens. */
@@ -30,7 +30,7 @@ export function ScreenHeader({
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
           style={styles.back}
         >
-          <Ionicons name="arrow-back" size={20} color={colors.teal} />
+          <Ionicons name="arrow-back" style={FLIP} size={20} color={colors.teal} />
         </Pressable>
         {right}
       </View>

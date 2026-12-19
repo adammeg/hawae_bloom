@@ -18,6 +18,7 @@ import { usePatientData } from "@/src/state/patient-data-context";
 import { useWipeDevice } from "@/src/state/use-wipe-device";
 import { colors } from "@/src/theme/colors";
 import { tProfile as t } from "@/src/i18n/texts/profile";
+import { FLIP } from "@/src/i18n/core";
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
@@ -124,7 +125,7 @@ export default function ProfileScreen() {
               onPress={() => router.back()}
               style={styles.back}
             >
-              <Ionicons name="arrow-back" size={20} color={colors.teal} />
+              <Ionicons name="arrow-back" style={FLIP} size={20} color={colors.teal} />
             </Pressable>
             <BrandMark compact />
           </View>
@@ -405,7 +406,7 @@ function ProfileLink({
         <Text style={styles.profileLinkTitle}>{label}</Text>
         <Text style={styles.profileLinkHint}>{hint}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={17} color={colors.muted} />
+      <Ionicons name="chevron-forward" style={FLIP} size={17} color={colors.muted} />
     </Pressable>
   );
 }

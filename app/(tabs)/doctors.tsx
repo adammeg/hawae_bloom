@@ -6,7 +6,7 @@ import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
 import { listDoctors } from "@/src/data/doctors";
 import type { Doctor } from "@/src/types/content";
 import { colors } from "@/src/theme/colors";
-import { DATE_LOCALE } from "@/src/i18n/core";
+import { DATE_LOCALE, FLIP } from "@/src/i18n/core";
 import { availabilityLabel, tDoctors as t } from "@/src/i18n/texts/doctors";
 
 const FILTERS = ["Tous", "Gynécologie", "Obstétrique", "Fertilité"] as const;
@@ -151,7 +151,7 @@ function DoctorCard({ doctor }: { doctor: Doctor }) {
         style={({ pressed }) => [styles.bookButton, pressed && { opacity: 0.8 }]}
       >
         <Text style={styles.bookText}>{t("viewProfile")}</Text>
-        <Ionicons name="arrow-forward" size={17} color={colors.paper} />
+        <Ionicons name="arrow-forward" style={FLIP} size={17} color={colors.paper} />
       </Pressable>
     </Card>
   );

@@ -14,7 +14,7 @@ import { isReminderDueOn, localDateKey } from "@/src/lib/reminders";
 import { useCycle, type CycleSettings } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { colors } from "@/src/theme/colors";
-import { DATE_LOCALE } from "@/src/i18n/core";
+import { DATE_LOCALE, FLIP } from "@/src/i18n/core";
 import { tHome as t } from "@/src/i18n/texts/home";
 
 export default function HomeScreen() {
@@ -102,7 +102,7 @@ export default function HomeScreen() {
                       · {nextAppointment.clinic}
                     </Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.teal} />
+                  <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.teal} />
                 </Card>
               </Pressable>
             ) : (
@@ -182,7 +182,7 @@ export default function HomeScreen() {
                   onPress={() => router.push("/(tabs)/tips")}
                   style={styles.roundArrow}
                 >
-                  <Ionicons name="arrow-forward" size={17} color={colors.teal} />
+                  <Ionicons name="arrow-forward" style={FLIP} size={17} color={colors.teal} />
                 </Pressable>
               </Card>
             </View>
@@ -283,7 +283,7 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
             style={styles.modeLink}
           >
             <Text style={styles.modeLinkText}>{needsDating ? t("datePregnancy") : t("seeFollowUp")}</Text>
-            <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
+            <Ionicons name="arrow-forward" style={FLIP} size={15} color="#A8E0DA" />
           </Pressable>
         </View>
       </View>
@@ -302,7 +302,7 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
           <Text style={styles.modeText}>{t("pmaText")}</Text>
           <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/tips")} style={styles.modeLink}>
             <Text style={styles.modeLinkText}>{t("seeSteps")}</Text>
-            <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
+            <Ionicons name="arrow-forward" style={FLIP} size={15} color="#A8E0DA" />
           </Pressable>
         </View>
       </View>
@@ -335,7 +335,7 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
             style={styles.modeLink}
           >
             <Text style={styles.modeLinkText}>{t("postpartumLink")}</Text>
-            <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
+            <Ionicons name="arrow-forward" style={FLIP} size={15} color="#A8E0DA" />
           </Pressable>
         </View>
       </View>
@@ -360,7 +360,7 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
         <Text style={styles.modeText}>{t("inDays", { days: daysUntil })}</Text>
         <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/cycle")} style={styles.modeLink}>
           <Text style={styles.modeLinkText}>{t("seeCalendar")}</Text>
-          <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
+          <Ionicons name="arrow-forward" style={FLIP} size={15} color="#A8E0DA" />
         </Pressable>
       </View>
     </View>

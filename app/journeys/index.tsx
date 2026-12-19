@@ -7,6 +7,7 @@ import { Card, DecorativeBackdrop, Page } from "@/components/ui";
 import { useCycle } from "@/src/state/cycle-context";
 import { colors } from "@/src/theme/colors";
 import { tJourneys as t } from "@/src/i18n/texts/journeys";
+import { FLIP } from "@/src/i18n/core";
 
 const JOURNEYS = [
   {
@@ -60,7 +61,7 @@ export default function JourneysScreen() {
                     <Text style={styles.text}>{journey.text}</Text>
                     {current === journey.href ? <Text style={styles.badge}>{t("currentJourney")}</Text> : null}
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+                  <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.muted} />
                 </Card>
               </Pressable>
             ))}

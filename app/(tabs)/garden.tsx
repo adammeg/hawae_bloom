@@ -13,6 +13,7 @@ import { useBloom } from "@/src/state/bloom-context";
 import { collectionName, objectDescription, objectName, zoneName } from "@/src/i18n/texts/catalog";
 import { tGarden as t } from "@/src/i18n/texts/garden";
 import { colors } from "@/src/theme/colors";
+import { FLIP } from "@/src/i18n/core";
 
 type Placing = { kind: "new"; objectSlug: string } | { kind: "move"; itemId: string } | null;
 
@@ -362,7 +363,7 @@ function LinkCard({
           <Text style={styles.linkTitle}>{title}</Text>
           <Text style={styles.linkText}>{text}</Text>
         </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.muted} />
       </Card>
     </Pressable>
   );

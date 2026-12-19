@@ -8,7 +8,7 @@ import { cancelScheduledNotification, scheduleAppointmentReminder } from "@/src/
 import { usePatientData } from "@/src/state/patient-data-context";
 import type { Appointment } from "@/src/types/patient";
 import { colors } from "@/src/theme/colors";
-import { DATE_LOCALE } from "@/src/i18n/core";
+import { DATE_LOCALE, FLIP } from "@/src/i18n/core";
 import { tAppointments as t } from "@/src/i18n/texts/appointments";
 
 const AVAILABLE_SLOTS = [
@@ -132,7 +132,7 @@ export default function AppointmentsScreen() {
                       {slot.specialty} · {formatDate(slotDate(now, slot.days, slot.hour, slot.minute))}
                     </Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.teal} />
+                  <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.teal} />
                 </Pressable>
               ))}
             </View>

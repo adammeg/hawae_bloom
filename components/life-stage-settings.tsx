@@ -17,6 +17,7 @@ import { useBloom } from "@/src/state/bloom-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { colors } from "@/src/theme/colors";
 import { tComponents as t } from "@/src/i18n/texts/components";
+import { FLIP } from "@/src/i18n/core";
 
 export const TOPIC_LABELS = Object.fromEntries(SENSITIVE_TOPICS.map((topic) => [topic, t(`topic_${topic}`)])) as Record<
   SensitiveTopic,
@@ -84,7 +85,7 @@ export function LifeStageSettings() {
         <Card style={styles.linkCard}>
           <Ionicons name="leaf-outline" size={22} color={colors.teal} />
           <Text style={styles.linkText}>{t("stagesActivate")}</Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+          <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.muted} />
         </Card>
       </Pressable>
     );

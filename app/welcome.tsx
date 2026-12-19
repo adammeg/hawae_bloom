@@ -24,6 +24,7 @@ import { useCycle } from "@/src/state/cycle-context";
 import { colors, shadows } from "@/src/theme/colors";
 import type { CareMode } from "@/src/types/content";
 import { tWelcome as t } from "@/src/i18n/texts/welcome";
+import { FLIP } from "@/src/i18n/core";
 
 const DATE_OPTIONS = [
   { offset: 0, label: t("today") },
@@ -238,7 +239,7 @@ export default function WelcomeScreen() {
                       onPress={() => setStep(2)}
                       style={styles.backButton}
                     >
-                      <Ionicons name="arrow-back" size={19} color={colors.teal} />
+                      <Ionicons name="arrow-back" style={FLIP} size={19} color={colors.teal} />
                     </Pressable>
                     <View style={styles.finishButton}>
                       <ActionButton label={t("discover")} icon="sparkles-outline" onPress={finish} />
@@ -263,7 +264,7 @@ function NavigationRow({ onBack, onNext }: { onBack: () => void; onNext: () => v
   return (
     <View style={styles.actionRow}>
       <Pressable accessibilityRole="button" accessibilityLabel={t("back")} onPress={onBack} style={styles.backButton}>
-        <Ionicons name="arrow-back" size={19} color={colors.teal} />
+        <Ionicons name="arrow-back" style={FLIP} size={19} color={colors.teal} />
       </Pressable>
       <View style={styles.finishButton}>
         <ActionButton label={t("continue")} onPress={onNext} />

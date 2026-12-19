@@ -18,6 +18,7 @@ import { formatFrenchInputDate, localDateKey, parseFrenchDate } from "@/src/lib/
 import { useCycle, type CycleSettings } from "@/src/state/cycle-context";
 import { colors } from "@/src/theme/colors";
 import { tCycle as t } from "@/src/i18n/texts/cycle";
+import { FLIP } from "@/src/i18n/core";
 
 const WEEKDAYS = t("weekdays").split(",");
 
@@ -90,7 +91,7 @@ export default function CycleScreen() {
                 onPress={() => moveMonth(-1)}
                 style={styles.navButton}
               >
-                <Ionicons name="chevron-back" size={20} color={colors.teal} />
+                <Ionicons name="chevron-back" style={FLIP} size={20} color={colors.teal} />
               </Pressable>
               <Text style={styles.monthTitle}>{formatMonth(month)}</Text>
               <Pressable
@@ -99,7 +100,7 @@ export default function CycleScreen() {
                 onPress={() => moveMonth(1)}
                 style={styles.navButton}
               >
-                <Ionicons name="chevron-forward" size={20} color={colors.teal} />
+                <Ionicons name="chevron-forward" style={FLIP} size={20} color={colors.teal} />
               </Pressable>
             </View>
 

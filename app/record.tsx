@@ -7,7 +7,7 @@ import { Card, DecorativeBackdrop, Eyebrow, LoadingView, Page } from "@/componen
 import { useAuth } from "@/src/state/auth-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { colors } from "@/src/theme/colors";
-import { DATE_LOCALE } from "@/src/i18n/core";
+import { DATE_LOCALE, FLIP } from "@/src/i18n/core";
 import { tPrivacy as t } from "@/src/i18n/texts/privacy";
 
 export default function RecordScreen() {
@@ -33,7 +33,7 @@ export default function RecordScreen() {
             onPress={() => router.back()}
             style={styles.back}
           >
-            <Ionicons name="arrow-back" size={20} color={colors.teal} />
+            <Ionicons name="arrow-back" style={FLIP} size={20} color={colors.teal} />
           </Pressable>
           <Eyebrow>{t("recordEyebrow")}</Eyebrow>
           <Text style={styles.title}>
