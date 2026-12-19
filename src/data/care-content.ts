@@ -1,6 +1,8 @@
+import { LANGUAGE } from "@/src/i18n/core";
+import { CARE_MODE_TEXTS, TIP_TEXTS } from "@/src/i18n/texts/care-content";
 import type { CareMode, CareTip } from "@/src/types/content";
 
-export const CARE_MODE_CONTENT: Record<
+const CARE_MODE_SOURCE: Record<
   CareMode,
   {
     label: string;
@@ -29,19 +31,18 @@ export const CARE_MODE_CONTENT: Record<
   },
 };
 
-export const CARE_TIPS: CareTip[] = [
+const CARE_TIPS_SOURCE: CareTip[] = [
   {
     id: "cycle-screening",
     mode: "cycle",
     category: "Prévention",
     title: "Dépistage du col de l’utérus",
     summary: "Le rythme dépend de votre âge et de vos antécédents.",
-    body: "En population générale, le dépistage repose sur la cytologie entre 25 et 29 ans, puis sur le test HPV-HR de 30 à 65 ans. Après un résultat négatif, le test HPV-HR est habituellement renouvelé tous les 5 ans. Un professionnel adapte ce calendrier à votre situation.",
+    body: "En Tunisie, le dépistage est conseillé de 25 à 65 ans, par frottis ou par test HPV selon votre âge et ce qui est disponible près de chez vous. Votre médecin, votre sage-femme ou le centre de santé de base adapte ce calendrier à votre situation.",
     icon: "medical",
     featured: true,
-    sourceLabel: "HAS · Dépistage HPV",
-    sourceUrl:
-      "https://www.has-sante.fr/jcms/p_3192618/fr/depistage-du-cancer-du-col-de-l-uterus-le-test-hpv-recommande-chez-les-femmes-de-plus-de-30-ans",
+    sourceLabel: "OMS · Cancer du col de l’utérus",
+    sourceUrl: "https://www.who.int/news-room/fact-sheets/detail/cervical-cancer",
   },
   {
     id: "cycle-hpv",
@@ -49,11 +50,11 @@ export const CARE_TIPS: CareTip[] = [
     category: "Prévention",
     title: "Vaccination HPV et dépistage",
     summary: "La vaccination complète la prévention, sans remplacer le dépistage.",
-    body: "La HAS recommande la vaccination HPV dès 11 ans, avec rattrapage jusqu’à 26 ans révolus. Même vaccinée, une personne concernée poursuit le dépistage recommandé.",
+    body: "En Tunisie, le vaccin HPV fait partie du calendrier national depuis avril 2025 : il est gratuit pour les filles de 12 ans, à l’école ou au centre de santé de base. Même vaccinée, une femme poursuit le dépistage recommandé.",
     icon: "heart",
-    sourceLabel: "HAS · Vaccination HPV",
+    sourceLabel: "La Presse de Tunisie · Vaccination HPV (2025)",
     sourceUrl:
-      "https://www.has-sante.fr/jcms/p_3605077/fr/papillomavirus-hpv-le-rattrapage-vaccinal-recommande-chez-les-femmes-et-les-hommes-jusqu-a-26-ans-revolus",
+      "https://www.lapresse.tn/2025/03/07/tunisie-lancement-de-la-vaccination-gratuite-contre-le-cancer-du-col-de-luterus/",
   },
   {
     id: "cycle-estimates",
@@ -73,7 +74,7 @@ export const CARE_TIPS: CareTip[] = [
     category: "Suivi",
     title: "Première consultation avant la fin du 3e mois",
     summary: "Elle confirme le terme et organise votre programme de suivi.",
-    body: "Cette consultation fait le point sur votre santé, les traitements, les expositions et les examens utiles avec un médecin ou une sage-femme. Les folates sont prescrits jusqu’à 12 semaines selon votre situation.",
+    body: "Cette consultation, au centre de santé de base, chez votre médecin ou votre sage-femme, fait le point sur votre santé, les traitements, les expositions et les examens utiles. L’acide folique est prescrit jusqu’à 12 semaines selon votre situation.",
     icon: "medical",
     featured: true,
     sourceLabel: "Assurance Maladie · Suivi de grossesse",
@@ -85,13 +86,13 @@ export const CARE_TIPS: CareTip[] = [
     mode: "pregnancy",
     trimester: 2,
     category: "Calendrier",
-    title: "Un rendez-vous chaque mois",
-    summary: "Après la première consultation, le suivi devient mensuel à partir du 4e mois.",
-    body: "Le calendrier français prévoit une consultation avant la fin du 3e mois, puis une consultation par mois du 4e mois jusqu’à l’accouchement. Votre équipe peut proposer un suivi plus rapproché.",
+    title: "Des consultations régulières",
+    summary: "Le programme national prévoit au moins 4 consultations prénatales et 3 échographies.",
+    body: "En Tunisie, le programme national de périnatalité prévoit au moins 4 consultations prénatales et une échographie par trimestre. L’OMS recommande au moins 8 contacts. Votre équipe peut proposer un suivi plus rapproché.",
     icon: "medical",
     featured: true,
-    sourceLabel: "Assurance Maladie · Démarches grossesse",
-    sourceUrl: "https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse",
+    sourceLabel: "Ministère de la Santé / UNFPA · Soins essentiels",
+    sourceUrl: "https://tunisia.unfpa.org/sites/default/files/pub-pdf/paniers%20des%20soins%20essentiels.pdf",
   },
   {
     id: "pregnancy-preparation",
@@ -138,7 +139,7 @@ export const CARE_TIPS: CareTip[] = [
     category: "Décision partagée",
     title: "Comprendre avant de consentir",
     summary: "Bénéfices, risques, alternatives, délais et chances de réussite doivent être expliqués.",
-    body: "Posez vos questions et demandez des chiffres adaptés à votre situation. En France, le consentement intervient après l’évaluation médicale, avant l’organisation de la tentative.",
+    body: "Posez vos questions et demandez des chiffres adaptés à votre situation. Le consentement intervient après l’évaluation médicale, avant l’organisation de la tentative.",
     icon: "heart",
     sourceLabel: "Agence de la biomédecine · Parcours AMP",
     sourceUrl:
@@ -150,7 +151,7 @@ export const CARE_TIPS: CareTip[] = [
     category: "Préconception",
     title: "Préparer la grossesse avec l’équipe",
     summary: "Alimentation, tabac, alcool, activité et folates peuvent être abordés avant le traitement.",
-    body: "L’Assurance Maladie conseille une alimentation équilibrée, l’arrêt du tabac, l’absence d’alcool en vue d’une grossesse et une supplémentation en acide folique à discuter avec votre professionnel.",
+    body: "Une alimentation équilibrée, l’arrêt du tabac, l’absence d’alcool en vue d’une grossesse et une supplémentation en acide folique sont à discuter avec votre professionnel.",
     icon: "nutrition",
     sourceLabel: "Assurance Maladie · Parcours infertilité",
     sourceUrl:
@@ -169,8 +170,22 @@ export const CARE_TIPS: CareTip[] = [
   },
 ];
 
+/** Care modes in the interface language (French is the reviewed source). */
+export const CARE_MODE_CONTENT: typeof CARE_MODE_SOURCE =
+  LANGUAGE === "fr" ? CARE_MODE_SOURCE : CARE_MODE_TEXTS[LANGUAGE];
+
+/** Advice tips in the interface language. */
+export const CARE_TIPS: CareTip[] = CARE_TIPS_SOURCE.map((tip) => {
+  if (LANGUAGE === "fr") return tip;
+  const entry = TIP_TEXTS[LANGUAGE][tip.id];
+  return entry ? { ...tip, category: entry[0], title: entry[1], summary: entry[2], body: entry[3] } : tip;
+});
+
 export function tipsForMode(mode: CareMode, trimester: 1 | 2 | 3): CareTip[] {
   return CARE_TIPS.filter(
     (tip) => tip.mode === mode && (mode !== "pregnancy" || tip.trimester === "all" || tip.trimester === trimester),
   );
 }
+
+/** French source, for tests and translations. */
+export { CARE_TIPS_SOURCE };

@@ -22,6 +22,10 @@ export default function HomeScreen() {
   const { data, toggleReminder } = usePatientData();
   const displayName = settings.firstName || t("you");
   const modeContent = CARE_MODE_CONTENT[settings.careMode];
+  // The title is split after its first comma (Latin "," or Arabic "،") to accent the second half.
+  const commaIndex = modeContent.title.search(/[,،]/);
+  const titleStart = commaIndex >= 0 ? modeContent.title.slice(0, commaIndex + 1) : modeContent.title;
+  const titleEnd = commaIndex >= 0 ? modeContent.title.slice(commaIndex + 1).trim() : "";
   const tips = tipsForMode(settings.careMode, settings.pregnancyTrimester);
   const featuredTip = tips.find((tip) => tip.featured) ?? tips[0];
   const now = useNow();
@@ -55,8 +59,9 @@ export default function HomeScreen() {
           <View style={styles.welcome}>
             <Eyebrow>{t("hello", { name: displayName.toUpperCase() })}</Eyebrow>
             <Text style={styles.title}>
-              {modeContent.title.split(",")[0]},{`\n`}
-              <Text style={styles.titleRose}>{modeContent.title.split(",").slice(1).join(",").trim()}</Text>
+              {titleStart}
+              {`\n`}
+              <Text style={styles.titleRose}>{titleEnd}</Text>
             </Text>
             <Text style={styles.subtitle}>{modeContent.subtitle}</Text>
           </View>

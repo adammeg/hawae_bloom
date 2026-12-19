@@ -13,3 +13,13 @@ describe("catalogue translations", () => {
     for (const zone of ZONES) expect(ZONE_TEXTS[language][zone.id]).toBeTruthy();
   });
 });
+
+describe("advice tip translations", () => {
+  it.each(["ar", "en", "aeb"] as const)("covers every tip in %s", (language) => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { CARE_TIPS_SOURCE } = require("@/src/data/care-content") as typeof import("@/src/data/care-content");
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { TIP_TEXTS } = require("../texts/care-content") as typeof import("../texts/care-content");
+    for (const tip of CARE_TIPS_SOURCE) expect(TIP_TEXTS[language][tip.id]?.every(Boolean)).toBe(true);
+  });
+});
