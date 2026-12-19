@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.paper,
   },
-  name: { color: colors.tealDeep, fontSize: 20, fontWeight: "900", letterSpacing: -0.6 },
+  name: { color: colors.ink, fontSize: 20, fontWeight: "900", letterSpacing: -0.6 },
   nameRose: { color: colors.rose },
   caption: { color: colors.muted, fontSize: 12, fontWeight: "800", letterSpacing: 1.4 },
 });

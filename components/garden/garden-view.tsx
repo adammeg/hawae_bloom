@@ -105,6 +105,7 @@ export function GardenView(props: Props) {
               placing={props.placing}
               onSelectItem={props.onSelectItem}
               onSelectCell={props.onSelectCell}
+              preview={props.compact}
             />
           </View>
         )}

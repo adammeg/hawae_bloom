@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     padding: 10,
     borderRadius: 13,
-    backgroundColor: "#FFF1F4",
+    backgroundColor: colors.dangerSoft,
     flexDirection: "row",
     gap: 7,
     alignItems: "center",

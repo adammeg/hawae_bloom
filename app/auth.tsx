@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 9,
     borderRadius: 12,
-    backgroundColor: "#FFF1F4",
+    backgroundColor: colors.dangerSoft,
   },
   errorText: { flex: 1, color: colors.danger, fontSize: 13, lineHeight: 19, fontWeight: "700" },
   submit: {

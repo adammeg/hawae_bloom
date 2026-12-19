@@ -10,7 +10,7 @@ import { EDUCATION_CONTENTS_BY_SLUG } from "@/shared/catalog";
 import { pregnancyWeekGuide } from "@/shared/catalog/pregnancy-weeks";
 import { transitionToPostpartum } from "@/shared/life-stages";
 import { pregnancyLmpError, pregnancyProgress } from "@/src/lib/care-timeline";
-import { addDays, formatShortDate, toIsoDate } from "@/src/lib/dates";
+import { addDays, formatFullDate, toIsoDate } from "@/src/lib/dates";
 import { upsertEntry } from "@/src/lib/journals";
 import { formatFrenchInputDate, localDateKey, parseFrenchDate } from "@/src/lib/reminders";
 import { useBloom } from "@/src/state/bloom-context";
@@ -122,7 +122,7 @@ export default function PregnancyJourneyScreen() {
                 embryonnaire : environ 2 semaines de moins que les semaines d’aménorrhée).
               </Text>
               <Text style={styles.datingText}>
-                Date prévue d’accouchement estimée : {formatShortDate(progress.estimatedDueDate)}.
+                Date prévue d’accouchement estimée : {formatFullDate(progress.estimatedDueDate)}.
               </Text>
               <Text style={styles.source}>
                 {settings.pregnancyDatingSource === "clinician"
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   },
   error: { marginTop: 8, color: colors.danger, fontSize: 13, fontWeight: "700" },
   saved: { marginTop: 8, color: colors.teal, fontSize: 13, fontWeight: "800" },
-  warning: { backgroundColor: "#FFF1F4", gap: 4 },
+  warning: { backgroundColor: colors.dangerSoft, gap: 4 },
   endActions: { gap: 8 },
   endButton: {
     minHeight: 48,

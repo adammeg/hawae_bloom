@@ -27,7 +27,10 @@ export function GardenPlan({
   placing,
   onSelectItem,
   onSelectCell,
+  preview = false,
 }: {
+  /** Read-only thumbnail (inside another button): cells are not buttons. */
+  preview?: boolean;
   garden: GardenState;
   selectedItemId: string | null;
   placing: boolean;
@@ -51,6 +54,32 @@ export function GardenPlan({
                 : open
                   ? `Case libre ${x + 1}-${z + 1}${zone ? `, ${zone.name}` : ""}`
                   : `Zone fermée${zone ? ` : ${zone.name}` : ""}`;
+            const cellStyle = [
+              styles.cell,
+              !open && styles.locked,
+              zone?.id === "pond" && open && styles.water,
+              placing && open && !item && styles.placeable,
+              item?.id === selectedItemId && styles.selected,
+            ];
+            const icon = object ? (
+              <Ionicons
+                name={ICONS[object.kind]}
+                size={13}
+                color={
+                  object.shape.type === "flower"
+                    ? object.shape.petalColor === "#FFFFFF"
+                      ? colors.teal
+                      : object.shape.petalColor
+                    : colors.teal
+                }
+              />
+            ) : null;
+            if (preview)
+              return (
+                <View key={x} style={cellStyle}>
+                  {icon}
+                </View>
+              );
             return (
               <Pressable
                 key={x}
@@ -59,27 +88,9 @@ export function GardenPlan({
                 accessibilityState={{ selected: item?.id === selectedItemId, disabled: !selectable }}
                 disabled={!selectable}
                 onPress={() => (item ? onSelectItem(item.id) : onSelectCell(x, z))}
-                style={[
-                  styles.cell,
-                  !open && styles.locked,
-                  zone?.id === "pond" && open && styles.water,
-                  placing && open && !item && styles.placeable,
-                  item?.id === selectedItemId && styles.selected,
-                ]}
+                style={cellStyle}
               >
-                {object ? (
-                  <Ionicons
-                    name={ICONS[object.kind]}
-                    size={13}
-                    color={
-                      object.shape.type === "flower"
-                        ? object.shape.petalColor === "#FFFFFF"
-                          ? colors.teal
-                          : object.shape.petalColor
-                        : colors.teal
-                    }
-                  />
-                ) : null}
+                {icon}
               </Pressable>
             );
           })}

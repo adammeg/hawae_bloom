@@ -338,7 +338,8 @@ const styles = StyleSheet.create({
   featured: {
     padding: 16,
     borderRadius: 21,
-    backgroundColor: colors.roseDeep,
+    // Fixed deep rose in both themes, so the light text stays readable.
+    backgroundColor: "#A94866",
     flexDirection: "row",
     alignItems: "center",
   },
@@ -351,7 +352,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   featuredCopy: { flex: 1, marginLeft: 12 },
-  featuredTitle: { color: colors.paper, fontSize: 12, lineHeight: 16, fontWeight: "900" },
+  featuredTitle: { color: "#FFFFFF", fontSize: 12, lineHeight: 16, fontWeight: "900" },
   featuredText: { marginTop: 4, color: "#F8DEE5", fontSize: 12, lineHeight: 17 },
   listHeader: {
     marginTop: 23,
@@ -423,7 +424,7 @@ const styles = StyleSheet.create({
   consultTitle: { color: colors.teal, fontSize: 14, fontWeight: "900" },
   consultText: { marginTop: 4, color: colors.inkSoft, fontSize: 12, lineHeight: 17 },
   helpCard: { marginTop: 15, padding: 18, borderRadius: 23, backgroundColor: colors.tealDeep },
-  helpTitle: { marginTop: 10, color: colors.paper, fontSize: 15, fontWeight: "900" },
+  helpTitle: { marginTop: 10, color: "#FFFFFF", fontSize: 15, fontWeight: "900" },
   helpText: { marginTop: 6, color: "#D7E8E5", fontSize: 13, lineHeight: 19 },
   helpActions: { marginTop: 13, flexDirection: "row", gap: 8 },
   emergencyButton: {

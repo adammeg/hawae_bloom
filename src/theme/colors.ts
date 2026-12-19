@@ -18,6 +18,11 @@ const light = {
   muted: "#566B6B",
   border: "#E5ECE9",
   danger: "#AE3A55",
+  /** Background and border of safety boxes: text on them uses ink or danger. */
+  dangerSoft: "#FFF1F4",
+  dangerBorder: "#F0CED5",
+  /** Background of "contact your team" boxes: text on them uses ink. */
+  warningSoft: "#FBF5E7",
   shadow: "#153E3E",
 };
 
@@ -39,6 +44,9 @@ const dark: typeof light = {
   muted: "#8FA8A5",
   border: "#29494A",
   danger: "#FF8FA4",
+  dangerSoft: "#4A2631",
+  dangerBorder: "#7A3A4A",
+  warningSoft: "#3B3320",
   shadow: "#000000",
 };
 

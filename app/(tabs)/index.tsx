@@ -280,7 +280,7 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
             style={styles.modeLink}
           >
             <Text style={styles.modeLinkText}>{needsDating ? "Dater ma grossesse" : "Voir mon suivi"}</Text>
-            <Ionicons name="arrow-forward" size={15} color={colors.tealSoft} />
+            <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
           </Pressable>
         </View>
       </View>
@@ -299,7 +299,7 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
           <Text style={styles.modeText}>Bilan, consentement, tentative et suivi : gardez des repères fiables.</Text>
           <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/tips")} style={styles.modeLink}>
             <Text style={styles.modeLinkText}>Voir les étapes</Text>
-            <Ionicons name="arrow-forward" size={15} color={colors.tealSoft} />
+            <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
           </Pressable>
         </View>
       </View>
@@ -332,7 +332,7 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
             style={styles.modeLink}
           >
             <Text style={styles.modeLinkText}>Mon parcours post-partum</Text>
-            <Ionicons name="arrow-forward" size={15} color={colors.tealSoft} />
+            <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
           </Pressable>
         </View>
       </View>
@@ -359,7 +359,7 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
         </Text>
         <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/cycle")} style={styles.modeLink}>
           <Text style={styles.modeLinkText}>Voir mon calendrier</Text>
-          <Ionicons name="arrow-forward" size={15} color={colors.tealSoft} />
+          <Ionicons name="arrow-forward" size={15} color="#A8E0DA" />
         </Pressable>
       </View>
     </View>
@@ -440,10 +440,10 @@ const styles = StyleSheet.create({
   cycleMeta: { color: colors.inkSoft, fontSize: 12, fontWeight: "700" },
   modeCopy: { flex: 1, paddingLeft: 16 },
   modeLabel: { color: "#BBD2CF", fontSize: 12, fontWeight: "900", letterSpacing: 0.6, lineHeight: 17 },
-  modeTitle: { marginTop: 5, color: colors.paper, fontSize: 20, lineHeight: 24, fontWeight: "900" },
+  modeTitle: { marginTop: 5, color: "#FFFFFF", fontSize: 20, lineHeight: 24, fontWeight: "900" },
   modeText: { marginTop: 6, color: "#D7E8E5", fontSize: 13, lineHeight: 19 },
   modeLink: { marginTop: 12, flexDirection: "row", alignItems: "center", gap: 6 },
-  modeLinkText: { color: colors.tealSoft, fontSize: 13, fontWeight: "900" },
+  modeLinkText: { color: "#A8E0DA", fontSize: 13, fontWeight: "900" },
   section: { marginTop: 27 },
   sectionHeading: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" },
   manageReminders: { marginTop: 3, color: colors.teal, fontSize: 14, fontWeight: "900" },
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0,
   },
   reassuranceCopy: { flex: 1, marginLeft: 12 },
-  reassuranceTitle: { color: colors.tealDeep, fontSize: 12, fontWeight: "900" },
+  reassuranceTitle: { color: colors.teal, fontSize: 12, fontWeight: "900" },
   reassuranceText: { marginTop: 3, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
   lastAction: { marginTop: 15 },
 });

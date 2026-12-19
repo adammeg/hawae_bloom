@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   bookingPanel: { marginTop: 20, padding: 15, borderRadius: 23, backgroundColor: colors.tealDeep },
-  panelTitle: { color: colors.paper, fontSize: 17, fontWeight: "900" },
+  panelTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "900" },
   panelHint: { marginTop: 4, marginBottom: 10, color: "#E3EFED", fontSize: 13, lineHeight: 18 },
   demoNotice: { marginTop: 18 },
   slot: {
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     width: 35,
     height: 35,
     borderRadius: 12,
-    backgroundColor: "#FFF1F4",
+    backgroundColor: colors.dangerSoft,
     alignItems: "center",
     justifyContent: "center",
   },

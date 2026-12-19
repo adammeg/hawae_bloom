@@ -163,12 +163,8 @@ export default function PostpartumJourneyScreen() {
               placeholder="Cicatrice, fatigue, aide reçue, ce qui vous ferait du bien…"
             />
             <PrimaryButton label="Enregistrer" disabled={!ready || !draft.mood} onPress={save} />
-            {saved ? (
-              <>
-                <Text style={styles.saved}>Enregistré sur votre téléphone.</Text>
-                <Alerts alerts={postpartumAlerts(saved)} />
-              </>
-            ) : null}
+            {saved ? <Text style={styles.saved}>Enregistré sur votre téléphone.</Text> : null}
+            <Alerts alerts={postpartumAlerts(draft)} />
           </Card>
 
           <Label>MORAL : VOUS N’ÊTES PAS SEULE</Label>
@@ -258,7 +254,7 @@ const styles = StyleSheet.create({
   saved: { marginTop: 8, color: colors.teal, fontSize: 13, fontWeight: "800" },
   call: { marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: "#9E2F48" },
   callText: { color: "#FFFFFF", fontSize: 14, fontWeight: "900", lineHeight: 20 },
-  warning: { backgroundColor: "#FFF1F4", gap: 4 },
+  warning: { backgroundColor: colors.dangerSoft, gap: 4 },
   link: { marginTop: 18, minHeight: 44, justifyContent: "center" },
   linkText: { color: colors.teal, fontSize: 13, fontWeight: "800", textDecorationLine: "underline" },
 });

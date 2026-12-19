@@ -30,6 +30,12 @@ export function formatShortDate(value: string | Date): string {
   }).format(date);
 }
 
+/** Day, month and year, e.g. "15 juin 2027": for dates that can fall in another year. */
+export function formatFullDate(value: string | Date): string {
+  const date = typeof value === "string" ? fromIsoDate(value) : value;
+  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(date);
+}
+
 export function formatMonth(date: Date): string {
   const text = new Intl.DateTimeFormat("fr-FR", {
     month: "long",

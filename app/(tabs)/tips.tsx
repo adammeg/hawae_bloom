@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   trimesterAutoText: { flex: 1, color: colors.inkSoft, fontSize: 12, lineHeight: 17, fontWeight: "700" },
-  featured: { marginTop: 18, borderRadius: 24, backgroundColor: colors.roseDeep, padding: 19, overflow: "hidden" },
+  featured: { marginTop: 18, borderRadius: 24, backgroundColor: "#A94866", padding: 19, overflow: "hidden" },
   featuredDecor: {
     position: "absolute",
     width: 150,
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   featuredEyebrow: { marginTop: 13, color: "#F5CCD7", fontSize: 12, fontWeight: "900", letterSpacing: 1 },
-  featuredTitle: { marginTop: 6, color: colors.paper, fontSize: 20, lineHeight: 25, fontWeight: "900" },
+  featuredTitle: { marginTop: 6, color: "#FFFFFF", fontSize: 20, lineHeight: 25, fontWeight: "900" },
   featuredText: { marginTop: 8, color: "#F8DEE5", fontSize: 14, lineHeight: 20 },
   listHeader: { marginTop: 24, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   listTitle: { flex: 1, color: colors.ink, fontSize: 17, fontWeight: "900" },
@@ -243,8 +243,8 @@ const styles = StyleSheet.create({
     marginTop: 18,
     flexDirection: "row",
     alignItems: "flex-start",
-    backgroundColor: "#FFF4F5",
-    borderColor: "#F4D5DA",
+    backgroundColor: colors.dangerSoft,
+    borderColor: colors.dangerBorder,
     shadowOpacity: 0,
   },
   urgentIcon: {

@@ -21,13 +21,13 @@ Vérifications passées : typage TypeScript, ESLint, Prettier, tests Jest de l'a
 | Accueil          | Carte « Mon jardin secret », entrée « Mes parcours de vie »                                                                                                                                            | `components/bloom-home-card.tsx`                            |
 | Étapes de vie    | Déclaration par l'utilisatrice dans le profil, sans déduction par l'âge                                                                                                                                | `components/life-stage-settings.tsx`                        |
 | Ménopause        | Phases, journal (bouffées de chaleur, sommeil, humeur, symptômes génito-urinaires, saignements), alertes, résumé 90 jours, export PDF                                                                  | `app/journeys/menopause.tsx`, `src/lib/menopause-report.ts` |
+| Grossesse        | Datation par la DDR ou par la DPA confirmée par l’équipe (prioritaire), SA + jours et âge embryonnaire, repères de la semaine, journal, questions, signes d’alerte, « J’ai accouché » → post-partum    | `app/journeys/pregnancy.tsx`                                |
+| Post-partum      | Semaines depuis la naissance, journal sans jugement sur l’alimentation du bébé, alerte urgente dès la sélection d’un saignement très abondant, ressources dépression du post-partum, bandeau d’accueil | `app/journeys/postpartum.tsx`                               |
 
 ## 2. Fait mais non vérifié de bout en bout
 
 | Élément                  | Ce qui manque                                                                                                                                                                                   |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Parcours grossesse       | Écran écrit et typé (âge gestationnel en SA + jours, âge embryonnaire, datation par la clinicienne prioritaire, « J'ai accouché ») ; pas parcouru dans l'aperçu.                                |
-| Parcours post-partum     | Écran écrit (journal sans jugement sur l'allaitement, alertes, ressources dépression post-partum) ; pas parcouru dans l'aperçu.                                                                 |
 | Partage du PDF ménopause | Le bouton apparaît ; l'impression ou le partage n'ont pas été déclenchés.                                                                                                                       |
 | Application native       | Rien n'a été lancé sur un téléphone Android ou iOS : rendu `expo-gl`, performances de la scène 3D et SQLCipher sont à valider sur appareil.                                                     |
 | Jardin hors ligne        | Les opérations sont appliquées tout de suite et mises en file, puis rejouées sur l’état du serveur en cas de conflit (testé en unitaire) ; la coupure réseau n’a pas été simulée dans l’aperçu. |
@@ -37,8 +37,8 @@ Vérifications passées : typage TypeScript, ESLint, Prettier, tests Jest de l'a
 
 ### Bloquant avant des utilisatrices réelles
 
-1. **Relecture médicale des 52 fiches et des repères de grossesse.** Tous les contenus sont au statut `in_review`, rédigés avec assistance IA. En production, aucun n'est visible tant qu'une `medical_reviewer` ne l'a pas approuvé et publié.
-2. **Déclaration INPDP** et choix d'un hébergeur pour l'API.
+1. **Enregistrer l'approbation médicale.** Les 52 fiches et les repères de grossesse ont été relus par la gynécologue du projet (19/12/2026). L'approbation reste à tracer dans le circuit de relecture (relectrice nommée, date) : tant qu'elle ne l'est pas, les fiches restent au statut `in_review` et invisibles en production.
+2. **Hébergement de l'API** : choisir l'hébergeur (déclaration INPDP faite le 19/12/2026, selon l'équipe).
 3. **Tests sur appareils** Android et iOS, dont un téléphone d'entrée de gamme pour la 3D.
 4. **Réinitialisation du mot de passe.** Il n'existe pas de service d'e-mail. Une utilisatrice qui efface son téléphone via « mot de passe oublié » garde un compte Bloom orphelin sur le serveur. Il faut un parcours de réinitialisation ou de suppression côté serveur.
 

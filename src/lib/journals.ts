@@ -94,7 +94,8 @@ export function upsertEntry<T extends { date: string }>(entries: readonly T[], e
 
 export type JournalAlert = { level: "contact" | "urgent"; message: string };
 
-export function postpartumAlerts(entry: PostpartumEntry): JournalAlert[] {
+/** Works on a draft too, so urgent signs show as soon as they are selected, before saving. */
+export function postpartumAlerts(entry: Partial<PostpartumEntry>): JournalAlert[] {
   const alerts: JournalAlert[] = [];
   if (entry.bleeding === "heavy")
     alerts.push({
@@ -107,7 +108,7 @@ export function postpartumAlerts(entry: PostpartumEntry): JournalAlert[] {
       level: "contact",
       message: "Une douleur forte doit être évaluée rapidement par votre sage-femme ou votre médecin.",
     });
-  if (entry.mood <= 2)
+  if (entry.mood !== undefined && entry.mood <= 2)
     alerts.push({
       level: "contact",
       message:
