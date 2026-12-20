@@ -15,7 +15,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
   {
     title: "Qui est responsable de vos données ?",
     paragraphs: [
-      "L’application HawaeMD Patiente est éditée par [raison sociale, forme juridique, adresse, numéro d’immatriculation]. Contact pour vos données : [adresse e-mail dédiée].",
+      "L’application Hawae Bloom est éditée par [raison sociale, forme juridique, adresse, numéro d’immatriculation]. Contact pour vos données : [adresse e-mail dédiée].",
     ],
   },
   {

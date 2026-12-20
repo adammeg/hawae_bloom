@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { tCommon } from "@/src/i18n/texts/common";
 import { AppState } from "react-native";
 import { GARDEN_OBJECTS_BY_SLUG } from "@/shared/catalog";
 import type { GardenOperation, GardenState } from "@/shared/garden/engine";
@@ -263,7 +264,7 @@ export function BloomProvider({ children }: { children: ReactNode }) {
 
   const link = useCallback(
     async (password: string) => {
-      if (!user) throw new Error("Connectez-vous d'abord à l'application.");
+      if (!user) throw new Error(tCommon("signInFirst"));
       await linkServerAccount({
         email: user.email,
         password,

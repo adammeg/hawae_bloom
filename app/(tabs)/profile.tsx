@@ -11,6 +11,7 @@ import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
 import { deleteServerAccount } from "@/src/lib/api-client";
 import { cycleStats } from "@/src/lib/cycle-history";
 import { formatShortDate } from "@/src/lib/dates";
+import { APP_VERSION } from "@/src/lib/app-version";
 import { latePeriodPromptEnabled } from "@/src/lib/life-transitions";
 import { isMinor, transitionToPregnancy } from "@/shared/life-stages";
 import { tTransitions } from "@/src/i18n/texts/transitions";
@@ -354,7 +355,7 @@ export default function ProfileScreen() {
             </Card>
           ) : null}
 
-          <Text style={styles.version}>{t("version")}</Text>
+          <Text style={styles.version}>{t("version", { version: APP_VERSION })}</Text>
         </ScrollView>
       </SafeAreaView>
     </Page>

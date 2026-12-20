@@ -3,6 +3,7 @@ import { defineTexts } from "../core";
 /** Shared texts: errors from the local account and from the Bloom server. */
 export const tCommon = defineTexts({
   fr: {
+    signInFirst: "Connectez-vous d’abord à l’application.",
     accountExists:
       "Un compte existe déjà sur ce téléphone. Connectez-vous, ou effacez les données de ce téléphone pour créer un nouveau compte.",
     noAccount: "Aucun compte n’existe encore sur ce téléphone.",
@@ -21,6 +22,7 @@ export const tCommon = defineTexts({
     errorServer: "Le service est momentanément indisponible. Réessayez plus tard.",
   },
   ar: {
+    signInFirst: "سجّلي الدخول إلى التطبيق أولًا.",
     accountExists: "يوجد حساب على هذا الهاتف. سجّلي الدخول، أو امسحي بيانات هذا الهاتف لإنشاء حساب جديد.",
     noAccount: "لا يوجد أي حساب على هذا الهاتف بعد.",
     unreadableAccount: "تعذّرت قراءة حسابكِ على هذا الهاتف.",
@@ -38,6 +40,7 @@ export const tCommon = defineTexts({
     errorServer: "الخدمة غير متاحة مؤقتًا. أعيدي المحاولة لاحقًا.",
   },
   en: {
+    signInFirst: "Sign in to the app first.",
     accountExists:
       "An account already exists on this phone. Sign in, or erase the data on this phone to create a new account.",
     noAccount: "There is no account on this phone yet.",
@@ -56,6 +59,7 @@ export const tCommon = defineTexts({
     errorServer: "The service is temporarily unavailable. Try again later.",
   },
   aeb: {
+    signInFirst: "ادخل للتطبيقة قبل.",
     accountExists: "فمّا كونت في التليفون هذا. ادخلي، ولّا افسخي المعلومات اللي فيه باش تعملي كونت جديد.",
     noAccount: "مازال ما فمّا حتى كونت في التليفون هذا.",
     unreadableAccount: "ما نجّمناش نقراو الكونت متاعك في التليفون هذا.",

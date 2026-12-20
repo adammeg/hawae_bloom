@@ -11,6 +11,9 @@ import { usePatientData } from "@/src/state/patient-data-context";
 import { useNotifications } from "@/src/state/use-notifications";
 import { usePreferences, type ThemeMode } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
+import { tMascot } from "@/src/i18n/texts/mascot";
+import { tLock } from "@/src/i18n/texts/lock";
+import { LockSettings } from "@/components/lock-settings";
 import { AVAILABLE_LANGUAGES, FLIP, LANGUAGES, SELECTABLE_LANGUAGES, type Language } from "@/src/i18n/core";
 import { tSettings as t } from "@/src/i18n/texts/settings";
 
@@ -142,6 +145,26 @@ export default function SettingsScreen() {
               ))}
             </View>
           </Card>
+          <Card style={[styles.toggleCard, styles.mascotCard]}>
+            <View style={styles.toggleIcon}>
+              <Ionicons name="happy-outline" size={21} color={colors.roseDeep} />
+            </View>
+            <View style={styles.toggleCopy}>
+              <Text style={styles.toggleTitle}>{tMascot("settingTitle")}</Text>
+              <Text style={styles.toggleText}>{tMascot("settingText")}</Text>
+            </View>
+            <Switch
+              accessibilityLabel={tMascot("settingTitle")}
+              value={preferences.mascotVisible}
+              onValueChange={preferences.setMascotVisible}
+              trackColor={{ false: colors.border, true: colors.tealSoft }}
+              thumbColor={preferences.mascotVisible ? colors.teal : colors.muted}
+            />
+          </Card>
+
+          <Text style={styles.sectionLabel}>{tLock("sectionLabel")}</Text>
+          <LockSettings />
+
           <Text style={styles.sectionLabel}>{t("notifications")}</Text>
           <Card style={styles.toggleCard}>
             <View style={styles.toggleIcon}>
@@ -214,6 +237,7 @@ const styles = StyleSheet.create({
   },
   title: { marginTop: 8, color: colors.ink, fontSize: 29, lineHeight: 35, fontWeight: "900" },
   accent: { color: colors.roseDeep },
+  mascotCard: { marginTop: 12 },
   sectionLabel: {
     marginTop: 23,
     marginBottom: 9,

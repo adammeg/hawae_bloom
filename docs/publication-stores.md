@@ -1,44 +1,85 @@
-# Publication sur l'App Store et Google Play — liste de contrôle
+# Publication sur l'App Store et Google Play
 
-État au 19/12/2026. ✅ fait dans le code · ⬜ à faire par l'équipe.
+État au 20/12/2026. ✅ fait dans le code · ⬜ à faire par l'équipe (comptes, paiements, signatures : je ne peux pas les faire à votre place).
 
-## Avant toute soumission
+## 1. Ce qui est prêt dans le code
 
-- ⬜ **Relecture médicale** par une gynécologue exerçant en Tunisie : contenus, signes d'alerte du journal (`src/data/symptoms.ts`), seuils d'alerte des mesures (`src/lib/measurement-alerts.ts`), facteurs de conversion (`src/lib/lab-units.ts`), numéros d'urgence (`src/data/emergency-numbers.ts`).
-- ⬜ **Relecture juridique** de la politique de confidentialité (`src/data/privacy-policy.ts`) et complétion des champs entre crochets (raison sociale, contact). Toute modification importante : changer `PRIVACY_POLICY_VERSION` pour redemander l'accord.
-- ⬜ **Déclaration INPDP** (Tunisie, loi organique n° 2004-63) : le traitement de données de santé est soumis à autorisation préalable.
-- ⬜ **Qualification réglementaire** : le journal oriente vers les urgences selon les symptômes. Selon les marchés visés et la façon dont l'app est présentée, il peut s'agir d'un dispositif médical logiciel (classe IIa en Europe). À trancher avant toute communication.
-- ⬜ Héberger la politique de confidentialité à une **URL publique** (exigée par les deux stores).
-- ⬜ Tester un **build de développement** sur iPhone et Android : base chiffrée, migration depuis la version 0.1, notifications écran verrouillé, export PDF.
+- ✅ **Nom** : Hawae Bloom, version 1.0.0 (`app.json`). Identifiants techniques inchangés : `com.hawaemd.patient` (iOS et Android). Ils ne pourront plus changer après la première publication : à confirmer avant le premier envoi.
+- ✅ **Icônes** générées depuis le logo :
+  - icône iOS 1024 × 1024 sans transparence ;
+  - icône adaptative Android, avec sa couche monochrome pour les icônes à thème ;
+  - favicon web.
+- ✅ **Écran de démarrage** : le logo sur fond crème (clair) ou vert nuit (sombre), puis une courte introduction animée de la mascotte, que l'on peut passer d'un toucher.
+- ✅ **Verrouillage** par code à 4 chiffres et Face ID ou empreinte (`expo-local-authentication`, texte d'autorisation Face ID en français). Le contenu est masqué dans le sélecteur d'apps.
+- ✅ **Manifeste de confidentialité iOS** (`ios.privacyManifests`) : aucun pistage ; prénom, e-mail et contenu du jardin collectés pour le fonctionnement de l'app ; raisons d'accès aux API système déclarées.
+- ✅ **Suppression du compte** dans l'app (Profil), sur le téléphone et sur le serveur : exigence Apple 5.1.1(v) et Google.
+- ✅ **Pages publiques** prêtes à héberger (`site/`, régénérées par `server/node_modules/.bin/tsx scripts/build-legal-pages.ts`) :
+  - `privacy.html` : la politique de confidentialité ;
+  - `delete-account.html` : la page de suppression de compte que Google exige.
+- ✅ **Builds EAS** (`eas.json`) :
+  - production en `app-bundle` pour Google Play, numéros de build incrémentés automatiquement ;
+  - envoi vers Google Play en piste de test interne, à l'état de brouillon.
+- ✅ **Permissions minimales** : notifications, demandées quand la patiente active un rappel, et biométrie. La sauvegarde Android est désactivée (`allowBackup: false`).
+- ✅ `expo-doctor` : 21 vérifications sur 21.
 
-## Fait dans l'application
+## 2. Ce que vous devez faire, dans l'ordre
 
-- ✅ Icône, icône adaptative Android (avec couche monochrome), écran de démarrage clair et sombre (`assets/images`, générés depuis le logo — à remplacer par les fichiers du graphiste si besoin).
-- ✅ Suppression du compte et de toutes les données dans l'app (Profil › Supprimer mon compte et mes données) — exigence Apple 5.1.1(v).
-- ✅ Consentement explicite à la politique à l'inscription, et pour les comptes existants à la prochaine ouverture.
-- ✅ Données de santé chiffrées sur l'appareil (SQLCipher), aucune donnée envoyée à un serveur.
-- ✅ Aucune permission inutile (la permission Photos, jamais utilisée, a été retirée).
-- ✅ Sauvegarde Android désactivée (`allowBackup: false`) : la clé du Keystore n'étant pas sauvegardée, une base restaurée sur un autre téléphone serait illisible.
-- ✅ iPhone uniquement (`supportsTablet: false`) tant que l'interface n'est pas adaptée aux tablettes.
-- ✅ Profils de build EAS (`eas.json`).
+1. ⬜ **Comptes développeur** :
+   - Apple Developer Program : 99 $ par an ;
+   - Google Play Console : 25 $ une fois.
 
-## App Store Connect — « Confidentialité de l'app »
+   Pour un compte au nom d'une société, Apple demande un numéro D-U-N-S (gratuit, quelques jours d'attente). Google exige une vérification d'identité, et pour un compte personnel récent, un test fermé de 14 jours avec 12 testeurs avant la production.
 
-Tant que l'app ne communique avec aucun serveur, les données restent sur l'appareil : Apple ne les considère pas comme « collectées ». Réponse : **Données non collectées**. À revoir dès la connexion à l'API HawaeMD (Santé et forme, Coordonnées, Identifiants, liées à l'identité, non utilisées pour le suivi publicitaire).
+2. ⬜ **Compte Expo** (gratuit), puis dans un terminal : `npx eas-cli login`, puis `npx eas-cli init` pour relier le projet.
+3. ⬜ **Serveur en production.**
+   - Le jardin et les missions ont besoin du serveur Hawae Bloom (`server/`, voir `docs/secret-garden/02-api-et-deploiement.md`), hébergé avec une adresse HTTPS.
+   - Renseignez-la dans EAS : `npx eas-cli env:create --name EXPO_PUBLIC_API_URL --value https://… --environment production`.
+   - Sans serveur, Apple refusera l'app : le jardin ne fonctionnerait pas pendant la revue.
+4. ⬜ **Héberger `site/`** à une adresse publique, par exemple avec GitHub Pages ou le site de la clinique. Remplissez d'abord les champs entre crochets :
+   - l'éditeur de l'app ;
+   - l'adresse e-mail de contact.
+5. ⬜ **Premier build de test** :
+   - commande : `npx eas-cli build --profile preview --platform android`, ou `--profile development` pour l'iPhone ;
+   - installez-le sur vos téléphones et vérifiez la base chiffrée, les notifications, le PDF, le verrouillage et la fluidité du jardin.
+6. ⬜ **Captures d'écran** sur le build de test :
+   - iPhone 6,9 pouces (1320 × 2868) ;
+   - téléphone Android (au moins 1080 × 1920) ;
+   - écrans conseillés : accueil, grossesse, jardin, journal des symptômes, verrouillage.
+7. ⬜ **Builds de production** : `npx eas-cli build --profile production --platform all`, puis l'envoi avec `npx eas-cli submit --platform ios` et `--platform android`.
 
-- Catégorie : Médecine ou Santé et forme.
-- Classification d'âge : contenus médicaux et sexualité (onglet Sexologie) — répondre en conséquence (probablement 17+).
-- Notes de révision : expliquer que la messagerie, la prise de RDV et le partage sont des démonstrations clairement signalées dans l'app, et fournir un compte de test.
+## 3. Réponses aux questionnaires des stores
 
-## Google Play — « Sécurité des données »
+### App Store Connect
 
-- Collecte : **aucune donnée collectée ni partagée** tant qu'aucun serveur n'est utilisé (même raisonnement). À revoir avec l'API.
-- Formulaire **Applications de santé** (obligatoire) : déclarer les fonctionnalités (suivi du cycle, grossesse, PMA, symptômes, rappels de médicaments).
-- Permission notifications (Android 13+) : demandée au moment où la patiente active les rappels.
-- Public cible : adultes.
+- **Catégorie :** Santé et forme. « Médecine » attire un examen plus strict et suppose une qualification de dispositif médical.
+- **Confidentialité de l'app :**
+  - données collectées : coordonnées (e-mail, prénom) et contenu utilisateur (jardin, missions), liées à l'identité, pour le fonctionnement de l'app ;
+  - aucun pistage ;
+  - données de santé non collectées : elles restent sur le téléphone.
+- **Classification d'âge :** informations médicales, et thèmes de sexualité à titre éducatif (rubrique Intimité). Il faut répondre honnêtement ; le résultat attendu est 17+.
+- **Chiffrement (export) :**
+  - l'app chiffre ses données avec SQLCipher ; répondez que l'app utilise du chiffrement, par des algorithmes standards, pour protéger les données de l'utilisatrice ;
+  - selon la réponse, Apple peut demander un document ;
+  - pour la France, une déclaration ANSSI peut être exigée.
+- **Notes pour la revue :**
+  - la messagerie et la prise de rendez-vous sont des démonstrations signalées dans l'app ;
+  - le compte se crée dans l'app ;
+  - indiquez un compte de test côté serveur ;
+  - précisez que l'app ne remplace pas un avis médical.
 
-## Points techniques restants
+### Google Play
 
-- ⬜ Passage au SDK Expo 57 vérifié sur appareil (correction d'une régression mémoire du moteur Hermes dans le SDK 56).
-- ⬜ Mode sombre : quelques couleurs codées en dur ne suivent pas le thème sombre.
-- ⬜ Traductions arabe et anglaise complètes et relues (l'app est en français uniquement pour l'instant).
+- **Sécurité des données :**
+  - e-mail, prénom et activité dans l'app (jardin, missions) sont collectés et chiffrés en transit ;
+  - rien n'est partagé avec des tiers ;
+  - la suppression est possible dans l'app et par la page `delete-account.html` ;
+  - les données de santé ne sont pas collectées : elles restent sur l'appareil.
+- **Formulaire « Applications de santé »** : suivi du cycle, grossesse, PMA, ménopause, symptômes, mesures, rappels.
+- **Public cible :** 18 ans et plus. L'onglet Adolescence existe, mais un public mineur déclencherait les règles « Familles ».
+- **Classification du contenu (IARC) :** répondre au questionnaire (informations médicales, sexualité éducative).
+
+## 4. Hors code, à trancher avant le lancement public
+
+- ⬜ **Qualification réglementaire.** Le journal des symptômes oriente vers les urgences : selon les marchés et la présentation, cela peut relever du dispositif médical logiciel (classe IIa en Europe).
+- ⬜ **Relecture médicale** des fiches et des traductions dans le panneau admin, puis ouverture des langues (`SELECTABLE_LANGUAGES` dans `src/i18n/core.ts`).
+- ⬜ **Fiches des stores** : textes prêts dans `docs/store-listing.md`.

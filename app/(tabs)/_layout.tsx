@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Redirect, Tabs, type Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
+import { MascotCompanion } from "@/components/mascot";
 import { LoadingView } from "@/components/ui";
 import { useAuth } from "@/src/state/auth-context";
 import { useCycle } from "@/src/state/cycle-context";
@@ -34,41 +35,45 @@ export default function TabsLayout() {
   if (!cycle.settings.onboardingComplete) return <Redirect href="/welcome" />;
 
   return (
-    <Tabs
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarShowLabel: true,
-        tabBarHideOnKeyboard: true,
-        tabBarActiveTintColor: colors.teal,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: styles.label,
-        tabBarStyle: [styles.bar, resolvedTheme === "dark" && styles.barDark],
-        tabBarIcon: ({ color, focused }) => {
-          const pair = icons[route.name as keyof typeof icons] ?? icons.index;
-          return (
-            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
-              <Ionicons name={pair[focused ? 1 : 0]} size={20} color={focused ? colors.teal : color} />
-            </View>
-          );
-        },
-      })}
-    >
-      <Tabs.Screen name="index" options={{ title: tTabs("home") }} />
-      <Tabs.Screen name="cycle" options={{ title: tTabs("followUp") }} />
-      <Tabs.Screen name="symptoms" options={{ title: tTabs("journal") }} />
-      <Tabs.Screen name="garden" options={{ title: tTabs("garden") }} />
-      <Tabs.Screen name="appointments" options={{ title: tTabs("appointments") }} />
-      {/* The (demonstration) messaging stays reachable from the home screen and the profile. */}
-      <Tabs.Screen name="messages" options={{ href: null }} />
-      <Tabs.Screen name="sexual-health" options={{ title: tTabs("sexology") }} />
-      <Tabs.Screen name="doctors" options={{ href: null }} />
-      <Tabs.Screen name="tips" options={{ href: null }} />
-      <Tabs.Screen name="profile" options={{ href: null }} />
-    </Tabs>
+    <View style={styles.root}>
+      <Tabs
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarShowLabel: true,
+          tabBarHideOnKeyboard: true,
+          tabBarActiveTintColor: colors.teal,
+          tabBarInactiveTintColor: colors.muted,
+          tabBarLabelStyle: styles.label,
+          tabBarStyle: [styles.bar, resolvedTheme === "dark" && styles.barDark],
+          tabBarIcon: ({ color, focused }) => {
+            const pair = icons[route.name as keyof typeof icons] ?? icons.index;
+            return (
+              <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+                <Ionicons name={pair[focused ? 1 : 0]} size={20} color={focused ? colors.teal : color} />
+              </View>
+            );
+          },
+        })}
+      >
+        <Tabs.Screen name="index" options={{ title: tTabs("home") }} />
+        <Tabs.Screen name="cycle" options={{ title: tTabs("followUp") }} />
+        <Tabs.Screen name="symptoms" options={{ title: tTabs("journal") }} />
+        <Tabs.Screen name="garden" options={{ title: tTabs("garden") }} />
+        <Tabs.Screen name="appointments" options={{ title: tTabs("appointments") }} />
+        {/* The (demonstration) messaging stays reachable from the home screen and the profile. */}
+        <Tabs.Screen name="messages" options={{ href: null }} />
+        <Tabs.Screen name="sexual-health" options={{ title: tTabs("sexology") }} />
+        <Tabs.Screen name="doctors" options={{ href: null }} />
+        <Tabs.Screen name="tips" options={{ href: null }} />
+        <Tabs.Screen name="profile" options={{ href: null }} />
+      </Tabs>
+      <MascotCompanion />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   bar: {
     height: 74,
     paddingTop: 8,

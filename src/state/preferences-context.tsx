@@ -35,6 +35,9 @@ type PreferencesContextValue = {
   emergencyCountry: EmergencyCountry;
   emergency: EmergencyNumbers;
   setEmergencyCountry: (country: EmergencyCountry) => void;
+  /** The mascot companion on the main screens (can be hidden for discretion). */
+  mascotVisible: boolean;
+  setMascotVisible: (visible: boolean) => void;
 };
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
@@ -46,13 +49,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     defaultEmergencyCountry(getLocales()[0]?.regionCode),
   );
   const [hydrated, setHydrated] = useState(false);
+  const [mascotVisible, setMascotVisible] = useState(true);
   const [languageChoice, setLanguageChoice] = useState<Language | "system">(() => storedLanguage() ?? "system");
 
   useEffect(() => {
     getLocalValue(PREFERENCES_STORAGE_KEY)
       .then((raw) => {
         if (raw) {
-          const stored = JSON.parse(raw) as { theme?: ThemeMode; emergencyCountry?: unknown };
+          const stored = JSON.parse(raw) as { theme?: ThemeMode; emergencyCountry?: unknown; mascotVisible?: unknown };
+          if (stored.mascotVisible === false) setMascotVisible(false);
           if (stored.theme === "light" || stored.theme === "dark" || stored.theme === "system")
             setThemeState(stored.theme);
           if (isEmergencyCountry(stored.emergencyCountry)) setEmergencyCountry(stored.emergencyCountry);
@@ -70,9 +75,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     if (hydrated)
       setLocalValue(
         PREFERENCES_STORAGE_KEY,
-        JSON.stringify({ language: languageChoice, theme, emergencyCountry }),
+        JSON.stringify({ language: languageChoice, theme, emergencyCountry, mascotVisible }),
       ).then(clearWriteFailure, reportWriteFailure);
-  }, [hydrated, languageChoice, theme, emergencyCountry]);
+  }, [hydrated, languageChoice, theme, emergencyCountry, mascotVisible]);
 
   useEffect(() => {
     // Reading direction of the startup language (right-to-left for Arabic and derja).
@@ -89,7 +94,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setThemeState(value);
       await setLocalValue(
         PREFERENCES_STORAGE_KEY,
-        JSON.stringify({ language: languageChoice, theme: value, emergencyCountry }),
+        JSON.stringify({ language: languageChoice, theme: value, emergencyCountry, mascotVisible }),
       );
       if (Platform.OS === "web" && typeof window !== "undefined") {
         window.location.reload();
@@ -103,14 +108,17 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       // are built at launch: the new theme is applied at the next start.
       return "next-launch";
     },
-    [theme, emergencyCountry, languageChoice],
+    [theme, emergencyCountry, languageChoice, mascotVisible],
   );
 
   const setLanguage = useCallback(
     async (value: Language | "system"): Promise<ThemeChangeResult> => {
       if (value === languageChoice) return "applied";
       setLanguageChoice(value);
-      await setLocalValue(PREFERENCES_STORAGE_KEY, JSON.stringify({ language: value, theme, emergencyCountry }));
+      await setLocalValue(
+        PREFERENCES_STORAGE_KEY,
+        JSON.stringify({ language: value, theme, emergencyCountry, mascotVisible }),
+      );
       if (Platform.OS === "web" && typeof window !== "undefined") {
         window.location.reload();
         return "applied";
@@ -121,7 +129,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       }
       return "next-launch";
     },
-    [languageChoice, theme, emergencyCountry],
+    [languageChoice, theme, emergencyCountry, mascotVisible],
   );
 
   const resolvedTheme = theme === "system" ? (systemScheme === "dark" ? "dark" : "light") : theme;
@@ -136,11 +144,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       isRTL: IS_RTL,
       hydrated,
       setTheme,
+      mascotVisible,
+      setMascotVisible,
       emergencyCountry,
       emergency,
       setEmergencyCountry,
     }),
-    [languageChoice, setLanguage, theme, resolvedTheme, hydrated, setTheme, emergencyCountry, emergency],
+    [languageChoice, setLanguage, theme, resolvedTheme, hydrated, setTheme, emergencyCountry, emergency, mascotVisible],
   );
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
 }

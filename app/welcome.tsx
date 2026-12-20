@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BrandMark } from "@/components/brand";
+import { BrandLogo, BrandMark } from "@/components/brand";
 import { CareModeSelector } from "@/components/care-mode-selector";
 import { ActionButton, DecorativeBackdrop, LoadingView, Page } from "@/components/ui";
 import { addDays, formatShortDate, toIsoDate } from "@/src/lib/dates";
@@ -88,15 +88,15 @@ export default function WelcomeScreen() {
               </View>
             </View>
 
-            <View style={styles.heroMark}>
-              <View style={styles.heroRing}>
-                <Ionicons
-                  name={step === 1 ? "heart" : step === 2 ? "options" : "sparkles"}
-                  size={33}
-                  color={colors.roseDeep}
-                />
+            {step === 1 ? (
+              <BrandLogo size={190} />
+            ) : (
+              <View style={styles.heroMark}>
+                <View style={styles.heroRing}>
+                  <Ionicons name={step === 2 ? "options" : "sparkles"} size={33} color={colors.roseDeep} />
+                </View>
               </View>
-            </View>
+            )}
 
             <View style={styles.panel}>
               {step === 1 ? (

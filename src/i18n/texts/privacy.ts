@@ -149,7 +149,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
     {
       title: "من المسؤول عن بياناتكِ؟",
       paragraphs: [
-        "يُصدر تطبيق HawaeMD للمريضات من قِبل [الاسم التجاري، الشكل القانوني، العنوان، رقم التسجيل]. للتواصل بشأن بياناتكِ: [بريد إلكتروني مخصّص].",
+        "يُصدر تطبيق Hawae Bloom من قِبل [الاسم التجاري، الشكل القانوني، العنوان، رقم التسجيل]. للتواصل بشأن بياناتكِ: [بريد إلكتروني مخصّص].",
       ],
     },
     {
@@ -204,7 +204,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
     {
       title: "Who is responsible for your data?",
       paragraphs: [
-        "The HawaeMD Patient app is published by [company name, legal form, address, registration number]. Contact for your data: [dedicated email address].",
+        "The Hawae Bloom app is published by [company name, legal form, address, registration number]. Contact for your data: [dedicated email address].",
       ],
     },
     {
@@ -261,7 +261,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
     {
       title: "شكون المسؤول على المعلومات متاعك؟",
       paragraphs: [
-        "تطبيقة HawaeMD للمريضات تصدرها [الاسم التجاري، الشكل القانوني، العنوان، رقم التسجيل]. باش تتّصل على المعلومات متاعك: [إيمايل مخصّص].",
+        "تطبيقة Hawae Bloom تصدرها [الاسم التجاري، الشكل القانوني، العنوان، رقم التسجيل]. باش تتّصل على المعلومات متاعك: [إيمايل مخصّص].",
       ],
     },
     {

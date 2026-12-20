@@ -14,7 +14,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BrandMark } from "@/components/brand";
+import { BrandLogo, BrandMark } from "@/components/brand";
 import { DecorativeBackdrop, LoadingView, Page } from "@/components/ui";
 import { useAuth } from "@/src/state/auth-context";
 import { PRIVACY_POLICY_VERSION } from "@/src/data/privacy-policy";
@@ -152,9 +152,7 @@ export default function AuthScreen() {
               </View>
             </View>
 
-            <View style={styles.heroIcon}>
-              <Ionicons name="heart" size={31} color={colors.roseDeep} />
-            </View>
+            <BrandLogo size={170} />
 
             <View style={styles.panel}>
               <Text style={styles.eyebrow}>{t("eyebrow")}</Text>

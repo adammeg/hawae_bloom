@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { clearLockConfig } from "@/src/lib/app-lock";
 import { clearScheduledNotifications } from "@/src/lib/notifications";
 import { useAuth } from "@/src/state/auth-context";
 import { useCycle } from "@/src/state/cycle-context";
@@ -15,7 +16,7 @@ export function useWipeDevice(): () => Promise<void> {
 
   return useCallback(async () => {
     await clearScheduledNotifications().catch(() => undefined);
-    await Promise.all([reset(), resetPatientData()]);
+    await Promise.all([reset(), resetPatientData(), clearLockConfig().catch(() => undefined)]);
     await deleteAccount();
   }, [deleteAccount, reset, resetPatientData]);
 }

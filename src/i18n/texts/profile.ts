@@ -65,7 +65,7 @@ export const tProfile = defineTexts({
     deleteServerText:
       "Votre compte en ligne (jardin, missions, récompenses) et toutes les données de santé de ce téléphone seront supprimés. Cette action est irréversible. Confirmez avec votre mot de passe.",
     password: "Mot de passe",
-    version: "HawaeMD Patiente · version 0.1",
+    version: "Hawae Bloom · version {version}",
     decrease: "Diminuer : {label}",
     increase: "Augmenter : {label}",
   },
@@ -129,7 +129,7 @@ export const tProfile = defineTexts({
     deleteServerText:
       "سيُحذف حسابكِ على الإنترنت (الحديقة، المهام، المكافآت) وكل البيانات الصحية على هذا الهاتف. لا يمكن التراجع عن ذلك. أكّدي بكلمة المرور.",
     password: "كلمة المرور",
-    version: "HawaeMD للمريضات · النسخة 0.1",
+    version: "Hawae Bloom · النسخة {version}",
     decrease: "إنقاص: {label}",
     increase: "زيادة: {label}",
   },
@@ -196,7 +196,7 @@ export const tProfile = defineTexts({
     deleteServerText:
       "Your online account (garden, missions, rewards) and all health data on this phone will be deleted. This cannot be undone. Confirm with your password.",
     password: "Password",
-    version: "HawaeMD Patient · version 0.1",
+    version: "Hawae Bloom · version {version}",
     decrease: "Decrease: {label}",
     increase: "Increase: {label}",
   },
@@ -260,7 +260,7 @@ export const tProfile = defineTexts({
     deleteServerText:
       "الكونت متاعك على الإنترنت (الجنينة، المهمات، الهدايا) وكل المعلومات الصحّية في التليفون هذا باش يتفسخو. ما تنجّمش ترجّعهم. أكّدي بكلمة السرّ.",
     password: "كلمة السرّ",
-    version: "HawaeMD للمريضات · النسخة 0.1",
+    version: "Hawae Bloom · النسخة {version}",
     decrease: "نقّص: {label}",
     increase: "زيد: {label}",
   },
