@@ -37,7 +37,8 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
     toWeek: 11,
     development: "L'embryon devient fœtus vers 10 SA (environ 8 semaines de développement). Les membres se dessinent.",
     forYou: "Les nausées sont souvent à leur maximum. Hydratez-vous et fractionnez les repas.",
-    followUp: "Première consultation, bilan sanguin et préparation de l'échographie du premier trimestre.",
+    followUp:
+      "Première consultation et bilan sanguin. Programmez l'échographie du premier trimestre : elle se fait entre 11 SA et 13 SA + 6 jours.",
     references: [REF.acogMonthToMonth, REF.hasPregnancyFollowUp],
   },
   {
@@ -46,7 +47,7 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
     development: "Le fœtus mesure quelques centimètres et bouge déjà, sans que vous le sentiez encore.",
     forYou: "Les nausées s'atténuent souvent. L'énergie revient pour beaucoup de femmes.",
     followUp:
-      "Échographie du premier trimestre (généralement entre 11 et 14 SA) : elle précise la datation de la grossesse. Un dépistage peut vous être proposé et expliqué.",
+      "Échographie du premier trimestre, entre 11 SA et 13 SA + 6 jours, si elle n'est pas encore faite : elle précise la datation de la grossesse. Un dépistage peut vous être proposé et expliqué.",
     references: [REF.hasPregnancyFollowUp, REF.niceAntenatal],
   },
   {
@@ -135,7 +136,7 @@ export function pregnancyGuideContent(base: Pick<EducationContent, "author" | "r
   return {
     slug: PREGNANCY_GUIDE_SLUG,
     // Bump at every change of the guide text: a new version goes back to medical review.
-    version: 2,
+    version: 3,
     title: "Guide de grossesse semaine par semaine",
     category: "pregnancy",
     targetPopulation: "Femmes enceintes : repères affichés dans le parcours grossesse, selon l'âge gestationnel",

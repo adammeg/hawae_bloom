@@ -4,12 +4,15 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BloomHomeCard } from "@/components/bloom-home-card";
 import { BrandMark } from "@/components/brand";
+import { TransitionCards } from "@/components/transition-cards";
 import { ActionButton, Card, DecorativeBackdrop, Eyebrow, IconBadge, Page, SectionTitle } from "@/components/ui";
 import { CARE_MODE_CONTENT, tipsForMode } from "@/src/data/care-content";
 import { daysBetween, formatShortDate, fromIsoDate, getNextPeriodStart } from "@/src/lib/dates";
 import { upcomingAppointments, useNow } from "@/src/lib/appointments";
 import { pregnancyProgress } from "@/src/lib/care-timeline";
 import { predictionCycleLength } from "@/src/lib/cycle-history";
+import { periodDelay, predictionsPausedSince } from "@/src/lib/life-transitions";
+import { tTransitions } from "@/src/i18n/texts/transitions";
 import { isReminderDueOn, localDateKey } from "@/src/lib/reminders";
 import { useCycle, type CycleSettings } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
@@ -78,6 +81,7 @@ export default function HomeScreen() {
           </View>
 
           <ModeHero settings={settings} />
+          <TransitionCards />
 
           <BloomHomeCard />
 
@@ -342,7 +346,49 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
     );
   }
 
+  // After a pregnancy that did not end in a birth, wait for a new period before predicting anything.
+  if (settings.pregnancyEndedAt && predictionsPausedSince(settings)) {
+    return (
+      <View style={styles.modeHero}>
+        <View style={styles.modeIcon}>
+          <Ionicons name="calendar-outline" size={36} color={colors.roseDeep} />
+        </View>
+        <View style={styles.modeCopy}>
+          <Text style={styles.modeLabel}>{tTransitions("pausedLabel")}</Text>
+          <Text style={styles.modeTitle}>{tTransitions("pausedTitle")}</Text>
+          <Text style={styles.modeText}>{tTransitions("pausedText")}</Text>
+          <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/cycle")} style={styles.modeLink}>
+            <Text style={styles.modeLinkText}>{tTransitions("pausedLink")}</Text>
+            <Ionicons name="arrow-forward" style={FLIP} size={15} color="#A8E0DA" />
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
   const cycleLength = predictionCycleLength(settings);
+  // A late period is shown as late: the cycle day is never wrapped into a new cycle.
+  const delay = periodDelay(settings);
+  if (delay) {
+    return (
+      <View style={styles.modeHero}>
+        <View style={styles.cycleCircle}>
+          <Text style={styles.cycleSmall}>{t("cycleDayLabel")}</Text>
+          <Text style={styles.cycleDay}>{delay.cycleDay}</Text>
+          <Text style={styles.cycleMeta}>{t("cycleOf", { length: cycleLength })}</Text>
+        </View>
+        <View style={styles.modeCopy}>
+          <Text style={styles.modeLabel}>{tTransitions("expectedLabel")}</Text>
+          <Text style={styles.modeTitle}>{formatShortDate(delay.expected)}</Text>
+          <Text style={styles.modeText}>{tTransitions("daysLate", { days: delay.daysLate })}</Text>
+          <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/cycle")} style={styles.modeLink}>
+            <Text style={styles.modeLinkText}>{t("seeCalendar")}</Text>
+            <Ionicons name="arrow-forward" style={FLIP} size={15} color="#A8E0DA" />
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
   const nextPeriod = getNextPeriodStart(settings.lastPeriodStart, cycleLength);
   const daysUntil = Math.max(0, daysBetween(new Date(), nextPeriod));
   const elapsed = Math.max(0, daysBetween(fromIsoDate(settings.lastPeriodStart), new Date()));

@@ -1,3 +1,4 @@
+import { defaultCycleSettings } from "@/src/lib/persisted-state";
 import {
   combinedSymptomAssessment,
   SYMPTOM_CATALOG,
@@ -15,23 +16,8 @@ const byId = (id: string): SymptomDefinition => {
 const assess = (ids: string[], severity = 3) => combinedSymptomAssessment(ids.map(byId), severity).level;
 
 const settings = (patch: Partial<CycleSettings>): CycleSettings => ({
-  firstName: "",
+  ...defaultCycleSettings(new Date(2026, 0, 1, 12)),
   onboardingComplete: true,
-  careMode: "cycle",
-  lastPeriodStart: "2026-01-01",
-  periodHistory: [],
-  pregnancyDatingSource: "lmp",
-  deliveredAt: null,
-  cycleLength: 28,
-  periodLength: 5,
-  pregnancyTrimester: 1,
-  pregnancyLastPeriodStart: null,
-  pmaStage: 1,
-  pmaTimelineEnabled: false,
-  pmaProtocolType: "fiv",
-  pmaTreatmentStart: "2026-01-01",
-  pmaProcedureDate: "2026-01-01",
-  pmaResultDate: "2026-01-01",
   ...patch,
 });
 

@@ -244,7 +244,7 @@ export const EN_EDUCATION: Record<string, ContentTranslation> = {
       },
       {
         heading: "Taking stock",
-        body: "Vaccinations (rubella, whooping cough…), current treatments (do not stop them without advice), stopping tobacco and alcohol, chronic conditions to stabilise.",
+        body: "Vaccinations to check before pregnancy (rubella, chickenpox; other vaccines are given during pregnancy), current treatments (do not stop them without advice), stopping tobacco and alcohol, chronic conditions to stabilise.",
       },
     ],
   },
@@ -307,7 +307,15 @@ export const EN_EDUCATION: Record<string, ContentTranslation> = {
       },
       {
         heading: "The tests",
-        body: "Blood group, serology (rubella, toxoplasmosis, syphilis, HIV, hepatitis B depending on the country), gestational diabetes testing depending on risk factors, screening for trisomy 21 offered. Each test is explained to you: you can accept or decline screening.",
+        body: "Blood group and rhesus, irregular antibody screening, serology (rubella, toxoplasmosis, syphilis, HIV, hepatitis B), gestational diabetes testing depending on risk factors, screening for trisomy 21 offered. Each test is explained to you: you can accept or decline screening.",
+      },
+      {
+        heading: "If you are rhesus negative",
+        body: "Your team explains anti-D immunoglobulin prevention, offered depending on your situation. Report any bleeding, fall or blow to the abdomen without delay: an injection may be needed within 72 hours.",
+      },
+      {
+        heading: "Vaccines during pregnancy",
+        body: "Some vaccines protect both mother and baby: flu during the season, whooping cough in the second or third trimester, and the tetanus vaccine of the national programme depending on your previous vaccinations. Ask your doctor, your midwife or the basic health centre what is recommended for you.",
       },
     ],
   },

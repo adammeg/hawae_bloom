@@ -161,7 +161,7 @@ export default function MeasurementsScreen() {
       prolactinNgMl: showHormones ? parsed.prolactinNgMl : undefined,
     };
     addMeasurement(entry);
-    const nextAlerts = assessMeasurement(entry, { careMode: settings.careMode });
+    const nextAlerts = assessMeasurement(entry, { careMode: settings.careMode, deliveredAt: settings.deliveredAt });
     setAlerts(nextAlerts);
     const mostSevere = nextAlerts.find((alert) => alert.level === "urgent") ?? nextAlerts[0];
     if (mostSevere && Platform.OS !== "web") {

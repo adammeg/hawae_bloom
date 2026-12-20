@@ -37,6 +37,18 @@ describe("blood pressure alerts", () => {
     expect(levels({ systolic: 180, diastolic: 100 }, cycle)).toEqual(["urgent"]);
   });
 
+  it("keeps the pregnancy thresholds for 6 weeks after a birth", () => {
+    const today = new Date(2026, 11, 20, 9);
+    const recent = { careMode: "cycle" as const, deliveredAt: "2026-11-15", today };
+    expect(levels({ systolic: 162, diastolic: 95 }, recent)).toEqual(["urgent"]);
+    expect(levels({ systolic: 142, diastolic: 85 }, recent)).toEqual(["contact"]);
+    const sixWeeks = { careMode: "cycle" as const, deliveredAt: "2026-11-08", today };
+    expect(levels({ systolic: 162, diastolic: 95 }, sixWeeks)).toEqual(["urgent"]);
+    const later = { careMode: "cycle" as const, deliveredAt: "2026-11-07", today };
+    expect(levels({ systolic: 162, diastolic: 95 }, later)).toEqual(["contact"]);
+    expect(assessMeasurement({ systolic: 162, diastolic: 95 }, recent)[0]!.message).toContain("accouchement");
+  });
+
   it("ignores an incomplete pressure", () => {
     expect(levels({ systolic: 170 }, pregnancy)).toEqual([]);
   });

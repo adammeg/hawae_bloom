@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, type Href } from "expo-router";
 import { useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BrandMark } from "@/components/brand";
 import type { CareMode } from "@/src/types/content";
@@ -11,6 +11,9 @@ import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
 import { deleteServerAccount } from "@/src/lib/api-client";
 import { cycleStats } from "@/src/lib/cycle-history";
 import { formatShortDate } from "@/src/lib/dates";
+import { latePeriodPromptEnabled } from "@/src/lib/life-transitions";
+import { isMinor, transitionToPregnancy } from "@/shared/life-stages";
+import { tTransitions } from "@/src/i18n/texts/transitions";
 import { useAuth } from "@/src/state/auth-context";
 import { useBloom } from "@/src/state/bloom-context";
 import { useCycle } from "@/src/state/cycle-context";
@@ -56,6 +59,18 @@ export default function ProfileScreen() {
     if (careMode === settings.careMode) return;
     const previous = settings.careMode;
     updateSettings({ careMode });
+    // Life-stage interests (missions) follow, only when the patient shares them.
+    const profile = bloom.profile;
+    if (profile?.personalisationConsent) {
+      const stages =
+        careMode === "pregnancy"
+          ? transitionToPregnancy(profile.lifeStages)
+          : previous === "pregnancy"
+            ? profile.lifeStages.filter((stage) => stage !== "pregnancy")
+            : profile.lifeStages;
+      if (stages.join() !== profile.lifeStages.join())
+        void bloom.saveProfile({ lifeStages: stages }).catch(() => undefined);
+    }
     // Each mode keeps its own dates: ask the patient to check the one the new mode relies on.
     if (careMode === "pregnancy" && !settings.pregnancyLastPeriodStart) {
       Alert.alert(t("datePregnancyTitle"), t("datePregnancyText"), [
@@ -212,6 +227,22 @@ export default function ProfileScreen() {
                     <Text style={styles.settingHint}>{t("editInCalendar")}</Text>
                   </View>
                   <Text style={styles.dateValue}>{formatShortDate(settings.lastPeriodStart)}</Text>
+                </View>
+                <View style={styles.divider} />
+                <View style={styles.dateRow}>
+                  <View style={styles.settingIcon}>
+                    <Ionicons name="help-circle-outline" size={19} color={colors.roseDeep} />
+                  </View>
+                  <View style={styles.settingCopy}>
+                    <Text style={styles.settingTitle}>{tTransitions("latePromptTitle")}</Text>
+                    <Text style={styles.settingHint}>{tTransitions("latePromptText")}</Text>
+                  </View>
+                  <Switch
+                    accessibilityLabel={tTransitions("latePromptTitle")}
+                    value={latePeriodPromptEnabled(settings, isMinor(bloom.profile?.ageRange ?? undefined))}
+                    onValueChange={(latePeriodPrompt) => updateSettings({ latePeriodPrompt })}
+                    trackColor={{ true: colors.teal, false: colors.border }}
+                  />
                 </View>
               </Card>
             </>

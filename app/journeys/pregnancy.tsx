@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router, type Href } from "expo-router";
+import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -26,6 +26,7 @@ import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import { tJourneys as t } from "@/src/i18n/texts/journeys";
 import { academyContentPath } from "@/src/lib/academy";
+import { EMBRYO_AGES, lmpFromTransfer, type EmbryoAge } from "@/src/lib/life-transitions";
 
 export default function PregnancyJourneyScreen() {
   const { settings, updateSettings } = useCycle();
@@ -40,7 +41,13 @@ export default function PregnancyJourneyScreen() {
   const [saved, setSaved] = useState("");
   const [dueDateInput, setDueDateInput] = useState("");
   const [datingError, setDatingError] = useState("");
-  const [ending, setEnding] = useState<null | "birth" | "stop">(null);
+  const params = useLocalSearchParams<{ ending?: string }>();
+  const [ending, setEnding] = useState<null | "birth" | "stop">(params.ending === "birth" ? "birth" : null);
+  const [transferInput, setTransferInput] = useState(
+    settings.pmaTimelineEnabled ? formatFrenchInputDate(new Date(`${settings.pmaProcedureDate}T12:00:00`)) : "",
+  );
+  const [embryoAge, setEmbryoAge] = useState<EmbryoAge>(settings.pmaProtocolType === "iiu" ? 0 : 5);
+  const [transferError, setTransferError] = useState("");
   const [birthDate, setBirthDate] = useState(formatFrenchInputDate(new Date()));
   const [endError, setEndError] = useState("");
 
@@ -67,6 +74,16 @@ export default function PregnancyJourneyScreen() {
     updateSettings({ pregnancyLastPeriodStart: toIsoDate(derivedLmp), pregnancyDatingSource: "clinician" });
     setDatingError("");
     setDueDateInput("");
+  }
+
+  function confirmTransferDating() {
+    const transfer = parseFrenchDate(transferInput);
+    if (!transfer) return setTransferError(t("transferDateError"));
+    const lmp = lmpFromTransfer(toIsoDate(transfer), embryoAge);
+    const error = pregnancyLmpError(new Date(`${lmp}T12:00:00`));
+    if (error) return setTransferError(error);
+    updateSettings({ pregnancyLastPeriodStart: lmp, pregnancyDatingSource: "transfer" });
+    setTransferError("");
   }
 
   function saveEntry() {
@@ -103,7 +120,13 @@ export default function PregnancyJourneyScreen() {
       }
       router.replace("/journeys/postpartum" as Href);
     } else {
-      updateSettings({ pregnancyLastPeriodStart: null, pregnancyDatingSource: "lmp", careMode: "cycle" });
+      // Cycle predictions wait for the first period after the pregnancy.
+      updateSettings({
+        pregnancyLastPeriodStart: null,
+        pregnancyDatingSource: "lmp",
+        careMode: "cycle",
+        pregnancyEndedAt: localDateKey(),
+      });
       if (bloom.profile?.personalisationConsent && bloom.profile.lifeStages.includes("pregnancy")) {
         await bloom
           .saveProfile({ lifeStages: bloom.profile.lifeStages.filter((stage) => stage !== "pregnancy") })
@@ -138,7 +161,11 @@ export default function PregnancyJourneyScreen() {
               <Text style={styles.datingText}>{t("embryonicAge", { weeks: Math.max(0, progress.weeks - 2) })}</Text>
               <Text style={styles.datingText}>{t("dueDate", { date: formatFullDate(progress.estimatedDueDate) })}</Text>
               <Text style={styles.source}>
-                {settings.pregnancyDatingSource === "clinician" ? t("datingClinician") : t("datingLmp")}
+                {settings.pregnancyDatingSource === "clinician"
+                  ? t("datingClinician")
+                  : settings.pregnancyDatingSource === "transfer"
+                    ? t("datingTransfer")
+                    : t("datingLmp")}
               </Text>
               {progress.beyondTerm ? <Text style={styles.warn}>{t("beyond42")}</Text> : null}
             </Card>
@@ -162,6 +189,41 @@ export default function PregnancyJourneyScreen() {
               </Text>
             ) : null}
             <PrimaryButton label={t("useDate")} disabled={!dueDateInput} onPress={confirmClinicianDating} />
+          </Card>
+
+          <Label>{t("transferDating")}</Label>
+          <Card>
+            <Text style={styles.text}>{t("transferDatingText")}</Text>
+            <TextInput
+              accessibilityLabel={t("transferDate")}
+              value={transferInput}
+              onChangeText={setTransferInput}
+              placeholder={t("datePlaceholder")}
+              placeholderTextColor={colors.muted}
+              keyboardType="numbers-and-punctuation"
+              style={styles.input}
+            />
+            <View style={styles.chips}>
+              {EMBRYO_AGES.map((age) => (
+                <Pressable
+                  key={age}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: embryoAge === age }}
+                  onPress={() => setEmbryoAge(age)}
+                  style={[styles.chip, embryoAge === age && styles.chipActive]}
+                >
+                  <Text style={[styles.chipText, embryoAge === age && styles.chipTextActive]}>
+                    {age === 0 ? t("insemination") : t("embryoDay", { day: age })}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            {transferError ? (
+              <Text accessibilityRole="alert" style={styles.error}>
+                {transferError}
+              </Text>
+            ) : null}
+            <PrimaryButton label={t("useTransfer")} disabled={!transferInput} onPress={confirmTransferDating} />
           </Card>
 
           {guide ? (
@@ -302,6 +364,18 @@ export default function PregnancyJourneyScreen() {
 }
 
 const styles = StyleSheet.create({
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
+  chip: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    justifyContent: "center",
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  chipActive: { backgroundColor: colors.tealSoft, borderColor: colors.teal },
+  chipText: { color: colors.inkSoft, fontSize: 14, fontWeight: "700" },
+  chipTextActive: { color: colors.teal },
   safe: { flex: 1 },
   content: { padding: 20, paddingBottom: 40 },
   top: { marginTop: 14 },

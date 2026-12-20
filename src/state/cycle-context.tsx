@@ -22,10 +22,23 @@ export type CycleSettings = {
   periodLength: number;
   /** First day of the last menstrual period used to date the pregnancy; null until dated. */
   pregnancyLastPeriodStart: string | null;
-  /** "clinician": dating confirmed by the care team (e.g. first-trimester ultrasound); it takes precedence. */
-  pregnancyDatingSource: "lmp" | "clinician";
+  /**
+   * "clinician": dating confirmed by the care team (e.g. first-trimester ultrasound); it takes precedence.
+   * "transfer": dated from an embryo transfer or an insemination (assisted reproduction).
+   */
+  pregnancyDatingSource: "lmp" | "clinician" | "transfer";
   /** Date of birth confirmed by the user (pregnancy → postpartum transition). Stays on the phone. */
   deliveredAt: string | null;
+  /** Date the pregnancy follow-up was stopped without a birth: cycle predictions wait for the next period. */
+  pregnancyEndedAt: string | null;
+  /** Late-period question on the home screen; null follows the default (on, off for minors). */
+  latePeriodPrompt: boolean | null;
+  /** The late-period question is not asked again before this date. */
+  latePeriodSnoozedUntil: string | null;
+  /** Assisted-reproduction result date already answered (positive or not), so it is asked only once. */
+  pmaResultAnsweredFor: string | null;
+  /** The suggestion to move from perimenopause to menopause was declined. */
+  menopauseSuggestionDismissed: boolean;
   /** Derived from pregnancyLastPeriodStart (1 while the pregnancy is not dated). */
   pregnancyTrimester: 1 | 2 | 3;
   pmaStage: 1 | 2 | 3 | 4 | 5 | 6;

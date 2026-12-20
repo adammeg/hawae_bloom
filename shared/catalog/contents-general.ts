@@ -499,6 +499,7 @@ export const GENERAL_CONTENTS: EducationContent[] = [
   }),
   draft({
     slug: "preconception",
+    version: 2,
     title: "Préparer une grossesse",
     category: "reproductive_health",
     targetPopulation: "Personnes ayant un projet de grossesse",
@@ -511,7 +512,7 @@ export const GENERAL_CONTENTS: EducationContent[] = [
       },
       {
         heading: "Faire le point",
-        body: "Vaccinations (rubéole, coqueluche…), traitements en cours (ne les arrêtez pas sans avis), arrêt du tabac et de l'alcool, maladies chroniques à équilibrer.",
+        body: "Vaccinations à vérifier avant la grossesse (rubéole, varicelle ; d'autres vaccins se font pendant la grossesse), traitements en cours (ne les arrêtez pas sans avis), arrêt du tabac et de l'alcool, maladies chroniques à équilibrer.",
       },
     ],
     references: [REF.acogPrepregnancy, REF.whoAntenatal],

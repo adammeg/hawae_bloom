@@ -52,7 +52,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
   }),
   draft({
     slug: "prenatal-exams",
-    version: 2,
+    version: 3,
     jurisdictions: ["TN", "INT"],
     title: "Les examens prénataux",
     category: "pregnancy",
@@ -66,13 +66,22 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
       },
       {
         heading: "Les examens",
-        body: "Groupe sanguin, sérologies (rubéole, toxoplasmose, syphilis, VIH, hépatite B selon les pays), recherche de diabète gestationnel selon les facteurs de risque, dépistage de la trisomie 21 proposé. Chaque examen vous est expliqué : vous pouvez accepter ou refuser un dépistage.",
+        body: "Groupe sanguin et rhésus, recherche d'agglutinines irrégulières, sérologies (rubéole, toxoplasmose, syphilis, VIH, hépatite B), recherche de diabète gestationnel selon les facteurs de risque, dépistage de la trisomie 21 proposé. Chaque examen vous est expliqué : vous pouvez accepter ou refuser un dépistage.",
+      },
+      {
+        heading: "Si vous êtes rhésus négatif",
+        body: "Votre équipe vous explique la prévention par immunoglobulines anti-D, proposée selon votre situation. Signalez sans attendre tout saignement, toute chute ou tout choc sur le ventre : une injection peut être nécessaire dans les 72 heures.",
+      },
+      {
+        heading: "Les vaccins pendant la grossesse",
+        body: "Certains vaccins protègent la mère et le bébé : la grippe pendant la saison, la coqueluche au deuxième ou au troisième trimestre, et le vaccin antitétanique du programme national selon vos vaccinations antérieures. Demandez à votre médecin, à votre sage-femme ou au centre de santé de base ce qui est recommandé pour vous.",
       },
     ],
     references: [REF.whoAntenatal, REF.hasPregnancyFollowUp, REF.niceAntenatal, REF.tnEssentialCare],
   }),
   draft({
     slug: "pregnancy-warning-signs",
+    version: 2,
     title: "Les signes d'alerte pendant la grossesse",
     category: "pregnancy",
     targetPopulation: "Personnes enceintes",
@@ -92,6 +101,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
       "Contractions régulières ou douloureuses avant 37 SA",
       "Fièvre",
       "Douleur abdominale intense",
+      "Vomissements qui empêchent de garder les liquides ou les aliments",
       "Essoufflement, douleur dans la poitrine, mollet gonflé et douloureux",
       "Idées noires ou détresse importante",
     ],

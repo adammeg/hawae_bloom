@@ -10,6 +10,8 @@ import { tMeasurements as t } from "@/src/i18n/texts/measurements";
  * Sources used for this first version:
  * - Hypertension in pregnancy: ≥ 140/90 mmHg is abnormal, ≥ 160/110 mmHg is
  *   severe and needs immediate assessment (ACOG / NICE NG133 / CNGOF).
+ * - After a birth: the pregnancy thresholds apply for 6 weeks, since
+ *   pre-eclampsia can occur in the postpartum period (ACOG / NICE NG133).
  * - Outside pregnancy: ≥ 180/120 mmHg needs urgent assessment (ESC/ESH).
  * - Gestational diabetes self-monitoring targets: fasting < 0.95 g/L,
  *   1 h post-meal < 1.40 g/L, 2 h post-meal < 1.20 g/L (CNGOF/SFD, ADA).
@@ -40,25 +42,39 @@ export function formatGlucose(mgDl: number): string {
   return `${gL} g/L (${Math.round(mgDl)} mg/dL)`;
 }
 
-type Context = { careMode: CareMode };
+type Context = { careMode: CareMode; deliveredAt?: string | null; today?: Date };
+
+/** Days after a birth during which the pregnancy blood-pressure thresholds still apply. */
+export const POSTPARTUM_BP_DAYS = 42;
+
+function isEarlyPostpartum(deliveredAt: string | null | undefined, today: Date): boolean {
+  if (!deliveredAt) return false;
+  const [year, month, day] = deliveredAt.split("-").map(Number);
+  const birth = new Date(year!, month! - 1, day!, 12);
+  const noon = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+  const days = Math.round((noon.getTime() - birth.getTime()) / 86_400_000);
+  return days >= 0 && days <= POSTPARTUM_BP_DAYS;
+}
 
 export function assessMeasurement(
   measurement: Omit<Measurement, "id" | "measuredAt">,
-  { careMode }: Context,
+  { careMode, deliveredAt, today = new Date() }: Context,
 ): MeasurementAlert[] {
   const alerts: MeasurementAlert[] = [];
   const pregnant = careMode === "pregnancy";
+  const postpartum = !pregnant && isEarlyPostpartum(deliveredAt, today);
+  const obstetric = pregnant || postpartum;
   const { systolic, diastolic, glucoseMgDl, glucoseTiming } = measurement;
 
   if (systolic !== undefined && diastolic !== undefined) {
     const value = `${systolic}/${diastolic} mmHg`;
-    if (pregnant && (systolic >= 160 || diastolic >= 110)) {
+    if (obstetric && (systolic >= 160 || diastolic >= 110)) {
       alerts.push({
         level: "urgent",
         title: t("bpVeryHigh"),
-        message: t("bpVeryHighPregnant", { value }),
+        message: postpartum ? t("bpVeryHighPostpartum", { value }) : t("bpVeryHighPregnant", { value }),
       });
-    } else if (!pregnant && (systolic >= 180 || diastolic >= 120)) {
+    } else if (!obstetric && (systolic >= 180 || diastolic >= 120)) {
       alerts.push({
         level: "urgent",
         title: t("bpVeryHigh"),
@@ -68,7 +84,11 @@ export function assessMeasurement(
       alerts.push({
         level: "contact",
         title: t("bpHigh"),
-        message: pregnant ? t("bpHighPregnant", { value }) : t("bpHighOther", { value }),
+        message: pregnant
+          ? t("bpHighPregnant", { value })
+          : postpartum
+            ? t("bpHighPostpartum", { value })
+            : t("bpHighOther", { value }),
       });
     }
   }

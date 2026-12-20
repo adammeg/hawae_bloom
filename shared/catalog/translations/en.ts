@@ -139,6 +139,7 @@ export const EN: Record<string, ContentTranslation> = {
       "Regular or painful contractions before 37 weeks",
       "Fever",
       "Severe abdominal pain",
+      "Vomiting that stops you keeping down fluids or food",
       "Breathlessness, chest pain, a swollen and painful calf",
       "Dark thoughts or severe distress",
     ],

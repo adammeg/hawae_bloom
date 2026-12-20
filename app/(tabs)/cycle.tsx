@@ -14,6 +14,7 @@ import {
 } from "@/src/lib/dates";
 import { isChronologicalProtocol, pregnancyLmpError, pregnancyProgress } from "@/src/lib/care-timeline";
 import { cycleStats, predictionCycleLength } from "@/src/lib/cycle-history";
+import { periodDelay, predictionsPausedSince } from "@/src/lib/life-transitions";
 import { formatFrenchInputDate, localDateKey, parseFrenchDate } from "@/src/lib/reminders";
 import { useCycle, type CycleSettings } from "@/src/state/cycle-context";
 import { colors } from "@/src/theme/colors";
@@ -41,6 +42,10 @@ export default function CycleScreen() {
   const [periodSaved, setPeriodSaved] = useState("");
   const cycleLength = predictionCycleLength(settings);
   const stats = cycleStats(settings.periodHistory);
+  // No prediction after a pregnancy until a new period is recorded, nor beyond a late period.
+  const paused = predictionsPausedSince(settings) !== null;
+  const delay = periodDelay(settings);
+  const predictionsUntil = delay ? delay.expected : null;
 
   function savePeriodStart() {
     markPeriodStart(selected);
@@ -114,7 +119,11 @@ export default function CycleScreen() {
 
             <View style={styles.grid}>
               {cells.map((cell) => {
-                const phase = getCyclePhase(cell.date, settings.lastPeriodStart, cycleLength, settings.periodLength);
+                const rawPhase = getCyclePhase(cell.date, settings.lastPeriodStart, cycleLength, settings.periodLength);
+                const phase =
+                  rawPhase !== "period" && (paused || (predictionsUntil !== null && cell.iso >= predictionsUntil))
+                    ? null
+                    : rawPhase;
                 const tone = phase ? phaseColors[phase] : null;
                 const isSelected = selected === cell.iso;
                 const isToday = today === cell.iso;

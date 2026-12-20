@@ -61,6 +61,10 @@ export const tMeasurements = defineTexts({
     bpHigh: "Tension élevée",
     bpHighPregnant:
       "{value} est au-dessus de la normale pendant la grossesse. Contactez votre sage-femme, votre médecin ou la maternité aujourd’hui. Maux de tête, troubles visuels, douleur sous les côtes ou gonflement soudain : appelez les urgences.",
+    bpVeryHighPostpartum:
+      "{value} dans les semaines qui suivent un accouchement nécessite une évaluation immédiate : une pré-éclampsie peut survenir jusqu’à 6 semaines après la naissance. Appelez la maternité ou les urgences sans attendre.",
+    bpHighPostpartum:
+      "{value} est au-dessus de la normale après un accouchement. Contactez votre sage-femme, votre médecin ou la maternité aujourd’hui. Maux de tête, troubles visuels, douleur sous les côtes ou essoufflement : appelez les urgences.",
     bpHighOther:
       "{value} est au-dessus de la normale. Reprenez la mesure au calme après 5 minutes de repos et parlez-en à votre médecin.",
     glucoseLow: "Glycémie basse",
@@ -126,6 +130,10 @@ export const tMeasurements = defineTexts({
     bpHigh: "ضغط مرتفع",
     bpHighPregnant:
       "{value} أعلى من الطبيعي أثناء الحمل. اتصلي بقابلتكِ أو طبيبكِ أو قسم الولادة اليوم. صداع، اضطرابات في الرؤية، ألم تحت الأضلاع أو انتفاخ مفاجئ: اتصلي بالطوارئ.",
+    bpVeryHighPostpartum:
+      "{value} في الأسابيع التي تلي الولادة يستدعي تقييمًا فوريًا: قد يحدث تسمّم الحمل حتى 6 أسابيع بعد الولادة. اتصلي بقسم الولادة أو بالطوارئ دون انتظار.",
+    bpHighPostpartum:
+      "{value} أعلى من الطبيعي بعد الولادة. اتصلي بقابلتكِ أو طبيبكِ أو قسم الولادة اليوم. صداع، اضطرابات في الرؤية، ألم تحت الأضلاع أو ضيق تنفّس: اتصلي بالطوارئ.",
     bpHighOther: "{value} أعلى من الطبيعي. أعيدي القياس بهدوء بعد 5 دقائق من الراحة وتحدّثي مع طبيبكِ.",
     glucoseLow: "سكر منخفض",
     glucoseLowText: "{value} قيمة منخفضة. اتبعي تعليمات فريقكِ واتصلي به إذا تكرّر ذلك أو شعرتِ بتوعّك.",
@@ -190,6 +198,10 @@ export const tMeasurements = defineTexts({
     bpHigh: "High blood pressure",
     bpHighPregnant:
       "{value} is above normal during pregnancy. Contact your midwife, doctor or maternity unit today. Headache, vision problems, pain under the ribs or sudden swelling: call emergency services.",
+    bpVeryHighPostpartum:
+      "{value} in the weeks after giving birth needs immediate assessment: pre-eclampsia can occur up to 6 weeks after birth. Call your maternity unit or emergency services without delay.",
+    bpHighPostpartum:
+      "{value} is above normal after giving birth. Contact your midwife, doctor or maternity unit today. Headache, vision problems, pain under the ribs or breathlessness: call emergency services.",
     bpHighOther: "{value} is above normal. Measure again calmly after 5 minutes of rest and talk to your doctor.",
     glucoseLow: "Low glucose",
     glucoseLowText:
@@ -255,6 +267,10 @@ export const tMeasurements = defineTexts({
     bpHigh: "ضغط عالي",
     bpHighPregnant:
       "{value} فوق العادي في الحمل. عيّطي اليوم للقابلة، الطبيب ولّا الماترنيتي. وجيعة راس، مشاكل في الشوف، وجيعة تحت الضلوع ولّا نفخة مفاجئة: عيّطي للطوارئ.",
+    bpVeryHighPostpartum:
+      "{value} في الجمعات اللي بعد الولادة لازمو فحص طول: تسمّم الحمل ينجم يجي حتى 6 جمعات بعد الولادة. عيّطي للماترنيتي ولّا للطوارئ من غير ما تستنّى.",
+    bpHighPostpartum:
+      "{value} فوق العادي بعد الولادة. عيّطي اليوم للقابلة، الطبيب ولّا الماترنيتي. وجيعة راس، مشاكل في الشوف، وجيعة تحت الضلوع ولّا نفس مقطوع: عيّطي للطوارئ.",
     bpHighOther: "{value} فوق العادي. عاودي القيس بالهدوء بعد 5 دقايق راحة واحكي مع الطبيب متاعك.",
     glucoseLow: "السكّر طايح",
     glucoseLowText: "{value} قيمة طايحة. اتبّعي تعليمات الفريق متاعك وعيّطلهم كان تعاودت ولّا حسّيت روحك موش لاباس.",

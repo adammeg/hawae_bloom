@@ -108,6 +108,16 @@ export function transitionToPostpartum(stages: readonly LifeStage[]): LifeStage[
   return normaliseLifeStages([...stages.filter((stage) => stage !== "pregnancy"), "postpartum"]);
 }
 
+/** Transition offered once the user confirms a pregnancy: pregnancy is added, other interests are kept. */
+export function transitionToPregnancy(stages: readonly LifeStage[]): LifeStage[] {
+  return normaliseLifeStages([...stages, "pregnancy"]);
+}
+
+/** Transition offered once the user confirms the menopause: it replaces perimenopause. */
+export function transitionToMenopause(stages: readonly LifeStage[]): LifeStage[] {
+  return normaliseLifeStages([...stages.filter((stage) => stage !== "perimenopause"), "menopause"]);
+}
+
 /** Age ranges are only used to adapt wording (e.g. adolescence), never to infer a stage. */
 export function isMinor(ageRange: AgeRange | undefined): boolean {
   return ageRange === "13-17";

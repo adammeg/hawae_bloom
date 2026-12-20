@@ -18,12 +18,12 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     [
       "The embryo becomes a fetus around 10 weeks (about 8 weeks of development). The limbs take shape.",
       "Nausea is often at its peak. Stay hydrated and eat small, frequent meals.",
-      "First consultation, blood tests and preparing the first-trimester ultrasound.",
+      "First consultation and blood tests. Book the first-trimester ultrasound: it is done between 11 weeks and 13 weeks + 6 days.",
     ],
     [
       "The fetus is a few centimetres long and already moves, though you cannot feel it yet.",
       "Nausea often eases. Energy comes back for many women.",
-      "First-trimester ultrasound (usually between 11 and 14 weeks): it refines the dating of the pregnancy. Screening may be offered and explained to you.",
+      "First-trimester ultrasound, between 11 weeks and 13 weeks + 6 days, if not done yet: it refines the dating of the pregnancy. Screening may be offered and explained to you.",
     ],
     [
       "The skeleton strengthens and the fetus gradually hears sounds.",
@@ -70,12 +70,12 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     [
       "يصبح الجنين «جنينًا متكاملًا» حوالي الأسبوع 10 (حوالي 8 أسابيع من النموّ). تتشكّل الأطراف.",
       "الغثيان غالبًا في أقصاه. اشربي جيدًا وقسّمي الوجبات.",
-      "الاستشارة الأولى، التحاليل الدموية والتحضير لتصوير الثلث الأول.",
+      "الاستشارة الأولى والتحاليل الدموية. احجزي تصوير الثلث الأول: يُجرى بين الأسبوع 11 والأسبوع 13 + 6 أيام.",
     ],
     [
       "يبلغ طول الجنين بضعة سنتيمترات ويتحرّك بالفعل، دون أن تشعري به بعد.",
       "غالبًا ما يخفّ الغثيان. تعود الطاقة لكثير من النساء.",
-      "تصوير الثلث الأول (عادة بين الأسبوع 11 و14): يدقّق تأريخ الحمل. قد يُقترح عليكِ كشف ويُشرح لكِ.",
+      "تصوير الثلث الأول، بين الأسبوع 11 والأسبوع 13 + 6 أيام، إذا لم يُجرَ بعد: يدقّق تأريخ الحمل. قد يُقترح عليكِ كشف ويُشرح لكِ.",
     ],
     [
       "يتقوّى الهيكل العظمي ويبدأ الجنين تدريجيًا في سماع الأصوات.",
@@ -122,12 +122,12 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     [
       "الجنين يولّي «فيتوس» قريب 10 جمعات (قريب 8 جمعات من الكبران). اليدين والساقين يبداو يبانو.",
       "الغثيان عادةً في أقواه. اشرب الماء وكول شويّة شويّة.",
-      "أوّل استشارة، تحليل دم وتحضير إيكوغرافي الثلث الأوّل.",
+      "أوّل استشارة وتحليل دم. خذي موعد إيكوغرافي الثلث الأوّل: تتعمل بين 11 جمعة و13 جمعة + 6 أيّام.",
     ],
     [
       "الجنين طولو كم من سنتيمتر ويتحرّك، أما مازلت ما تحسّيش بيه.",
       "الغثيان عادةً يخفّ. الطاقة ترجع لبرشا نساء.",
-      "إيكوغرافي الثلث الأوّل (عادةً بين 11 و14 جمعة): تدقّق حساب الحمل. ينجّمو يقترحولك كشف ويفسّروهولك.",
+      "إيكوغرافي الثلث الأوّل، بين 11 جمعة و13 جمعة + 6 أيّام، كان مازلت ما عملتهاش: تدقّق حساب الحمل. ينجّمو يقترحولك كشف ويفسّروهولك.",
     ],
     [
       "العظام تتقوّى والجنين بالشويّة يولّي يسمع الأصوات.",
