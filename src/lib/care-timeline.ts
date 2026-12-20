@@ -12,6 +12,45 @@ export type PregnancyProgress = {
   beyondTerm: boolean;
 };
 
+/**
+ * Term of a pregnancy without particularity: 41 SA (287 days after the first
+ * day of the last period), the convention of the practice. Validated by the
+ * medical lead on 20/12/2026.
+ */
+export const TERM_DAYS = 41 * 7;
+
+/**
+ * Situation reported by the care team, only as the patient chooses to enter it
+ * (never inferred). It changes the usual delivery landmark.
+ */
+export type PregnancySituation = "standard" | "gdm_diet" | "gdm_insulin" | "fgr";
+export const PREGNANCY_SITUATIONS: PregnancySituation[] = ["standard", "gdm_diet", "gdm_insulin", "fgr"];
+
+/**
+ * Usual delivery landmark per situation, in weeks of amenorrhoea. Validated by
+ * the medical lead on 20/12/2026: 41 SA for a pregnancy without particularity,
+ * 40 SA for gestational diabetes on diet, 39 SA on insulin, 37 to 38 SA for
+ * fetal growth restriction. The care team always decides the actual date.
+ */
+export const DELIVERY_LANDMARK_WEEKS: Record<PregnancySituation, { from: number; to: number }> = {
+  standard: { from: 41, to: 41 },
+  gdm_diet: { from: 40, to: 40 },
+  gdm_insulin: { from: 39, to: 39 },
+  fgr: { from: 37, to: 38 },
+};
+
+export type DeliveryLandmark = { fromWeeks: number; toWeeks: number; from: Date; to: Date };
+
+export function deliveryLandmark(lastPeriodStart: string, situation: PregnancySituation): DeliveryLandmark {
+  const weeks = DELIVERY_LANDMARK_WEEKS[situation] ?? DELIVERY_LANDMARK_WEEKS.standard;
+  return {
+    fromWeeks: weeks.from,
+    toWeeks: weeks.to,
+    from: addDays(lastPeriodStart, weeks.from * 7),
+    to: addDays(lastPeriodStart, weeks.to * 7),
+  };
+}
+
 /** 42 SA + 6 days: the latest plausible gestational age. */
 export const MAX_GESTATIONAL_DAYS = 42 * 7 + 6;
 
@@ -25,7 +64,7 @@ export function pregnancyProgress(lastPeriodStart: string, today = new Date()): 
     weeks,
     extraDays,
     trimester,
-    estimatedDueDate: addDays(lastPeriodStart, 280),
+    estimatedDueDate: addDays(lastPeriodStart, TERM_DAYS),
     beyondTerm: gestationalDays > MAX_GESTATIONAL_DAYS,
   };
 }

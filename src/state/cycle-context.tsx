@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { derivePmaStage, pregnancyProgress } from "@/src/lib/care-timeline";
+import { derivePmaStage, pregnancyProgress, type PregnancySituation } from "@/src/lib/care-timeline";
 import { addPeriodStart, removePeriodStart } from "@/src/lib/cycle-history";
 import { toIsoDate } from "@/src/lib/dates";
 import { getHealthValue, removeHealthValue, setHealthValue } from "@/src/lib/health-store";
@@ -27,6 +27,8 @@ export type CycleSettings = {
    * "transfer": dated from an embryo transfer or an insemination (assisted reproduction).
    */
   pregnancyDatingSource: "lmp" | "clinician" | "transfer";
+  /** Situation reported by the care team (gestational diabetes, growth restriction): changes the delivery landmark. */
+  pregnancySituation: PregnancySituation;
   /** Date of birth confirmed by the user (pregnancy → postpartum transition). Stays on the phone. */
   deliveredAt: string | null;
   /** Date the pregnancy follow-up was stopped without a birth: cycle predictions wait for the next period. */

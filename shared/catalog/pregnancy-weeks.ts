@@ -107,9 +107,10 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
     fromWeek: 40,
     toWeek: 43,
     development:
-      "La date prévue d'accouchement est estimée à 40 SA (280 jours après les dernières règles, règle de Naegele). La conduite à tenir en cas de dépassement (souvent à partir de 41 SA) est décidée par votre maternité. Seule une minorité de bébés naît le jour prévu.",
+      "Le terme est fixé à 41 SA (287 jours après le premier jour des dernières règles). En cas de diabète gestationnel ou de retard de croissance, votre équipe peut prévoir l'accouchement plus tôt. Seule une minorité de bébés naît le jour prévu.",
     forYou: "L'attente peut être longue : vous n'y êtes pour rien.",
-    followUp: "Une surveillance rapprochée est organisée par votre maternité lorsque le terme est dépassé.",
+    followUp:
+      "Votre maternité organise une surveillance rapprochée à l'approche du terme et décide de la conduite à tenir s'il est dépassé.",
     references: [REF.niceAntenatal, REF.tnEssentialCare],
   },
 ];
@@ -136,7 +137,7 @@ export function pregnancyGuideContent(base: Pick<EducationContent, "author" | "r
   return {
     slug: PREGNANCY_GUIDE_SLUG,
     // Bump at every change of the guide text: a new version goes back to medical review.
-    version: 3,
+    version: 4,
     title: "Guide de grossesse semaine par semaine",
     category: "pregnancy",
     targetPopulation: "Femmes enceintes : repères affichés dans le parcours grossesse, selon l'âge gestationnel",

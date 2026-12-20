@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { toIsoDate } from "@/src/lib/dates";
+import { addDays, toIsoDate } from "@/src/lib/dates";
 import type { CycleSettings } from "@/src/state/cycle-context";
 import type { DailyReminder, PatientData } from "@/src/types/patient";
 
@@ -13,7 +13,7 @@ import type { DailyReminder, PatientData } from "@/src/types/patient";
  * caller gets an error and must not persist anything (see StorageGate), so the
  * raw value stays on the phone untouched.
  */
-export const CYCLE_SCHEMA_VERSION = 4;
+export const CYCLE_SCHEMA_VERSION = 5;
 export const PATIENT_SCHEMA_VERSION = 2;
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -35,6 +35,7 @@ export function defaultCycleSettings(today = new Date()): CycleSettings {
     periodLength: 5,
     pregnancyLastPeriodStart: null,
     pregnancyDatingSource: "lmp",
+    pregnancySituation: "standard",
     deliveredAt: null,
     pregnancyEndedAt: null,
     latePeriodPrompt: null,
@@ -61,6 +62,7 @@ const cycleSettingsSchema = z.object({
   periodLength: z.number().finite().optional(),
   pregnancyLastPeriodStart: isoDate.nullable().optional(),
   pregnancyDatingSource: z.enum(["lmp", "clinician", "transfer"]).optional(),
+  pregnancySituation: z.enum(["standard", "gdm_diet", "gdm_insulin", "fgr"]).optional(),
   deliveredAt: isoDate.nullable().optional(),
   pregnancyEndedAt: isoDate.nullable().optional(),
   latePeriodPrompt: z.boolean().nullable().optional(),
@@ -95,6 +97,13 @@ const cycleMigrations: Record<number, (data: Record<string, unknown>) => Record<
   }),
   // v3 → v4: pregnancy dating source (LMP or care-team confirmed) and the postpartum transition date.
   3: (data) => ({ pregnancyDatingSource: "lmp", deliveredAt: null, ...data }),
+  // v4 → v5: the term moves from 40 SA (280 days) to 41 SA (287 days). A due date
+  // given by the care team was turned into a last period 280 days earlier: keep
+  // that due date (what the patient entered) by moving the derived date 7 days later.
+  4: (data) =>
+    data.pregnancyDatingSource === "clinician" && typeof data.pregnancyLastPeriodStart === "string"
+      ? { ...data, pregnancyLastPeriodStart: toIsoDate(addDays(data.pregnancyLastPeriodStart, 7)) }
+      : data,
 };
 
 // ---------------------------------------------------------------------------

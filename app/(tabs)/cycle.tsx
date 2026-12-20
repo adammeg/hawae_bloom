@@ -15,6 +15,7 @@ import {
 import { isChronologicalProtocol, pregnancyLmpError, pregnancyProgress } from "@/src/lib/care-timeline";
 import { cycleStats, predictionCycleLength } from "@/src/lib/cycle-history";
 import { periodDelay, predictionsPausedSince } from "@/src/lib/life-transitions";
+import { deliveryLandmarkText } from "@/src/lib/delivery-landmark-text";
 import { formatFrenchInputDate, localDateKey, parseFrenchDate } from "@/src/lib/reminders";
 import { useCycle, type CycleSettings } from "@/src/state/cycle-context";
 import { colors } from "@/src/theme/colors";
@@ -328,7 +329,13 @@ function CareJourney({
                 ) : null}
               </View>
               <Text style={styles.dueDate}>
-                {progress ? t("dueDate", { date: formatShortDate(progress.estimatedDueDate) }) : t("needsLmp")}
+                {progress && settings.pregnancyLastPeriodStart
+                  ? deliveryLandmarkText(
+                      settings.pregnancyLastPeriodStart,
+                      settings.pregnancySituation,
+                      formatShortDate,
+                    )
+                  : t("needsLmp")}
               </Text>
               {progress?.beyondTerm ? (
                 <Text accessibilityRole="alert" style={styles.datingError}>

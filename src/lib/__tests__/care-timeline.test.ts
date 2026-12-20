@@ -1,5 +1,11 @@
 import { addDays, toIsoDate } from "@/src/lib/dates";
-import { derivePmaStage, isChronologicalProtocol, pregnancyLmpError, pregnancyProgress } from "@/src/lib/care-timeline";
+import {
+  deliveryLandmark,
+  derivePmaStage,
+  isChronologicalProtocol,
+  pregnancyLmpError,
+  pregnancyProgress,
+} from "@/src/lib/care-timeline";
 
 const today = new Date(2026, 5, 15, 10);
 const lmp = (daysAgo: number) => toIsoDate(addDays(today, -daysAgo));
@@ -17,8 +23,19 @@ describe("pregnancyProgress", () => {
     expect(pregnancyProgress(lmp(28 * 7), today).trimester).toBe(3);
   });
 
-  it("estimates the due date at 280 days (Naegele)", () => {
-    expect(toIsoDate(pregnancyProgress("2026-01-01", today).estimatedDueDate)).toBe("2026-10-08");
+  it("sets the term at 41 weeks (287 days)", () => {
+    expect(toIsoDate(pregnancyProgress("2026-01-01", today).estimatedDueDate)).toBe("2026-10-15");
+  });
+
+  it("gives the delivery landmark for each situation reported by the team", () => {
+    const landmark = (situation: Parameters<typeof deliveryLandmark>[1]) => {
+      const value = deliveryLandmark("2026-01-01", situation);
+      return [value.fromWeeks, value.toWeeks, toIsoDate(value.from), toIsoDate(value.to)];
+    };
+    expect(landmark("standard")).toEqual([41, 41, "2026-10-15", "2026-10-15"]);
+    expect(landmark("gdm_diet")).toEqual([40, 40, "2026-10-08", "2026-10-08"]);
+    expect(landmark("gdm_insulin")).toEqual([39, 39, "2026-10-01", "2026-10-01"]);
+    expect(landmark("fgr")).toEqual([37, 38, "2026-09-17", "2026-09-24"]);
   });
 
   it("flags a dating beyond 42 weeks + 6 days", () => {

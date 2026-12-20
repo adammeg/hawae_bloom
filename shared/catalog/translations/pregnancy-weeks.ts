@@ -56,9 +56,9 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
       "More frequent check-ups. Waters breaking, bleeding, regular contractions or the baby moving less: call the maternity unit.",
     ],
     [
-      "The due date is estimated at 40 weeks (280 days after the last period, Naegele's rule). What to do if you go past it (often from 41 weeks) is decided by your maternity unit. Only a minority of babies are born on the due date.",
+      "The term is set at 41 weeks (287 days after the first day of the last period). With gestational diabetes or growth restriction, your team may plan the birth earlier. Only a minority of babies are born on the due date.",
       "The wait can feel long: it is not your doing.",
-      "Your maternity unit organises closer monitoring once you are past your due date.",
+      "Your maternity unit organises closer monitoring as the term approaches and decides what to do if it is passed.",
     ],
   ],
   ar: [
@@ -108,9 +108,9 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
       "استشارات متقاربة. نزول الماء، نزيف، تقلّصات منتظمة أو طفل يتحرّك أقل: اتصلي بقسم الولادة.",
     ],
     [
-      "يُقدَّر موعد الولادة بـ 40 أسبوعًا (280 يومًا بعد آخر دورة، قاعدة نيغلي). يقرّر قسم الولادة ما يجب فعله في حال التجاوز (غالبًا ابتداءً من الأسبوع 41). أقلية فقط من الأطفال يولدون في الموعد المتوقّع.",
+      "يُحدَّد موعد الولادة في 41 أسبوعًا (287 يومًا بعد أول يوم من آخر دورة). في حالة سكري الحمل أو تأخّر النموّ، قد يبرمج فريقكِ الولادة قبل ذلك. أقلية فقط من الأطفال يولدون في الموعد المتوقّع.",
       "قد يكون الانتظار طويلًا: لستِ مسؤولة عن ذلك.",
-      "ينظّم قسم الولادة مراقبة أقرب عندما يتجاوز الحمل موعده.",
+      "ينظّم قسم الولادة مراقبة أقرب عند اقتراب الموعد ويقرّر ما يجب فعله إذا تجاوزه الحمل.",
     ],
   ],
   aeb: [
@@ -160,9 +160,9 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
       "استشارات أقرب. الماء نزل، دم، تقلّصات منتظمة ولّا البيبي يتحرّك أقل: عيّطي للماترنيتي.",
     ],
     [
-      "وقت الولادة يتحسب في 40 جمعة (280 نهار بعد آخر عادة، قاعدة نيغلي). شنوّة يتعمل كان فات الوقت (عادةً من 41 جمعة) تقرّرو الماترنيتي متاعك. كان شويّة بيبيات يتولدو نهار الموعد بالضبط.",
+      "وقت الولادة محسوب في 41 جمعة (287 نهار بعد أوّل نهار من آخر عادة). كان فمّا سكّر الحمل ولّا البيبي ما يكبرش كيف العادة، الفريق متاعك ينجم يبرمج الولادة قبل. كان شويّة بيبيات يتولدو نهار الموعد بالضبط.",
       "الاستنّاء ينجّم يطوّل: موش إنتي السبب.",
-      "الماترنيتي تنظّم مراقبة أقرب كي الوقت يفوت.",
+      "الماترنيتي تنظّم مراقبة أقرب كي يقرب الوقت وتقرّر شنوّة يتعمل كان فات.",
     ],
   ],
 };

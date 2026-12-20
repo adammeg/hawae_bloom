@@ -12,6 +12,7 @@ import { upcomingAppointments, useNow } from "@/src/lib/appointments";
 import { pregnancyProgress } from "@/src/lib/care-timeline";
 import { predictionCycleLength } from "@/src/lib/cycle-history";
 import { periodDelay, predictionsPausedSince } from "@/src/lib/life-transitions";
+import { deliveryLandmarkText } from "@/src/lib/delivery-landmark-text";
 import { tTransitions } from "@/src/i18n/texts/transitions";
 import { isReminderDueOn, localDateKey } from "@/src/lib/reminders";
 import { useCycle, type CycleSettings } from "@/src/state/cycle-context";
@@ -279,7 +280,11 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
               ? t("pregnancyNeedsLmp")
               : progress.beyondTerm
                 ? t("pregnancyBeyond")
-                : t("dueDate", { date: formatShortDate(progress.estimatedDueDate) })}
+                : deliveryLandmarkText(
+                    settings.pregnancyLastPeriodStart!,
+                    settings.pregnancySituation,
+                    formatShortDate,
+                  )}
           </Text>
           <Pressable
             accessibilityRole="button"

@@ -133,3 +133,23 @@ describe("cycle settings migrations", () => {
     expect(() => parseCycleSettings(JSON.stringify({ lastPeriodStart: "01/02/2026" }))).toThrow();
   });
 });
+
+describe("v4 → v5: term at 41 weeks", () => {
+  const v4 = (data: Record<string, unknown>) => JSON.stringify({ schemaVersion: 4, data });
+
+  it("keeps the due date given by the care team", () => {
+    // Due date 8 Oct 2026 entered before: last period stored as 1 Jan (280 days).
+    const settings = parseCycleSettings(
+      v4({ careMode: "pregnancy", pregnancyLastPeriodStart: "2026-01-01", pregnancyDatingSource: "clinician" }),
+    );
+    expect(settings.pregnancyLastPeriodStart).toBe("2026-01-08");
+  });
+
+  it("leaves a pregnancy dated from the last period unchanged", () => {
+    const settings = parseCycleSettings(
+      v4({ careMode: "pregnancy", pregnancyLastPeriodStart: "2026-01-01", pregnancyDatingSource: "lmp" }),
+    );
+    expect(settings.pregnancyLastPeriodStart).toBe("2026-01-01");
+    expect(settings.pregnancySituation).toBe("standard");
+  });
+});

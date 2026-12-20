@@ -58,6 +58,7 @@ function LatePeriodCard({ daysLate, expected }: { daysLate: number; expected: st
       careMode: "pregnancy",
       pregnancyLastPeriodStart: settings.lastPeriodStart,
       pregnancyDatingSource: "lmp",
+      pregnancySituation: "standard",
       latePeriodSnoozedUntil: null,
     });
     syncStages(transitionToPregnancy);
@@ -109,6 +110,7 @@ function PmaResultCard() {
       pmaResultAnsweredFor: settings.pmaResultDate,
       pregnancyLastPeriodStart: null,
       pregnancyDatingSource: "transfer",
+      pregnancySituation: "standard",
     });
     syncStages(transitionToPregnancy);
     router.push("/journeys/pregnancy" as Href);

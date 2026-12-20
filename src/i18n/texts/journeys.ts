@@ -46,7 +46,7 @@ export const tJourneys = defineTexts({
     beyond42: "Cette datation dépasse 42 semaines : mettez-la à jour.",
     confirmedDating: "DATATION CONFIRMÉE PAR MON ÉQUIPE (FACULTATIF)",
     confirmedDatingText:
-      "Si votre médecin ou sage-femme vous a donné une date prévue d’accouchement (par exemple après l’échographie du premier trimestre), indiquez-la : elle remplace le calcul.",
+      "Si votre médecin ou sage-femme vous a donné la date du terme, à 41 SA (par exemple après l’échographie du premier trimestre), indiquez-la : elle remplace le calcul.",
     confirmedDueDate: "Date prévue d’accouchement confirmée",
     useDate: "Utiliser cette date",
     datingTransfer: "Datation à partir du transfert ou de l’insémination : la datation de votre équipe fait foi.",
@@ -255,7 +255,7 @@ export const tJourneys = defineTexts({
     beyond42: "هذا التأريخ يتجاوز 42 أسبوعًا: حدّثيه.",
     confirmedDating: "تأريخ أكّده فريقي (اختياري)",
     confirmedDatingText:
-      "إذا أعطاكِ طبيبكِ أو قابلتكِ موعد ولادة متوقّعًا (مثلًا بعد تصوير الثلث الأول)، أدخليه: فهو يعوّض الحساب.",
+      "إذا أعطاكِ طبيبكِ أو قابلتكِ موعد الولادة، في 41 أسبوعًا (مثلًا بعد تصوير الثلث الأول)، أدخليه: فهو يعوّض الحساب.",
     confirmedDueDate: "موعد الولادة المؤكَّد",
     useDate: "استعمال هذا التاريخ",
     datingTransfer: "تأريخ انطلاقًا من نقل الأجنّة أو التلقيح: تأريخ فريقكِ هو المرجع.",
@@ -453,7 +453,7 @@ export const tJourneys = defineTexts({
     beyond42: "This dating is beyond 42 weeks: please update it.",
     confirmedDating: "DATING CONFIRMED BY MY TEAM (OPTIONAL)",
     confirmedDatingText:
-      "If your doctor or midwife gave you a due date (for example after the first-trimester ultrasound), enter it: it replaces the calculation.",
+      "If your doctor or midwife gave you the term date, at 41 weeks (for example after the first-trimester ultrasound), enter it: it replaces the calculation.",
     confirmedDueDate: "Confirmed due date",
     useDate: "Use this date",
     datingTransfer: "Dated from the transfer or insemination: your team's dating takes precedence.",
@@ -656,7 +656,7 @@ export const tJourneys = defineTexts({
     beyond42: "الحساب هذا فات 42 جمعة: صلّحيه.",
     confirmedDating: "حساب أكّدو الفريق متاعي (موش إجباري)",
     confirmedDatingText:
-      "كان الطبيب ولّا القابلة عطاوك وقت ولادة متوقّع (مثلًا بعد إيكوغرافي الثلث الأوّل)، اكتبيه: يعوّض الحساب.",
+      "كان الطبيب ولّا القابلة عطاوك وقت الولادة، في 41 جمعة (مثلًا بعد إيكوغرافي الثلث الأوّل)، اكتبيه: يعوّض الحساب.",
     confirmedDueDate: "وقت الولادة المأكّد",
     useDate: "استعمل التاريخ هذا",
     datingTransfer: "محسوب من نقل الجنين ولّا التلقيح: الحساب متاع الفريق متاعك هو اللي يتحسب.",

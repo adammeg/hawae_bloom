@@ -15,7 +15,9 @@ import {
 import type { EducationContent } from "@/shared/types";
 import { useApiResource } from "@/src/lib/use-api";
 import { transitionToPostpartum } from "@/shared/life-stages";
-import { pregnancyLmpError, pregnancyProgress } from "@/src/lib/care-timeline";
+import { PREGNANCY_SITUATIONS, pregnancyLmpError, pregnancyProgress, TERM_DAYS } from "@/src/lib/care-timeline";
+import { tTransitions } from "@/src/i18n/texts/transitions";
+import { deliveryLandmarkText } from "@/src/lib/delivery-landmark-text";
 import { addDays, formatFullDate, toIsoDate } from "@/src/lib/dates";
 import { upsertEntry } from "@/src/lib/journals";
 import { formatFrenchInputDate, localDateKey, parseFrenchDate } from "@/src/lib/reminders";
@@ -68,7 +70,7 @@ export default function PregnancyJourneyScreen() {
   function confirmClinicianDating() {
     const dueDate = parseFrenchDate(dueDateInput);
     if (!dueDate) return setDatingError(t("dueDateError"));
-    const derivedLmp = addDays(dueDate, -280);
+    const derivedLmp = addDays(dueDate, -TERM_DAYS);
     const error = pregnancyLmpError(derivedLmp);
     if (error) return setDatingError(error);
     updateSettings({ pregnancyLastPeriodStart: toIsoDate(derivedLmp), pregnancyDatingSource: "clinician" });
@@ -110,6 +112,7 @@ export default function PregnancyJourneyScreen() {
         deliveredAt: localDateKey(date),
         pregnancyLastPeriodStart: null,
         pregnancyDatingSource: "lmp",
+        pregnancySituation: "standard",
         careMode: "cycle",
       });
       // Life-stage interests follow, only if the user shares them for missions.
@@ -124,6 +127,7 @@ export default function PregnancyJourneyScreen() {
       updateSettings({
         pregnancyLastPeriodStart: null,
         pregnancyDatingSource: "lmp",
+        pregnancySituation: "standard",
         careMode: "cycle",
         pregnancyEndedAt: localDateKey(),
       });
@@ -159,7 +163,9 @@ export default function PregnancyJourneyScreen() {
                 })}
               </Text>
               <Text style={styles.datingText}>{t("embryonicAge", { weeks: Math.max(0, progress.weeks - 2) })}</Text>
-              <Text style={styles.datingText}>{t("dueDate", { date: formatFullDate(progress.estimatedDueDate) })}</Text>
+              <Text style={styles.datingText}>
+                {deliveryLandmarkText(settings.pregnancyLastPeriodStart!, settings.pregnancySituation, formatFullDate)}
+              </Text>
               <Text style={styles.source}>
                 {settings.pregnancyDatingSource === "clinician"
                   ? t("datingClinician")
@@ -189,6 +195,27 @@ export default function PregnancyJourneyScreen() {
               </Text>
             ) : null}
             <PrimaryButton label={t("useDate")} disabled={!dueDateInput} onPress={confirmClinicianDating} />
+          </Card>
+
+          <Label>{tTransitions("situationLabel")}</Label>
+          <Card>
+            <Text style={styles.text}>{tTransitions("situationText")}</Text>
+            <View style={styles.chips}>
+              {PREGNANCY_SITUATIONS.map((situation) => (
+                <Pressable
+                  key={situation}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: settings.pregnancySituation === situation }}
+                  onPress={() => updateSettings({ pregnancySituation: situation })}
+                  style={[styles.chip, settings.pregnancySituation === situation && styles.chipActive]}
+                >
+                  <Text style={[styles.chipText, settings.pregnancySituation === situation && styles.chipTextActive]}>
+                    {tTransitions(`situation_${situation}`)}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            {lmp ? <Text style={styles.small}>{tTransitions("situationNote")}</Text> : null}
           </Card>
 
           <Label>{t("transferDating")}</Label>

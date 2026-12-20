@@ -3,6 +3,19 @@ import { defineTexts } from "../core";
 /** Questions that propose a change of care journey (late period, assisted-reproduction result, birth, menopause). */
 export const tTransitions = defineTexts({
   fr: {
+    termLine: "Terme (41 SA) : {date}.",
+    landmarkLine: "Accouchement envisagé vers {weeks} SA, le {date}. Votre équipe fixe la date.",
+    landmarkRange:
+      "Accouchement envisagé entre {from} et {to} SA, du {fromDate} au {toDate}. Votre équipe fixe la date.",
+    situationLabel: "SITUATION INDIQUÉE PAR MON ÉQUIPE (FACULTATIF)",
+    situationText:
+      "Certaines situations font avancer la date d’accouchement envisagée. Choisissez seulement ce que votre équipe vous a dit : cette information reste sur votre téléphone.",
+    situation_standard: "Grossesse sans particularité",
+    situation_gdm_diet: "Diabète gestationnel sous régime",
+    situation_gdm_insulin: "Diabète gestationnel sous insuline",
+    situation_fgr: "Retard de croissance du bébé",
+    situationNote:
+      "Repère habituel : 41 SA sans particularité, 40 SA sous régime, 39 SA sous insuline, 37 à 38 SA en cas de retard de croissance.",
     lateTitle: "Vos règles ont {days} jours de retard",
     lateText:
       "Elles étaient attendues vers le {date}. Un retard a souvent une cause banale (stress, voyage, allaitement, maladie). Si une grossesse est possible, un test peut vous aider.",
@@ -47,6 +60,16 @@ export const tTransitions = defineTexts({
       "Après 7 jours de retard, l’accueil vous propose de noter vos règles ou de passer au suivi de grossesse. Jamais dans une notification.",
   },
   ar: {
+    termLine: "موعد الولادة (41 أسبوعًا): {date}.",
+    landmarkLine: "الولادة متوقّعة في حدود الأسبوع {weeks}، يوم {date}. يحدّد فريقكِ الموعد.",
+    landmarkRange: "الولادة متوقّعة بين الأسبوع {from} والأسبوع {to}، من {fromDate} إلى {toDate}. يحدّد فريقكِ الموعد.",
+    situationLabel: "وضعية أشار إليها فريقي (اختياري)",
+    situationText: "بعض الوضعيات تقدّم موعد الولادة المتوقّع. اختاري فقط ما قاله لكِ فريقكِ: تبقى هذه المعلومة على هاتفكِ.",
+    situation_standard: "حمل دون خصوصية",
+    situation_gdm_diet: "سكري الحمل مع حمية",
+    situation_gdm_insulin: "سكري الحمل مع الأنسولين",
+    situation_fgr: "تأخّر نموّ الجنين",
+    situationNote: "المرجع المعتاد: 41 أسبوعًا دون خصوصية، 40 مع الحمية، 39 مع الأنسولين، من 37 إلى 38 عند تأخّر النموّ.",
     lateTitle: "تأخّرت دورتكِ {days} يومًا",
     lateText:
       "كانت متوقّعة في حدود {date}. للتأخّر غالبًا سبب بسيط (ضغط، سفر، رضاعة، مرض). إذا كان الحمل ممكنًا، قد يساعدكِ اختبار.",
@@ -89,6 +112,18 @@ export const tTransitions = defineTexts({
       "بعد 7 أيام من التأخّر، تقترح الصفحة الرئيسية تسجيل دورتكِ أو الانتقال إلى متابعة الحمل. ليس في إشعار أبدًا.",
   },
   en: {
+    termLine: "Term (41 weeks): {date}.",
+    landmarkLine: "Birth planned around {weeks} weeks, on {date}. Your team sets the date.",
+    landmarkRange: "Birth planned between {from} and {to} weeks, from {fromDate} to {toDate}. Your team sets the date.",
+    situationLabel: "SITUATION GIVEN BY MY TEAM (OPTIONAL)",
+    situationText:
+      "Some situations bring the planned birth date forward. Only choose what your team told you: this stays on your phone.",
+    situation_standard: "Pregnancy without particular condition",
+    situation_gdm_diet: "Gestational diabetes on diet",
+    situation_gdm_insulin: "Gestational diabetes on insulin",
+    situation_fgr: "Baby's growth restriction",
+    situationNote:
+      "Usual landmark: 41 weeks without a particular condition, 40 on diet, 39 on insulin, 37 to 38 for growth restriction.",
     lateTitle: "Your period is {days} days late",
     lateText:
       "It was expected around {date}. A late period often has a simple cause (stress, travel, breastfeeding, illness). If a pregnancy is possible, a test can help.",
@@ -133,6 +168,18 @@ export const tTransitions = defineTexts({
       "After 7 days late, the home screen offers to record your period or switch to pregnancy follow-up. Never in a notification.",
   },
   aeb: {
+    termLine: "وقت الولادة (41 جمعة): {date}.",
+    landmarkLine: "الولادة متوقّعة حوالي {weeks} جمعة، نهار {date}. الفريق متاعك هو اللي يحدّد النهار.",
+    landmarkRange: "الولادة متوقّعة بين {from} و{to} جمعة، من {fromDate} لـ{toDate}. الفريق متاعك هو اللي يحدّد النهار.",
+    situationLabel: "حالة قالهالي الفريق متاعي (موش إجباري)",
+    situationText:
+      "فمّا حالات تقدّم نهار الولادة. اختاري كان اللي قالهولك الفريق متاعك: المعلومة هذي تقعد في التليفون متاعك.",
+    situation_standard: "حمل عادي",
+    situation_gdm_diet: "سكّر الحمل بالريجيم",
+    situation_gdm_insulin: "سكّر الحمل بالأنسولين",
+    situation_fgr: "البيبي ما يكبرش كيف العادة",
+    situationNote:
+      "العادة: 41 جمعة في الحمل العادي، 40 بالريجيم، 39 بالأنسولين، 37 لـ38 كان البيبي ما يكبرش كيف العادة.",
     lateTitle: "الدورة متاعك متأخّرة {days} أيّام",
     lateText:
       "كانت منتظرة حوالي {date}. التأخير ساعات يكون عندو سبب عادي (ستراس، سفر، رضاعة، مرض). كان الحمل ينجم يكون، تست ينجم يعاونك.",
