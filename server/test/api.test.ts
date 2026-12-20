@@ -61,7 +61,7 @@ describe("1–2. accounts and gardens", () => {
     const snapshot = (await t.app.inject({ method: "GET", url: "/v1/garden", headers: user.headers })).json();
     expect(snapshot.garden.items.length).toBeGreaterThanOrEqual(4);
     expect(snapshot.garden.unlockedZones).toEqual(["meadow"]);
-    expect(snapshot.inventory["poppy-seeds"]).toBe(1);
+    expect(snapshot.inventory.seed_life_pouch).toBe(1);
     // Repeated access never creates a second garden.
     await t.app.inject({ method: "GET", url: "/v1/garden", headers: user.headers });
     const again = await t.db.query<{ count: number }>("SELECT count(*)::int AS count FROM gardens WHERE user_id = $1", [
@@ -204,6 +204,46 @@ describe("5–8. missions", () => {
     }
   });
 
+  it("keeps the retired first-catalogue objects a garden owns: shown, placeable, never given again", async () => {
+    const user = await register(t);
+    const retired = await t.db.query<{ active: boolean }>("SELECT active FROM garden_objects WHERE slug = 'lavender'");
+    expect(retired[0]!.active).toBe(false);
+    // An account from before the change still owns a lavender from the first catalogue.
+    await t.db.query("INSERT INTO inventory (user_id, object_slug, quantity) VALUES ($1, 'lavender', 1)", [
+      user.user.id,
+    ]);
+    const snapshot = (await t.app.inject({ method: "GET", url: "/v1/garden", headers: user.headers })).json();
+    expect(snapshot.inventory.lavender).toBe(1);
+    expect(snapshot.collections.map((entry: { slug: string }) => entry.slug).sort()).toEqual([
+      "bloom",
+      "moonlight",
+      "mother",
+      "renewal",
+      "spring",
+      "wisdom",
+    ]);
+    const free = [3, 4, 5, 6, 7, 8]
+      .flatMap((x) => [3, 4, 5, 6, 7, 8].map((z) => ({ x, z })))
+      .find(
+        (cell) =>
+          !snapshot.garden.items.some((item: { x: number; z: number }) => item.x === cell.x && item.z === cell.z),
+      )!;
+    const placed = await t.app.inject({
+      method: "POST",
+      url: "/v1/garden/operations",
+      headers: user.headers,
+      payload: {
+        baseVersion: snapshot.garden.version,
+        operations: [{ type: "place", itemId: "old-lavender", objectSlug: "lavender", ...free, rotation: 0 }],
+      },
+    });
+    expect(placed.statusCode).toBe(200);
+    const rewards = await t.db.query<{ object_slug: string | null }>(
+      `SELECT r.object_slug FROM reward_transactions r JOIN garden_objects o ON o.slug = r.object_slug WHERE NOT o.active`,
+    );
+    expect(rewards).toEqual([]);
+  });
+
   it("dates missions in Tunis time: just after midnight there, it is already the next day", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
@@ -328,7 +368,7 @@ describe("11–12. garden persistence and synchronisation", () => {
         headers: user.headers,
         payload: {
           baseVersion: snapshot.garden.version,
-          operations: [{ type: "place", itemId: "my-poppy", objectSlug: "poppy-seeds", ...free, rotation: 0 }],
+          operations: [{ type: "place", itemId: "my-pouch", objectSlug: "seed_life_pouch", ...free, rotation: 0 }],
         },
       });
       expect(placed.statusCode).toBe(200);
@@ -349,8 +389,8 @@ describe("11–12. garden persistence and synchronisation", () => {
           headers: { authorization: `Bearer ${login.accessToken}` },
         })
       ).json();
-      expect(after.garden.items.find((item: { id: string }) => item.id === "my-poppy")).toMatchObject({
-        objectSlug: "poppy",
+      expect(after.garden.items.find((item: { id: string }) => item.id === "my-pouch")).toMatchObject({
+        objectSlug: "seed_life_pouch",
         ...free,
       });
     } finally {
@@ -387,7 +427,7 @@ describe("11–12. garden persistence and synchronisation", () => {
       headers: user.headers,
       payload: {
         baseVersion: snapshot.garden.version,
-        operations: [{ type: "place", itemId: "x", objectSlug: "poppy-seeds", x: 0, z: 0, rotation: 0 }],
+        operations: [{ type: "place", itemId: "x", objectSlug: "seed_life_pouch", x: 0, z: 0, rotation: 0 }],
       },
     });
     expect(response.statusCode).toBe(422);

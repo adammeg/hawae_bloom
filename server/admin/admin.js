@@ -433,7 +433,12 @@ async function loadObjects() {
         {},
         el("td", {}, el("strong", {}, object.name), el("div", { class: "muted" }, object.description)),
         el("td", {}, object.kind),
-        el("td", {}, object.collection ?? "—"),
+        el(
+          "td",
+          {},
+          [object.collections?.join(", "), object.season && `saison : ${object.season}`].filter(Boolean).join(" · ") ||
+            "—",
+        ),
         el("td", {}, object.rarity),
         el("td", {}, object.maxCopies),
         el(
@@ -443,7 +448,7 @@ async function loadObjects() {
             ? el(
                 "button",
                 { class: "small ghost", onclick: () => toggleObject(object) },
-                object.active === false ? "Activer" : "Désactiver",
+                object.retired ? "Activer" : "Désactiver",
               )
             : "—",
         ),
@@ -470,7 +475,7 @@ async function toggleObject(object) {
   try {
     await api(`/v1/admin/objects/${encodeURIComponent(object.slug)}`, {
       method: "PUT",
-      body: JSON.stringify({ active: object.active === false }),
+      body: JSON.stringify({ active: Boolean(object.retired) }),
     });
     await loadObjects();
   } catch (error) {

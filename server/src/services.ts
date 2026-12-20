@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { isRewardable } from "../../shared/catalog";
+import { isRewardable, WELCOME_OBJECT } from "../../shared/catalog";
 import {
   applyGardenOperation,
   createGarden,
@@ -173,7 +173,9 @@ export async function grantReward(
     return { idempotencyKey, outcome, alreadyGranted: true, createdAt: new Date(row.created_at).toISOString() };
   }
   const seed = config.randomSeed();
-  const objects = await loadObjects(tx);
+  // Only objects that can be won now (current catalogue, seasonal ones in their season).
+  const now = new Date();
+  const objects = (await loadObjects(tx)).filter((object) => isRewardable(object, now));
   const outcome = await draw(seed, await loadOwnership(tx, userId), objects);
   const inserted = await tx.query<{ created_at: Date }>(
     `INSERT INTO reward_transactions (id, user_id, idempotency_key, source, reward_type, object_slug, rarity, draw_seed)
@@ -273,10 +275,10 @@ export async function ensureGarden(tx: Queryable, config: ServerConfig, userId: 
       [id, item.id, item.objectSlug, item.x, item.z, item.rotation, item.plantedAt],
     );
   }
-  // Welcome gift: a starter seed packet (account creation reward).
+  // Welcome gift: a "seed of life" pouch (account creation reward).
   await grantReward(tx, config, userId, "welcome:starter-seed", "welcome", () => ({
     type: "object",
-    objectSlug: "poppy-seeds",
+    objectSlug: WELCOME_OBJECT,
     rarity: "common",
     duplicateAvoided: false,
   }));
@@ -350,7 +352,8 @@ export async function applyGardenOperations(
   const { id, state } = await loadGarden(tx, userId);
   if (state.version !== baseVersion)
     throw new HttpError(409, "Le jardin a été modifié ailleurs", { currentVersion: state.version });
-  const catalogue = new Map((await loadObjects(tx)).map((object) => [object.slug, object]));
+  // Every object, retired ones included: a garden keeps and moves what it already owns.
+  const catalogue = new Map((await loadObjects(tx, { activeOnly: false })).map((object) => [object.slug, object]));
   let current = state;
   let inventory = await loadInventory(tx, userId);
   const now = new Date();
@@ -577,7 +580,6 @@ export async function completeMission(
     drawReward(createRng(seed), objects, owned, {
       config: rewardConfig,
       affinity: mission.collectionAffinity,
-      rewardable: isRewardable,
     }),
   );
   // Engagement opens new garden zones (never health status).

@@ -158,14 +158,20 @@ export type Rarity = (typeof RARITIES)[number];
 export type ObjectKind =
   "seed" | "flower" | "plant" | "tree" | "animal" | "decoration" | "fountain" | "structure" | "special";
 
-export type CollectionSlug = "bloom" | "mother" | "renewal" | "wisdom" | "first_steps";
+export const COLLECTION_SLUGS = ["spring", "mother", "wisdom", "moonlight", "bloom", "renewal"] as const;
+/** Decorative themes only: a collection never stands for a life stage or a health status. */
+export type CollectionSlug = (typeof COLLECTION_SLUGS)[number];
 
 export type ZoneId = "meadow" | "orchard" | "pond" | "grove" | "terrace";
 
-/** Procedural 3D description: the app builds the mesh from it (no heavy asset files). */
+export const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
+export type Season = (typeof SEASONS)[number];
+
 /**
- * Procedural model description. `form` picks a recognisable silhouette (a
- * lavender spike, an olive tree, a hoopoe…); without it a generic model is drawn.
+ * Procedural model description: the app builds the mesh from it (no heavy
+ * asset files). `form` picks a recognisable silhouette (a lavender spike, an
+ * olive tree, a lily…); without it a generic model is drawn. `glow` adds a
+ * soft light (fairy-tale objects).
  */
 export type ObjectShape =
   | {
@@ -174,7 +180,12 @@ export type ObjectShape =
       petalColor: string;
       centerColor: string;
       height: number;
-      form?: "daisy" | "spike" | "cup" | "sunflower" | "rose" | "iris";
+      form?: "daisy" | "spike" | "cup" | "sunflower" | "rose" | "iris" | "lily" | "peony" | "hibiscus";
+      /** Ceramic pot under the flower. */
+      pot?: boolean;
+      /** Glass dome with a golden base over the flower. */
+      dome?: boolean;
+      glow?: string;
     }
   | {
       type: "tree";
@@ -182,21 +193,82 @@ export type ObjectShape =
       crownColor: string;
       trunkColor: string;
       height: number;
-      form?: "olive" | "fig" | "citrus" | "orange-blossom" | "weeping";
+      form?: "olive" | "fig" | "citrus" | "orange-blossom" | "weeping" | "cherry" | "magnolia" | "life" | "maple";
       fruitColor?: string;
+      glow?: string;
     }
   | {
       type: "plant";
       leaves: number;
       color: string;
       height: number;
-      form?: "mint" | "sage" | "rosemary" | "jasmine" | "bougainvillea" | "climbing-rose";
+      form?:
+        | "mint"
+        | "sage"
+        | "rosemary"
+        | "jasmine"
+        | "bougainvillea"
+        | "climbing-rose"
+        | "star-bush"
+        | "fern"
+        | "mushroom"
+        | "ivy"
+        | "cactus"
+        | "lotus";
+      accent?: string;
+      glow?: string;
     }
-  | { type: "animal"; species: "butterfly" | "bird" | "rabbit"; color: string; form?: "tit" | "hoopoe" }
+  | {
+      type: "animal";
+      species: "butterfly" | "bird" | "rabbit" | "ladybug";
+      color: string;
+      form?: "tit" | "hoopoe" | "crystal";
+      /** Flower garland (rabbit). */
+      garland?: boolean;
+    }
   | {
       type: "structure";
-      model: "bench" | "fountain" | "bridge" | "pond" | "gazebo" | "lantern" | "arch" | "birdbath";
+      model:
+        | "bench"
+        | "fountain"
+        | "bridge"
+        | "pond"
+        | "gazebo"
+        | "lantern"
+        | "arch"
+        | "birdbath"
+        | "flower-fountain"
+        | "pergola"
+        | "pavilion"
+        | "cottage"
+        | "greenhouse"
+        | "lily-pond"
+        | "waterfall"
+        | "lake"
+        | "well"
+        | "chimes"
+        | "stone-path"
+        | "lamp";
       color: string;
+      accent?: string;
+    }
+  | {
+      type: "treasure";
+      model:
+        | "bubble"
+        | "book"
+        | "mirror"
+        | "chest"
+        | "crystal"
+        | "wish-stone"
+        | "pouch"
+        | "orb"
+        | "flask"
+        | "watering-can"
+        | "snow-globe"
+        | "star";
+      color: string;
+      accent?: string;
     }
   | { type: "seed"; color: string };
 
@@ -206,7 +278,8 @@ export type GardenObject = {
   description: string;
   kind: ObjectKind;
   rarity: Rarity;
-  collection?: CollectionSlug;
+  /** Decorative collections the object belongs to (an object can be in several). */
+  collections?: CollectionSlug[];
   /** Zones where the object can be placed. */
   zones: ZoneId[];
   /** Number of growth stages for living objects (1 = no growth). */
@@ -216,6 +289,12 @@ export type GardenObject = {
   /** How many copies a user can usefully own (duplicates beyond are replaced by alternatives). */
   maxCopies: number;
   shape: ObjectShape;
+  /** Can appear in a new garden. */
+  starter?: boolean;
+  /** Seasonal object: only won during its season (Tunis calendar); kept for ever once owned. */
+  season?: Season;
+  /** No longer won; kept so that gardens which already own it still show and move it. */
+  retired?: boolean;
 };
 
 export type Collection = {

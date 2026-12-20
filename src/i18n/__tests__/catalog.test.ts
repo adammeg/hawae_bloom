@@ -1,10 +1,11 @@
-import { COLLECTIONS, GARDEN_OBJECTS } from "@/shared/catalog";
+import { ALL_GARDEN_OBJECTS, COLLECTIONS } from "@/shared/catalog";
 import { ZONES } from "@/shared/garden/engine";
 import { COLLECTION_TEXTS, OBJECT_TEXTS, ZONE_TEXTS } from "../texts/catalog";
 
 describe("catalogue translations", () => {
   it.each(["ar", "en", "aeb"] as const)("covers every object, collection and zone in %s", (language) => {
-    for (const object of GARDEN_OBJECTS) {
+    // Retired objects too: gardens that own them still show their names.
+    for (const object of ALL_GARDEN_OBJECTS) {
       const entry = OBJECT_TEXTS[language][object.slug];
       expect(entry?.[0]).toBeTruthy();
       expect(entry?.[1]).toBeTruthy();

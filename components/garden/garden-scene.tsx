@@ -114,16 +114,22 @@ function Terrain({ garden, placing, onSelectCell }: Pick<SceneProps, "garden" | 
 export function GardenSceneContent(props: SceneProps) {
   const { garden, now, selectedItemId, onSelectItem, economy, ambience } = props;
   const animate = !props.reduceMotion && !economy;
-  // Rare objects and lanterns get a soft halo at dusk and at night.
+  // Glowing and rare objects get a soft halo at dusk and at night.
   const halos = useMemo(() => {
     if (!ambience.halo) return [];
     return garden.items.flatMap((item): [number, number, number][] => {
       const object = GARDEN_OBJECTS_BY_SLUG.get(item.objectSlug);
       if (!object) return [];
-      const lantern = object.shape.type === "structure" && object.shape.model === "lantern";
-      if (!lantern && object.rarity !== "epic" && object.rarity !== "legendary") return [];
-      const { fit } = gardenGeometry(object.shape, 1, 6);
-      return [[toWorld(item.x), (lantern ? 0.68 : 0.45) * fit, toWorld(item.z)]];
+      // Objects with their own light (lanterns, lamps, glowing plants) and the rarest ones.
+      const { fit, glow } = gardenGeometry(object.shape, 1, 6);
+      if (!glow && object.rarity !== "epic" && object.rarity !== "legendary") return [];
+      return [
+        [
+          toWorld(item.x) + (glow ? glow.at[0] * fit : 0),
+          (glow ? Math.max(glow.at[1], 0.3) : 0.45) * fit,
+          toWorld(item.z),
+        ],
+      ];
     });
   }, [garden.items, ambience.halo]);
   const detail = economy ? 6 : 12;

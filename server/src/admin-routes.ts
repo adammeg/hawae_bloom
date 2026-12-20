@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { dayIn } from "../../shared/day";
 import type { RewardConfig } from "../../shared/types";
-import { AGE_RANGES, LIFE_STAGES, MISSION_CATEGORIES, SENSITIVE_TOPICS } from "../../shared/types";
+import { AGE_RANGES, COLLECTION_SLUGS, LIFE_STAGES, MISSION_CATEGORIES, SENSITIVE_TOPICS } from "../../shared/types";
 import { parse, requireAuth, userOf, type AppContext } from "./app";
 import { loadContentVersions, loadMissions, loadObjects, loadRewardConfig } from "./catalog";
 import { audit, HttpError } from "./services";
@@ -69,7 +69,7 @@ export async function adminRoutes(
         .strict(),
       cooldownDays: z.number().int().min(0).max(365),
       completion,
-      collectionAffinity: z.enum(["bloom", "mother", "renewal", "wisdom", "first_steps"]).optional(),
+      collectionAffinity: z.enum(COLLECTION_SLUGS).optional(),
     })
     .strict()
     .refine(
@@ -290,7 +290,9 @@ export async function adminRoutes(
   // ---------------------------------------------------------------- Objects, collections, rarity
   app.get("/v1/admin/objects", { preHandler: staff }, async () => ({
     objects: await loadObjects(db, { activeOnly: false }),
-    collections: await db.query("SELECT slug, name, description FROM collections ORDER BY slug"),
+    collections: await db.query("SELECT slug, name, description FROM collections WHERE slug = ANY($1) ORDER BY slug", [
+      [...COLLECTION_SLUGS],
+    ]),
   }));
 
   app.put("/v1/admin/objects/:slug", { preHandler: gameAdmin }, async (request) => {
@@ -324,10 +326,7 @@ export async function adminRoutes(
   });
 
   app.put("/v1/admin/collections/:slug", { preHandler: gameAdmin }, async (request) => {
-    const { slug } = parse(
-      z.object({ slug: z.enum(["bloom", "mother", "renewal", "wisdom", "first_steps"]) }),
-      request.params,
-    );
+    const { slug } = parse(z.object({ slug: z.enum(COLLECTION_SLUGS) }), request.params);
     const body = parse(
       z.object({ name: z.string().min(2).max(80), description: z.string().min(3).max(300) }).strict(),
       request.body,

@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/content-reader";
 import { RARITY_COLORS, rarityLabel } from "@/components/garden/rarity";
 import { Card, DecorativeBackdrop, Page } from "@/components/ui";
-import { COLLECTIONS, GARDEN_OBJECTS, isRewardable } from "@/shared/catalog";
+import { COLLECTIONS, GARDEN_OBJECTS, inCatalogue } from "@/shared/catalog";
 import { useBloom } from "@/src/state/bloom-context";
 import { colors } from "@/src/theme/colors";
 import { tBloom as t } from "@/src/i18n/texts/bloom";
@@ -50,7 +50,7 @@ export default function CollectionsScreen() {
           ) : (
             COLLECTIONS.map((collection) => {
               const items = GARDEN_OBJECTS.filter(
-                (object) => object.collection === collection.slug && isRewardable(object),
+                (object) => object.collections?.includes(collection.slug) && inCatalogue(object),
               );
               const unlocked = items.filter((object) => (owned.get(object.slug) ?? 0) > 0).length;
               const ratio = items.length ? unlocked / items.length : 0;

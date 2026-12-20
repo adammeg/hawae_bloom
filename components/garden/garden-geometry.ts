@@ -1,191 +1,51 @@
 import {
   BoxGeometry,
   BufferGeometry,
-  Color,
   ConeGeometry,
   CylinderGeometry,
   DodecahedronGeometry,
-  Euler,
-  Float32BufferAttribute,
-  IcosahedronGeometry,
-  Matrix4,
   MeshStandardMaterial,
   OctahedronGeometry,
-  Quaternion,
   SphereGeometry,
   TorusGeometry,
-  Vector3,
 } from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { createRng } from "@/shared/random";
 import type { ObjectShape } from "@/shared/types";
+import { buildTreasure, crownDetails, fairyPlant, fairyStructure, fairyTree, ladybug } from "./garden-fairy";
+import { blade, Builder, cluster, darken, type Glow, lighten, PALETTE, pot, ring, stem, type V3 } from "./garden-kit";
 
-/**
- * Garden models, "Tunisian garden in miniature ceramic": matte, faceted
- * shapes; Nabeul terracotta pots for the herbs; Sidi Bou Saïd white and blue
- * on the structures; recognisable plants (lavender spikes, olive trees,
- * hoopoe…).
- *
- * Performance: every object is baked into ONE geometry with vertex colours,
- * cached by (shape, growth, detail) and shared by identical objects, with one
- * shared material. A garden of 100 objects costs about 100 draw calls instead
- * of 1,500.
- */
-
-type V3 = [number, number, number];
-
-const PALETTE = {
-  stem: "#5E8C68",
-  leaf: "#6F9E76",
-  leafDark: "#4F7E5C",
-  silver: "#A9BFA3",
-  soil: "#6B4A35",
-  terracotta: "#C46A44",
-  terracottaRim: "#D98A5F",
-  stone: "#D9D2C3",
-  stoneDark: "#B7AE9C",
-  water: "#8ED1D1",
-  white: "#F7F5F0",
-  sidiBouSaid: "#3A6E9E",
-  brass: "#B58B3E",
-  ink: "#2F2A28",
-  wood: "#9C7651",
-};
-
-/** Shared by every garden object: one material, colours carried by the geometry. */
-export const GARDEN_MATERIAL = new MeshStandardMaterial({ vertexColors: true, roughness: 0.82, flatShading: true });
-
-class Builder {
-  private parts: BufferGeometry[] = [];
-  private frames: Matrix4[] = [new Matrix4()];
-  private color = new Color();
-
-  constructor(private readonly segments: number) {}
-
-  /** Low or high segment count, depending on the detail level. */
-  seg(low: number, high: number) {
-    return this.segments >= 10 ? high : low;
-  }
-
-  /** Runs `draw` with a local frame (position, rotation in YXZ order, scale). */
-  frame(at: V3, rot: V3, draw: () => void, scale = 1) {
-    const local = new Matrix4().compose(
-      new Vector3(...at),
-      new Quaternion().setFromEuler(new Euler(rot[0], rot[1], rot[2], "YXZ")),
-      new Vector3(scale, scale, scale),
-    );
-    this.frames.push(new Matrix4().multiplyMatrices(this.frames[this.frames.length - 1], local));
-    draw();
-    this.frames.pop();
-  }
-
-  add(geometry: BufferGeometry, color: string, at: V3 = [0, 0, 0], rot: V3 = [0, 0, 0], scale: V3 = [1, 1, 1]) {
-    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
-    if (flat !== geometry) geometry.dispose();
-    flat.deleteAttribute("uv");
-    flat.deleteAttribute("normal");
-    const local = new Matrix4().compose(
-      new Vector3(...at),
-      new Quaternion().setFromEuler(new Euler(rot[0], rot[1], rot[2], "YXZ")),
-      new Vector3(...scale),
-    );
-    flat.applyMatrix4(new Matrix4().multiplyMatrices(this.frames[this.frames.length - 1], local));
-    this.color.set(color);
-    const count = flat.getAttribute("position").count;
-    const colors = new Float32Array(count * 3);
-    for (let index = 0; index < count; index += 1) {
-      colors[index * 3] = this.color.r;
-      colors[index * 3 + 1] = this.color.g;
-      colors[index * 3 + 2] = this.color.b;
-    }
-    flat.setAttribute("color", new Float32BufferAttribute(colors, 3));
-    this.parts.push(flat);
-    return this;
-  }
-
-  bake(): BufferGeometry {
-    const merged = mergeGeometries(this.parts, false) ?? new BufferGeometry();
-    for (const part of this.parts) part.dispose();
-    merged.computeVertexNormals();
-    merged.computeBoundingSphere();
-    return merged;
-  }
-}
-
-// ---------------------------------------------------------------- Shared pieces
-
-/** An elongated, flattened ellipsoid pointing along +Z from the origin (petal, leaf, wing). */
-function blade(
-  b: Builder,
-  length: number,
-  width: number,
-  thickness: number,
-  color: string,
-  at: V3,
-  yaw: number,
-  lift: number,
-) {
-  const geometry = new SphereGeometry(1, b.seg(5, 7), b.seg(3, 4));
-  geometry.scale(width, thickness, length);
-  geometry.translate(0, 0, length);
-  b.add(geometry, color, at, [-lift, yaw, 0]);
-}
-
-/** A ring of blades around the Y axis. */
-function ring(
-  b: Builder,
-  count: number,
-  options: { length: number; width: number; color: string; y: number; lift: number; offset?: number; radius?: number },
-) {
-  for (let index = 0; index < count; index += 1) {
-    const yaw = ((index + (options.offset ?? 0)) / count) * Math.PI * 2;
-    const r = options.radius ?? 0;
-    blade(
-      b,
-      options.length,
-      options.width,
-      options.width * 0.25,
-      options.color,
-      [Math.sin(yaw) * r, options.y, Math.cos(yaw) * r],
-      yaw,
-      options.lift,
-    );
-  }
-}
-
-function stem(b: Builder, height: number, color = PALETTE.stem, radius = 0.02) {
-  b.add(new CylinderGeometry(radius * 0.8, radius, height, 5), color, [0, height / 2, 0]);
-}
-
-/** A faceted foliage cluster. */
-function cluster(b: Builder, radius: number, color: string, at: V3, squash = 0.85) {
-  b.add(new IcosahedronGeometry(radius, 0), color, at, [0, radius * 7, 0], [1, squash, 1]);
-}
-
-/** Nabeul terracotta pot with soil; returns the soil height. */
-function pot(b: Builder, radius = 0.15) {
-  const height = radius * 1.1;
-  b.add(new CylinderGeometry(radius, radius * 0.72, height, b.seg(8, 12)), PALETTE.terracotta, [0, height / 2, 0]);
-  b.add(new CylinderGeometry(radius * 1.12, radius * 1.08, height * 0.22, b.seg(8, 12)), PALETTE.terracottaRim, [
-    0,
-    height,
-    0,
-  ]);
-  b.add(new CylinderGeometry(radius * 0.95, radius * 0.95, 0.01, b.seg(8, 12)), PALETTE.soil, [0, height + 0.005, 0]);
-  return height;
-}
-
-function lighten(hex: string, amount: number) {
-  return `#${new Color(hex).lerp(new Color("#FFFFFF"), amount).getHexString()}`;
-}
-
-function darken(hex: string, amount: number) {
-  return `#${new Color(hex).lerp(new Color("#1E2A24"), amount).getHexString()}`;
-}
+export { GARDEN_MATERIAL, type Glow } from "./garden-kit";
 
 // ---------------------------------------------------------------- Flowers
 
-function buildFlower(b: Builder, shape: Extract<ObjectShape, { type: "flower" }>, growth: number) {
+function buildFlower(b: Builder, shape: Extract<ObjectShape, { type: "flower" }>, growth: number): Glow | null {
+  if (shape.dome) {
+    // Bell jar: golden base, pearly glass ribs, the flower kept small inside.
+    b.add(new CylinderGeometry(0.21, 0.23, 0.05, b.seg(10, 16)), "#C9A84C", [0, 0.025, 0]);
+    b.add(new CylinderGeometry(0.19, 0.19, 0.012, b.seg(10, 16)), "#E8C35A", [0, 0.055, 0]);
+    const ribs = b.seg(4, 6);
+    for (let index = 0; index < ribs; index += 1) {
+      const yaw = (index / ribs) * Math.PI * 2;
+      b.add(new BoxGeometry(0.01, 0.3, 0.01), "#EAF3F5", [Math.sin(yaw) * 0.18, 0.2, Math.cos(yaw) * 0.18]);
+      if (index < ribs / 2)
+        b.add(new TorusGeometry(0.18, 0.006, 3, b.seg(8, 14), Math.PI), "#EAF3F5", [0, 0.35, 0], [0, yaw, 0]);
+    }
+    b.add(new SphereGeometry(0.025, 5, 4), "#C9A84C", [0, 0.54, 0]);
+    b.frame([0, 0.06, 0], [0, 0, 0], () => drawFlower(b, shape, growth), 0.62);
+    return shape.glow ? { at: [0, 0.064, 0], radius: 0.17, height: 0.006, color: shape.glow } : null;
+  }
+  if (shape.pot) {
+    const soil = pot(b, 0.13);
+    b.frame([0, soil, 0], [0, 0, 0], () => drawFlower(b, shape, growth));
+    return null;
+  }
+  drawFlower(b, shape, growth);
+  if (shape.glow && growth >= 0.75)
+    return { at: [0, shape.height * (0.5 + 0.5 * growth) + 0.02, 0.02], radius: 0.02, height: 0.04, color: shape.glow };
+  return null;
+}
+
+function drawFlower(b: Builder, shape: Extract<ObjectShape, { type: "flower" }>, growth: number) {
   const height = shape.height * (0.5 + 0.5 * growth);
   const open = growth >= 0.75;
   const form = shape.form ?? "daisy";
@@ -215,7 +75,7 @@ function buildFlower(b: Builder, shape: Extract<ObjectShape, { type: "flower" }>
   }
 
   // Head tilted slightly forward, like a real flower.
-  const headTilt = form === "sunflower" ? 0.45 : 0.15;
+  const headTilt = form === "sunflower" ? 0.45 : form === "lily" ? 0.35 : 0.15;
   stem(b, height, PALETTE.stem, form === "sunflower" ? 0.03 : 0.02);
   blade(b, 0.11, 0.04, 0.01, PALETTE.leaf, [0, height * 0.35, 0], 0.4, 0.5);
   blade(b, 0.1, 0.035, 0.01, PALETTE.leaf, [0, height * 0.55, 0], 0.4 + Math.PI, 0.6);
@@ -274,6 +134,41 @@ function buildFlower(b: Builder, shape: Extract<ObjectShape, { type: "flower" }>
         }); // falls
         ring(b, 3, { length: 0.04, width: 0.012, color: shape.centerColor, y: 0.02, lift: -0.2, offset: 0.5 }); // beards
         break;
+      case "lily": {
+        // Six long recurved petals, long stamens with golden anthers.
+        ring(b, 3, { length: 0.12, width: 0.035, color: shape.petalColor, y: 0, lift: 0.85 });
+        ring(b, 3, { length: 0.11, width: 0.032, color: lighten(shape.petalColor, 0.2), y: 0, lift: 0.7, offset: 0.5 });
+        for (let index = 0; index < 6; index += 1) {
+          const yaw = (index / 6) * Math.PI * 2;
+          b.frame([0, 0, 0], [0.45, yaw, 0], () => {
+            b.add(new CylinderGeometry(0.003, 0.003, 0.08, 3), shape.centerColor, [0, 0.04, 0]);
+            b.add(new SphereGeometry(0.008, 4, 3), "#E8A04A", [0, 0.085, 0], [0, 0, 0], [1, 1.8, 1]);
+          });
+        }
+        break;
+      }
+      case "peony": {
+        // A full ball of ruffled petals with a golden heart.
+        b.add(new SphereGeometry(0.035, 6, 5), shape.centerColor, [0, 0.05, 0]);
+        const layers = b.seg(3, 4);
+        for (let layer = 0; layer < layers; layer += 1)
+          ring(b, Math.max(6, Math.round(petals / layers) + layer), {
+            length: 0.045 + layer * 0.018,
+            width: 0.05 + layer * 0.012,
+            color: layer % 2 ? lighten(shape.petalColor, 0.18) : shape.petalColor,
+            y: 0.02 - layer * 0.005,
+            lift: 1.35 - layer * 0.3,
+            offset: layer * 0.41,
+          });
+        break;
+      }
+      case "hibiscus":
+        // Five wide open petals, a long staminal column.
+        ring(b, 5, { length: 0.1, width: 0.07, color: shape.petalColor, y: 0, lift: 0.35 });
+        ring(b, 5, { length: 0.03, width: 0.03, color: darken(shape.petalColor, 0.3), y: 0.005, lift: 0.4 });
+        b.add(new CylinderGeometry(0.005, 0.006, 0.1, 4), shape.centerColor, [0, 0.05, 0.01], [0.3, 0, 0]);
+        b.add(new SphereGeometry(0.012, 4, 3), "#C4402E", [0, 0.1, 0.03]);
+        break;
       default: // Daisy, chamomile.
         ring(b, petals, { length: 0.075, width: 0.022, color: shape.petalColor, y: 0, lift: 0.18 });
         b.add(new SphereGeometry(0.04, b.seg(6, 8), 4), shape.centerColor, [0, 0.012, 0], [0, 0, 0], [1, 0.55, 1]);
@@ -283,7 +178,13 @@ function buildFlower(b: Builder, shape: Extract<ObjectShape, { type: "flower" }>
 
 // ---------------------------------------------------------------- Trees
 
-function buildTree(b: Builder, shape: Extract<ObjectShape, { type: "tree" }>, growth: number, rng: () => number) {
+function buildTree(
+  b: Builder,
+  shape: Extract<ObjectShape, { type: "tree" }>,
+  growth: number,
+  rng: () => number,
+): Glow | null {
+  if (shape.form === "life") return fairyTree(b, shape, growth, rng);
   const height = shape.height * (0.4 + 0.6 * growth);
   const mature = growth >= 0.75;
   const form =
@@ -318,13 +219,13 @@ function buildTree(b: Builder, shape: Extract<ObjectShape, { type: "tree" }>, gr
     if (mature)
       for (let index = 0; index < 6; index += 1) {
         const yaw = rng() * Math.PI * 2;
-        b.add(new SphereGeometry(0.025, 5, 4), "#3F3B4A", [
+        b.add(new SphereGeometry(0.025, 5, 4), shape.fruitColor ?? "#3F3B4A", [
           Math.sin(yaw) * height * 0.25,
           trunk + height * 0.1,
           Math.cos(yaw) * height * 0.25,
         ]);
       }
-    return;
+    return null;
   }
 
   b.add(new CylinderGeometry(height * 0.04, height * 0.07, trunk, 6), shape.trunkColor, [0, trunk / 2, 0]);
@@ -343,10 +244,10 @@ function buildTree(b: Builder, shape: Extract<ObjectShape, { type: "tree" }>, gr
         [Math.PI, yaw, 0],
       );
     }
-    return;
+    return null;
   }
 
-  const leaves = form === "orange-blossom" ? "#5F8F66" : shape.crownColor;
+  const leaves = form === "orange-blossom" ? "#5F8F66" : form === "magnolia" ? "#7FA27C" : shape.crownColor;
   const spread = form === "fig" ? 1.25 : 1;
   const clumps = b.seg(5, 8);
   cluster(b, height * 0.22 * spread, leaves, [0, trunk + height * 0.2, 0], 0.8);
@@ -361,7 +262,7 @@ function buildTree(b: Builder, shape: Extract<ObjectShape, { type: "tree" }>, gr
       form === "fig" ? 0.65 : 0.85,
     );
   }
-  if (!mature) return;
+  if (!mature) return null;
   const dots = (count: number, color: string, size: number) => {
     for (let index = 0; index < count; index += 1) {
       const yaw = rng() * Math.PI * 2;
@@ -375,15 +276,43 @@ function buildTree(b: Builder, shape: Extract<ObjectShape, { type: "tree" }>, gr
     }
   };
   if (form === "citrus" && shape.fruitColor) dots(b.seg(5, 8), shape.fruitColor, 0.04);
+  // Moonlight tree: silvery sparkles in the crown.
+  if (form === "fig" && shape.fruitColor) dots(b.seg(6, 10), shape.fruitColor, 0.022);
+  if (form === "cherry" || form === "magnolia" || form === "maple")
+    crownDetails(
+      b,
+      form,
+      shape,
+      (random) => {
+        const yaw = random() * Math.PI * 2;
+        const r = height * (0.18 + random() * 0.14) * spread;
+        return [Math.sin(yaw) * r, trunk + height * (0.15 + random() * 0.3), Math.cos(yaw) * r];
+      },
+      rng,
+    );
   if (form === "orange-blossom") {
     dots(b.seg(6, 10), shape.crownColor, 0.028);
     if (shape.fruitColor) dots(b.seg(3, 5), shape.fruitColor, 0.04);
   }
+  return null;
 }
 
 // ---------------------------------------------------------------- Shrubs and herbs
 
-function buildPlant(b: Builder, shape: Extract<ObjectShape, { type: "plant" }>, growth: number, rng: () => number) {
+function buildPlant(
+  b: Builder,
+  shape: Extract<ObjectShape, { type: "plant" }>,
+  growth: number,
+  rng: () => number,
+): Glow | null {
+  if (
+    shape.form === "fern" ||
+    shape.form === "mushroom" ||
+    shape.form === "ivy" ||
+    shape.form === "cactus" ||
+    shape.form === "lotus"
+  )
+    return fairyPlant(b, shape, growth, rng);
   const height = shape.height * (0.4 + 0.6 * growth);
   const mature = growth >= 0.75;
   const form = shape.form;
@@ -419,7 +348,7 @@ function buildPlant(b: Builder, shape: Extract<ObjectShape, { type: "plant" }>, 
         ]);
       }
     }
-    return;
+    return null;
   }
 
   if (form === "climbing-rose") {
@@ -434,11 +363,18 @@ function buildPlant(b: Builder, shape: Extract<ObjectShape, { type: "plant" }>, 
       cluster(b, 0.07, index % 2 ? PALETTE.leaf : PALETTE.leafDark, [x, y, -0.06]);
       if (mature && index % 2 === 0) b.add(new DodecahedronGeometry(0.035, 0), shape.color, [x + 0.03, y + 0.03, 0]);
     }
-    return;
+    return null;
   }
 
   // Bushes: jasmine, bougainvillea and generic shrubs.
-  const flowers = form === "jasmine" ? "#FFFFFF" : form === "bougainvillea" ? shape.color : null;
+  const flowers =
+    form === "jasmine"
+      ? "#FFFFFF"
+      : form === "bougainvillea"
+        ? shape.color
+        : form === "star-bush"
+          ? (shape.accent ?? "#FFF4C2")
+          : null;
   const leaves = form === "bougainvillea" ? PALETTE.leafDark : form === "jasmine" ? shape.color : shape.color;
   const count = Math.min(Math.max(4, Math.round(shape.leaves / 2)), b.seg(5, 8));
   for (let index = 0; index < count; index += 1) {
@@ -470,12 +406,18 @@ function buildPlant(b: Builder, shape: Extract<ObjectShape, { type: "plant" }>, 
     }
   }
   cluster(b, height * 0.25, leaves, [0, height * 0.75, 0]);
+  return null;
 }
 
 // ---------------------------------------------------------------- Animals
 
 function buildAnimal(b: Builder, shape: Extract<ObjectShape, { type: "animal" }>) {
+  if (shape.species === "ladybug") {
+    ladybug(b, shape);
+    return;
+  }
   if (shape.species === "butterfly") {
+    const crystal = shape.form === "crystal";
     // Resting on a small flower stem, wings open in a V.
     stem(b, 0.4, PALETTE.stem, 0.012);
     b.add(new SphereGeometry(0.035, 6, 4), "#F4D6DA", [0, 0.4, 0], [0, 0, 0], [1, 0.5, 1]);
@@ -486,11 +428,14 @@ function buildAnimal(b: Builder, shape: Extract<ObjectShape, { type: "animal" }>
           b.add(new SphereGeometry(1, 6, 4), shape.color, [side * 0.08, 0, 0.025], [0, 0, 0], [0.08, 0.008, 0.065]);
           b.add(
             new SphereGeometry(1, 6, 4),
-            lighten(shape.color, 0.35),
+            lighten(shape.color, crystal ? 0.6 : 0.35),
             [side * 0.06, 0, -0.045],
             [0, 0, 0],
             [0.055, 0.008, 0.045],
           );
+          // Jewel-like facets on crystal wings.
+          if (crystal)
+            b.add(new OctahedronGeometry(0.018, 0), "#FFFFFF", [side * 0.09, 0.01, 0.03], [0, 0, 0], [1, 0.4, 1]);
         });
       }
     });
@@ -564,11 +509,19 @@ function buildAnimal(b: Builder, shape: Extract<ObjectShape, { type: "animal" }>
     );
     b.add(new SphereGeometry(0.014, 4, 3), PALETTE.ink, [side * 0.05, 0.27, 0.23]);
   }
+  if (shape.garland)
+    // A small crown of flowers between the ears.
+    for (let index = 0; index < 7; index += 1) {
+      const yaw = (index / 7) * Math.PI * 2;
+      b.add(new DodecahedronGeometry(0.022, 0), index % 3 === 0 ? "#FFFFFF" : index % 3 === 1 ? "#F4B6C8" : "#E8C35A", [
+        Math.sin(yaw) * 0.075,
+        0.33,
+        0.15 + Math.cos(yaw) * 0.075,
+      ]);
+    }
 }
 
 // ---------------------------------------------------------------- Structures
-
-export type Glow = { at: V3; radius: number; height: number; color: string };
 
 function buildStructure(b: Builder, shape: Extract<ObjectShape, { type: "structure" }>): Glow | null {
   const round = b.seg(8, 16);
@@ -579,13 +532,35 @@ function buildStructure(b: Builder, shape: Extract<ObjectShape, { type: "structu
         b.add(new BoxGeometry(0.78, 0.035, 0.08), shape.color, [0, 0.24, -0.1 + slat * 0.1]);
       for (let slat = 0; slat < 2; slat += 1)
         b.add(new BoxGeometry(0.78, 0.07, 0.03), shape.color, [0, 0.38 + slat * 0.1, -0.16], [-0.15, 0, 0]);
+      const legs = shape.accent ?? PALETTE.sidiBouSaid;
       for (const x of [-0.33, 0.33]) {
-        b.add(new BoxGeometry(0.05, 0.24, 0.05), PALETTE.sidiBouSaid, [x, 0.12, 0.08]);
-        b.add(new BoxGeometry(0.05, 0.52, 0.05), PALETTE.sidiBouSaid, [x, 0.26, -0.15]);
+        b.add(new BoxGeometry(0.05, 0.24, 0.05), legs, [x, 0.12, 0.08]);
+        b.add(new BoxGeometry(0.05, 0.52, 0.05), legs, [x, 0.26, -0.15]);
       }
+      // Floral scroll on the backrest (catalogue v2 bench).
+      if (shape.accent)
+        for (const x of [-0.18, 0, 0.18])
+          b.add(new TorusGeometry(0.045, 0.008, 3, 10), shape.accent, [x, 0.6, -0.17], [-0.15, 0, 0]);
       return null;
     }
     case "lantern":
+      if (shape.accent) {
+        // Magic lantern hanging from a curved post.
+        b.add(new CylinderGeometry(0.09, 0.11, 0.05, 6), shape.accent, [0, 0.025, 0]);
+        b.add(new CylinderGeometry(0.02, 0.028, 0.95, 6), shape.accent, [0, 0.5, 0]);
+        b.add(new TorusGeometry(0.12, 0.018, 4, 10, Math.PI), shape.accent, [0.12, 0.97, 0]);
+        b.frame([0.24, 0.86, 0], [0, 0, 0], () => {
+          b.add(new CylinderGeometry(0.003, 0.003, 0.1, 3), PALETTE.ink, [0, 0.05, 0]);
+          b.add(new ConeGeometry(0.08, 0.09, 6), shape.color, [0, -0.02, 0]);
+          for (let side = 0; side < 6; side += 1) {
+            const yaw = (side / 6) * Math.PI * 2;
+            b.add(new BoxGeometry(0.01, 0.15, 0.01), shape.color, [Math.sin(yaw) * 0.06, -0.14, Math.cos(yaw) * 0.06]);
+          }
+          b.add(new CylinderGeometry(0.07, 0.05, 0.03, 6), shape.color, [0, -0.23, 0]);
+          b.add(new ConeGeometry(0.02, 0.05, 6), shape.color, [0, -0.27, 0], [Math.PI, 0, 0]);
+        });
+        return { at: [0.24, 0.72, 0], radius: 0.055, height: 0.14, color: "#FFD98A" };
+      }
       // Brass fanous: base, glass body (glowing), pointed dome and finial.
       b.add(new CylinderGeometry(0.1, 0.12, 0.05, 6), PALETTE.ink, [0, 0.025, 0]);
       b.add(new CylinderGeometry(0.022, 0.03, 0.5, 6), PALETTE.ink, [0, 0.3, 0]);
@@ -698,6 +673,8 @@ function buildStructure(b: Builder, shape: Extract<ObjectShape, { type: "structu
       }
       return null;
     }
+    default:
+      return fairyStructure(b, shape);
   }
 }
 
@@ -746,13 +723,16 @@ export function gardenGeometry(shape: ObjectShape, growth: number, detail: numbe
   let glow: Glow | null = null;
   switch (shape.type) {
     case "flower":
-      buildFlower(b, shape, growth);
+      glow = buildFlower(b, shape, growth);
       break;
     case "tree":
-      buildTree(b, shape, growth, rng);
+      glow = buildTree(b, shape, growth, rng);
       break;
     case "plant":
-      buildPlant(b, shape, growth, rng);
+      glow = buildPlant(b, shape, growth, rng);
+      break;
+    case "treasure":
+      glow = buildTreasure(b, shape);
       break;
     case "animal":
       buildAnimal(b, shape);

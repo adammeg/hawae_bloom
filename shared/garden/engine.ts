@@ -94,7 +94,7 @@ export function createGarden(seed: number, catalogue: readonly GardenObject[], n
   };
   const state: GardenState = { seed, version: 1, terrain, items: [], unlockedZones: unlockedZonesFor(0) };
   const meadow = ZONES[0]!;
-  const starters = catalogue.filter((object) => object.collection === "first_steps");
+  const starters = catalogue.filter((object) => object.starter && !object.retired);
   const pick = (kind: GardenObject["kind"]) => starters.filter((object) => object.kind === kind);
   const plan: GardenObject[] = [
     pickOne(rng, pick("tree")),

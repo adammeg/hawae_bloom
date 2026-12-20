@@ -2,6 +2,7 @@ import { COLLECTIONS, GARDEN_OBJECTS_BY_SLUG } from "@/shared/catalog";
 import { ZONES } from "@/shared/garden/engine";
 import type { Rarity, ZoneId } from "@/shared/types";
 import { LANGUAGE, type Language } from "../core";
+import { COLLECTION_TEXTS_V2, OBJECT_TEXTS_V2 } from "./catalog-v2";
 
 /**
  * Garden catalogue in the other languages. French comes from
@@ -11,7 +12,7 @@ import { LANGUAGE, type Language } from "../core";
 type Entry = [name: string, description: string];
 type OtherLanguage = Exclude<Language, "fr">;
 
-export const OBJECT_TEXTS: Record<OtherLanguage, Record<string, Entry>> = {
+const LEGACY_OBJECT_TEXTS: Record<OtherLanguage, Record<string, Entry>> = {
   ar: {
     "young-olive": ["زيتونة صغيرة", "شجرة صبورة، رمز السلام."],
     daisy: ["أقحوان", "زهرة صغيرة من المروج."],
@@ -134,29 +135,7 @@ export const OBJECT_TEXTS: Record<OtherLanguage, Record<string, Entry>> = {
   },
 };
 
-export const COLLECTION_TEXTS: Record<OtherLanguage, Record<string, Entry>> = {
-  ar: {
-    first_steps: ["الخطوات الأولى", "عناصر البداية لكل حديقة."],
-    bloom: ["حديقة بلوم", "أزهار وأشجار وملاجئ الحديقة المتوسطية."],
-    mother: ["حديقة الأمهات", "مجموعة لطيفة بعطر زهر البرتقال والبابونج."],
-    renewal: ["حديقة التجدّد", "أعشاب عطرية وضوء الصباح."],
-    wisdom: ["حديقة الحكمة", "زيتون وسوسن وحجارة عتيقة."],
-  },
-  en: {
-    first_steps: ["First steps", "The starting pieces of every garden."],
-    bloom: ["Bloom garden", "Flowers, trees and shelters of the Mediterranean garden."],
-    mother: ["Mothers' garden", "A gentle collection scented with orange blossom and chamomile."],
-    renewal: ["Garden of renewal", "Aromatic herbs and morning light."],
-    wisdom: ["Garden of wisdom", "Olive trees, irises and weathered stones."],
-  },
-  aeb: {
-    first_steps: ["أوّل الخطوات", "حاجات البداية لكل جنينة."],
-    bloom: ["جنينة بلوم", "نوّار وشجر ومخابي الجنينة المتوسطية."],
-    mother: ["جنينة الأمّهات", "مجموعة رقيقة بريحة الزهر والبابونج."],
-    renewal: ["جنينة التجديد", "عشوب ريحتها زكية وضوء الصباح."],
-    wisdom: ["جنينة الحكمة", "زيتون وسوسن وحجر قديم."],
-  },
-};
+export const COLLECTION_TEXTS: Record<OtherLanguage, Record<string, Entry>> = COLLECTION_TEXTS_V2;
 
 export const ZONE_TEXTS: Record<OtherLanguage, Record<ZoneId, string>> = {
   ar: { meadow: "المرج", orchard: "البستان", grove: "الأيكة", pond: "الحوض", terrace: "الشرفة" },
@@ -211,3 +190,10 @@ export function zoneName(id: ZoneId): string {
 export function rarityLabel(rarity: Rarity): string {
   return RARITY_TEXTS[LANGUAGE][rarity];
 }
+
+/** Current catalogue (v2) and the retired objects that gardens may still own. */
+export const OBJECT_TEXTS: Record<OtherLanguage, Record<string, Entry>> = {
+  ar: { ...LEGACY_OBJECT_TEXTS.ar, ...OBJECT_TEXTS_V2.ar },
+  en: { ...LEGACY_OBJECT_TEXTS.en, ...OBJECT_TEXTS_V2.en },
+  aeb: { ...LEGACY_OBJECT_TEXTS.aeb, ...OBJECT_TEXTS_V2.aeb },
+};

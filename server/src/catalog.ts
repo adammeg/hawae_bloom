@@ -1,4 +1,10 @@
-import { COLLECTIONS, EDUCATION_CONTENTS, GARDEN_OBJECTS, MISSIONS, TRANSLATED_CONTENTS } from "../../shared/catalog";
+import {
+  ALL_GARDEN_OBJECTS,
+  COLLECTIONS,
+  EDUCATION_CONTENTS,
+  MISSIONS,
+  TRANSLATED_CONTENTS,
+} from "../../shared/catalog";
 import type { ContentLanguage, EducationContent, GardenObject, Mission, RewardConfig } from "../../shared/types";
 import type { Queryable } from "./db";
 
@@ -15,23 +21,29 @@ export async function seedCatalog(db: Queryable): Promise<{ missions: number; co
       [collection.slug, collection.name, collection.description],
     );
   }
-  for (const object of GARDEN_OBJECTS) {
+  // Current and retired objects (retired ones stay for the gardens that own them).
+  // Rarity, copies and the active flag are left to the admin once inserted.
+  for (const object of ALL_GARDEN_OBJECTS) {
     await db.query(
-      `INSERT INTO garden_objects (slug, name, description, kind, rarity, collection, zones, growth_stages, grows_into, max_copies, shape)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb)
-       ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, shape = EXCLUDED.shape`,
+      `INSERT INTO garden_objects (slug, name, description, kind, rarity, zones, growth_stages, grows_into, max_copies, shape, collections, starter, season, active)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12, $13, $14)
+       ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, shape = EXCLUDED.shape,
+         collections = EXCLUDED.collections, starter = EXCLUDED.starter, season = EXCLUDED.season`,
       [
         object.slug,
         object.name,
         object.description,
         object.kind,
         object.rarity,
-        object.collection ?? null,
         object.zones,
         object.growthStages,
         object.growsInto ?? null,
         object.maxCopies,
         JSON.stringify(object.shape),
+        object.collections ?? [],
+        object.starter ?? false,
+        object.season ?? null,
+        !object.retired,
       ],
     );
   }
@@ -89,7 +101,7 @@ export async function seedCatalog(db: Queryable): Promise<{ missions: number; co
     );
     missions += inserted.length;
   }
-  return { missions, contents, objects: GARDEN_OBJECTS.length };
+  return { missions, contents, objects: ALL_GARDEN_OBJECTS.length };
 }
 
 type ContentRow = {
@@ -222,7 +234,9 @@ type ObjectRow = {
   description: string;
   kind: GardenObject["kind"];
   rarity: GardenObject["rarity"];
-  collection: GardenObject["collection"] | null;
+  collections: NonNullable<GardenObject["collections"]>;
+  starter: boolean;
+  season: GardenObject["season"] | null;
   zones: GardenObject["zones"];
   growth_stages: number;
   grows_into: string | null;
@@ -241,7 +255,10 @@ export async function loadObjects(db: Queryable, { activeOnly = true } = {}): Pr
     description: row.description,
     kind: row.kind,
     rarity: row.rarity,
-    collection: row.collection ?? undefined,
+    ...(row.collections.length ? { collections: row.collections } : {}),
+    ...(row.starter ? { starter: true } : {}),
+    ...(row.season ? { season: row.season } : {}),
+    ...(row.active ? {} : { retired: true }),
     zones: row.zones,
     growthStages: row.growth_stages,
     growsInto: row.grows_into ?? undefined,

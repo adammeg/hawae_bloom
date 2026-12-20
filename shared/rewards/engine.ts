@@ -72,7 +72,7 @@ export function drawReward(
     const candidates = available(ofRarity, owned);
     if (candidates.length < ofRarity.length) duplicateAvoided = true;
     const chosen = pickWeighted(rng, candidates, (object) =>
-      options.affinity && object.collection === options.affinity ? 3 : 1,
+      options.affinity && object.collections?.includes(options.affinity) ? 3 : 1,
     );
     if (chosen)
       return {
@@ -105,11 +105,12 @@ export type CollectionProgress = { slug: CollectionSlug; owned: number; total: n
 export function collectionProgress(catalogue: readonly GardenObject[], owned: Ownership): CollectionProgress[] {
   const bySlug = new Map<CollectionSlug, { owned: number; total: number }>();
   for (const object of catalogue) {
-    if (!object.collection) continue;
-    const entry = bySlug.get(object.collection) ?? { owned: 0, total: 0 };
-    entry.total += 1;
-    if ((owned.get(object.slug) ?? 0) > 0) entry.owned += 1;
-    bySlug.set(object.collection, entry);
+    for (const collection of object.collections ?? []) {
+      const entry = bySlug.get(collection) ?? { owned: 0, total: 0 };
+      entry.total += 1;
+      if ((owned.get(object.slug) ?? 0) > 0) entry.owned += 1;
+      bySlug.set(collection, entry);
+    }
   }
   return [...bySlug.entries()].map(([slug, value]) => ({ slug, ...value, complete: value.owned === value.total }));
 }

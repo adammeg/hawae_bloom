@@ -1,8 +1,9 @@
-import { GARDEN_OBJECTS } from "@/shared/catalog";
+import { ALL_GARDEN_OBJECTS, GARDEN_OBJECTS } from "@/shared/catalog";
 import { gardenGeometry, terrainGeometry } from "../garden-geometry";
 
 describe("garden geometry", () => {
-  it.each(GARDEN_OBJECTS.map((object) => [object.slug, object] as const))(
+  // Retired objects too: gardens that own them still draw them.
+  it.each(ALL_GARDEN_OBJECTS.map((object) => [object.slug, object] as const))(
     "%s bakes into one coloured geometry, light enough for phones",
     (_, object) => {
       for (const detail of [6, 12]) {
@@ -29,7 +30,7 @@ describe("garden geometry", () => {
       (object) => object.shape.type === "structure" && object.shape.model === "lantern",
     );
     expect(gardenGeometry(lantern!.shape, 1, 12).glow).not.toBeNull();
-    for (const object of GARDEN_OBJECTS) {
+    for (const object of ALL_GARDEN_OBJECTS) {
       const { geometry, fit } = gardenGeometry(object.shape, 1, 12);
       geometry.computeBoundingBox();
       const box = geometry.boundingBox!;

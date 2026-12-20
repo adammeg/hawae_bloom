@@ -98,11 +98,14 @@ describe("reward engine", () => {
     expect(reward.type === "object" && reward.rarity).toBe("common");
   });
 
-  it("tracks collection progress", () => {
-    const progress = collectionProgress(GARDEN_OBJECTS, new Map([["jasmine", 1]]));
-    const bloom = progress.find((entry) => entry.slug === "bloom")!;
-    expect(bloom.owned).toBe(1);
-    expect(bloom.complete).toBe(false);
+  it("tracks collection progress, an object counting in each of its collections", () => {
+    const progress = collectionProgress(GARDEN_OBJECTS, new Map([["flower_royal_peony", 1]]));
+    for (const slug of ["bloom", "spring"]) {
+      const entry = progress.find((item) => item.slug === slug)!;
+      expect(entry.owned).toBe(1);
+      expect(entry.complete).toBe(false);
+    }
+    expect(progress.find((item) => item.slug === "wisdom")!.owned).toBe(0);
   });
 });
 

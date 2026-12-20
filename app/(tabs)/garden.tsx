@@ -140,7 +140,9 @@ export default function GardenScreen() {
                     <View style={styles.selectionCopy}>
                       <Text style={[styles.rarity, { color: RARITY_COLORS[selectedObject.rarity] }]}>
                         {rarityLabel(selectedObject.rarity)}
-                        {selectedObject.collection ? ` · ${collectionName(selectedObject.collection)}` : ""}
+                        {selectedObject.collections?.length
+                          ? ` · ${selectedObject.collections.map(collectionName).join(", ")}`
+                          : ""}
                       </Text>
                       <Text style={styles.selectionTitle}>{objectName(selectedObject.slug)}</Text>
                       <Text style={styles.selectionText}>{objectDescription(selectedObject.slug)}</Text>
