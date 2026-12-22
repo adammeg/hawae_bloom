@@ -12,6 +12,12 @@ export type ServerConfig = {
   corsOrigins: string[];
   /** Sign-in attempts allowed per minute and per IP. */
   authRateLimitPerMinute: number;
+  /** Session renewals per minute and per IP: high, because many patients share one address (mobile operator, clinic Wi-Fi). */
+  refreshRateLimitPerMinute: number;
+  /** Failed sign-ins allowed per account in 15 minutes, whatever the IP. */
+  maxFailedLogins: number;
+  /** Reverse proxies in front of the server: only the addresses they add are trusted. */
+  trustedProxyHops: number;
   /** Salt for the pseudonymous retention hashes. */
   analyticsSalt: string;
   missions: MissionEngineConfig;
@@ -25,6 +31,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const secret = env.JWT_SECRET ?? (production ? "" : "dev-only-secret-change-me-dev-only-secret");
   if (secret.length < 32) throw new Error("JWT_SECRET doit contenir au moins 32 caractères.");
   if (production && !env.DATABASE_URL) throw new Error("DATABASE_URL est obligatoire en production.");
+  if (production && !env.ANALYTICS_SALT) throw new Error("ANALYTICS_SALT est obligatoire en production.");
+  const trustedProxyHops = Number(env.TRUSTED_PROXY_HOPS ?? (production ? 1 : 0));
+  if (!Number.isInteger(trustedProxyHops) || trustedProxyHops < 0)
+    throw new Error("TRUSTED_PROXY_HOPS doit être un nombre entier (0, 1, 2…).");
   if (production && env.ALLOW_UNREVIEWED_CONTENT === "true")
     throw new Error("ALLOW_UNREVIEWED_CONTENT est interdit en production.");
   return {
@@ -36,11 +46,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     accessTokenTtlSeconds: Number(env.ACCESS_TOKEN_TTL_SECONDS ?? 900),
     refreshTokenTtlDays: Number(env.REFRESH_TOKEN_TTL_DAYS ?? 30),
     authRateLimitPerMinute: Number(env.AUTH_RATE_LIMIT_PER_MINUTE ?? 10),
+    refreshRateLimitPerMinute: Number(env.REFRESH_RATE_LIMIT_PER_MINUTE ?? 300),
+    maxFailedLogins: Number(env.MAX_FAILED_LOGINS ?? 10),
+    trustedProxyHops,
     corsOrigins: (env.CORS_ORIGINS ?? (production ? "" : "http://localhost:8081"))
       .split(",")
       .map((origin) => origin.trim())
       .filter(Boolean),
-    analyticsSalt: env.ANALYTICS_SALT ?? (production ? "" : "dev-analytics-salt"),
+    analyticsSalt: env.ANALYTICS_SALT ?? "dev-analytics-salt",
     missions: {
       ...DEFAULT_MISSION_CONFIG,
       allowUnreviewedContent: !production && env.ALLOW_UNREVIEWED_CONTENT === "true",

@@ -193,7 +193,22 @@ export async function signOutServer(): Promise<void> {
   await setSession(null);
 }
 
-export async function deleteServerAccount(password: string): Promise<void> {
+/**
+ * Deletes the online account. Without a session on this phone (expired,
+ * signed out), signs in first; does nothing when no online account answers to
+ * these credentials.
+ */
+export async function deleteServerAccount(email: string, password: string): Promise<void> {
+  if (!(await hasServerSession())) {
+    const login = await rawFetch("/v1/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    if (login.status === 401) return;
+    if (!login.ok) throw new ApiError(login.status, localizedError(login.status, undefined));
+    accessToken = ((await login.json()) as { accessToken: string }).accessToken;
+  }
   await api("/v1/me", { method: "DELETE", body: { password } });
   await setSession(null);
 }

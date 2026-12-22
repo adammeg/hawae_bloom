@@ -17,7 +17,7 @@ import {
   onSessionChange,
   signOutServer,
 } from "@/src/lib/api-client";
-import { inventoryFromRecord, inventoryToRecord, replayOperations } from "@/src/lib/garden-sync";
+import { flushGardenQueue, inventoryFromRecord, inventoryToRecord, replayOperations } from "@/src/lib/garden-sync";
 import { getHealthValue, removeHealthValue, setHealthValue } from "@/src/lib/health-store";
 import { useAuth } from "@/src/state/auth-context";
 
@@ -147,6 +147,7 @@ export function BloomProvider({ children }: { children: ReactNode }) {
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
   // Source of truth for async flows (queue flushes read the latest state, not a render snapshot).
   const cacheRef = useRef(cache);
+  const flushing = useRef<Promise<void> | null>(null);
 
   const replaceCache = useCallback((next: Cache) => {
     cacheRef.current = next;
@@ -170,41 +171,27 @@ export function BloomProvider({ children }: { children: ReactNode }) {
 
   /** Sends queued garden operations; replays them on the server state after a conflict. */
   const flushQueue = useCallback(async () => {
-    const { queue, queueBaseVersion, snapshot } = cacheRef.current;
-    if (!queue.length || queueBaseVersion === null || !snapshot) return;
-    try {
-      const fresh = await api<GardenSnapshot>("/v1/garden/operations", {
-        method: "POST",
-        body: { baseVersion: queueBaseVersion, operations: queue },
-      });
-      update({ snapshot: fresh, queue: [], queueBaseVersion: null });
-    } catch (error) {
-      if (error instanceof ApiError && (error.status === 409 || error.status === 422)) {
-        const server = await api<GardenSnapshot>("/v1/garden");
-        const replay = replayOperations(
-          server.garden,
-          inventoryFromRecord(server.inventory),
-          queue,
-          GARDEN_OBJECTS_BY_SLUG,
-          new Date(),
-        );
-        if (replay.dropped.length)
+    // One flush at a time: operations queued meanwhile are picked up by the flush under way.
+    flushing.current ??= flushGardenQueue<GardenSnapshot>({
+      read: () => cacheRef.current,
+      write: update,
+      send: (baseVersion, operations) =>
+        api<GardenSnapshot>("/v1/garden/operations", { method: "POST", body: { baseVersion, operations } }),
+      fetchGarden: () => api<GardenSnapshot>("/v1/garden"),
+      isRefusal: (error) => error instanceof ApiError && [400, 409, 422].includes(error.status),
+      catalogue: GARDEN_OBJECTS_BY_SLUG,
+    })
+      .then((dropped) => {
+        if (dropped)
           setSyncMessage(
-            `${replay.dropped.length} modification(s) du jardin n'ont pas pu être appliquées : le jardin avait changé sur un autre appareil.`,
+            `${dropped} modification(s) du jardin n'ont pas pu être appliquées : le jardin avait changé sur un autre appareil.`,
           );
-        if (!replay.kept.length) {
-          update({ snapshot: server, queue: [], queueBaseVersion: null });
-          return;
-        }
-        const synced = await api<GardenSnapshot>("/v1/garden/operations", {
-          method: "POST",
-          body: { baseVersion: server.garden.version, operations: replay.kept },
-        });
-        update({ snapshot: synced, queue: [], queueBaseVersion: null });
-        return;
-      }
-      handleError(error);
-    }
+      })
+      .catch(handleError)
+      .finally(() => {
+        flushing.current = null;
+      });
+    await flushing.current;
   }, [handleError, update]);
 
   const refresh = useCallback(async () => {
@@ -220,7 +207,13 @@ export function BloomProvider({ children }: { children: ReactNode }) {
         api<{ mission: MissionView | null; reason?: string }>("/v1/missions/today"),
         api<ServerProfile>("/v1/profile"),
       ]);
-      update({ snapshot, today: today.mission, todayReason: today.reason, profile: toProfile(profile) });
+      update({
+        // An object moved during the request is not in this answer yet: keep the local garden.
+        ...(cacheRef.current.queue.length ? {} : { snapshot }),
+        today: today.mission,
+        todayReason: today.reason,
+        profile: toProfile(profile),
+      });
       setStatus("ready");
     } catch (error) {
       if (error instanceof OfflineError) setStatus("offline");
@@ -306,14 +299,16 @@ export function BloomProvider({ children }: { children: ReactNode }) {
           lastReward: result.reward,
           today: cacheRef.current.today?.id === id ? result.mission : cacheRef.current.today,
         });
+        // Pending moves first: the fresh garden then contains them and the new reward.
+        await flushQueue().catch(() => undefined);
         const snapshot = await api<GardenSnapshot>("/v1/garden");
-        update({ snapshot });
+        if (!cacheRef.current.queue.length) update({ snapshot });
         return result.reward;
       } catch (error) {
         return handleError(error);
       }
     },
-    [handleError, update],
+    [flushQueue, handleError, update],
   );
 
   const drawExtraMission = useCallback(async () => {

@@ -22,7 +22,8 @@ export const tProfile = defineTexts({
     logout: "Se déconnecter",
     logoutText: "Vous pourrez vous reconnecter avec votre adresse e-mail et votre mot de passe.",
     resetTitle: "Réinitialiser mes données",
-    resetText: "Votre prénom, votre mode d’accompagnement et vos préférences seront remis à zéro sur cet appareil.",
+    resetText:
+      "Toutes vos données de santé (cycle, grossesse, symptômes, mesures, journaux, rappels, documents) seront effacées de ce téléphone. Votre compte et votre jardin sont conservés.",
     reset: "Réinitialiser",
     back: "Retour",
     eyebrow: "MON ESPACE",
@@ -87,7 +88,8 @@ export const tProfile = defineTexts({
     logout: "تسجيل الخروج",
     logoutText: "يمكنكِ تسجيل الدخول مجددًا ببريدكِ الإلكتروني وكلمة المرور.",
     resetTitle: "إعادة تعيين بياناتي",
-    resetText: "سيُعاد تعيين اسمكِ ووضع المرافقة وتفضيلاتكِ على هذا الجهاز.",
+    resetText:
+      "ستُمحى كل بياناتكِ الصحية (الدورة، الحمل، الأعراض، القياسات، اليوميات، التذكيرات، المستندات) من هذا الهاتف. يبقى حسابكِ وحديقتكِ محفوظين.",
     reset: "إعادة تعيين",
     back: "رجوع",
     eyebrow: "مساحتي",
@@ -153,7 +155,8 @@ export const tProfile = defineTexts({
     logout: "Sign out",
     logoutText: "You can sign back in with your email address and password.",
     resetTitle: "Reset my data",
-    resetText: "Your first name, care mode and preferences will be reset on this device.",
+    resetText:
+      "All your health data (cycle, pregnancy, symptoms, measurements, journals, reminders, documents) will be erased from this phone. Your account and your garden are kept.",
     reset: "Reset",
     back: "Back",
     eyebrow: "MY SPACE",
@@ -218,7 +221,8 @@ export const tProfile = defineTexts({
     logout: "اخرج",
     logoutText: "تنجّمي تدخلي من جديد بالإيمايل وكلمة السرّ متاعك.",
     resetTitle: "رجّع المعلومات متاعي من الأوّل",
-    resetText: "اسمك، وضع المرافقة والتفضيلات متاعك باش يرجعو من الأوّل في التليفون هذا.",
+    resetText:
+      "كل المعلومات الصحّية متاعك (الدورة، الحمل، الأعراض، القياسات، اليوميات، التذكيرات، الوثائق) باش تتفسخ من التليفون هذا. الكونت والجنينة متاعك يقعدو.",
     reset: "رجّع من الأوّل",
     back: "رجوع",
     eyebrow: "البلاصة متاعي",

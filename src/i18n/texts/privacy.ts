@@ -20,7 +20,7 @@ export const tPrivacy = defineTexts({
     add: "Ajouter",
     noAttachments: "Aucune pièce jointe.",
     declineText:
-      "Sans votre accord, l’application ne peut pas enregistrer vos données de santé. Vous pouvez vous déconnecter, ou supprimer définitivement votre compte et toutes les données de ce téléphone.",
+      "Sans votre accord, l’application ne peut pas enregistrer vos données de santé. Vous pouvez vous déconnecter, ou supprimer définitivement le compte et toutes les données de ce téléphone. Pour supprimer aussi votre jardin en ligne, écrivez-nous à l’adresse indiquée dans cette politique.",
     declineWeb: "OK : supprimer mon compte et mes données. Annuler : me déconnecter.",
     declineTitle: "Refuser la politique de confidentialité",
     cancel: "Annuler",
@@ -54,7 +54,7 @@ export const tPrivacy = defineTexts({
     add: "إضافة",
     noAttachments: "لا توجد مرفقات.",
     declineText:
-      "دون موافقتكِ، لا يمكن للتطبيق تسجيل بياناتكِ الصحية. يمكنكِ تسجيل الخروج، أو حذف حسابكِ وكل بيانات هذا الهاتف نهائيًا.",
+      "دون موافقتكِ، لا يمكن للتطبيق تسجيل بياناتكِ الصحية. يمكنكِ تسجيل الخروج، أو حذف حساب هذا الهاتف وكل بياناته نهائيًا. لحذف حديقتكِ على الإنترنت أيضًا، راسلينا على العنوان المذكور في هذه السياسة.",
     declineWeb: "موافق: حذف حسابي وبياناتي. إلغاء: تسجيل الخروج.",
     declineTitle: "رفض سياسة الخصوصية",
     cancel: "إلغاء",
@@ -87,7 +87,7 @@ export const tPrivacy = defineTexts({
     add: "Add",
     noAttachments: "No attachments.",
     declineText:
-      "Without your consent, the app cannot store your health data. You can sign out, or permanently delete your account and all the data on this phone.",
+      "Without your consent, the app cannot store your health data. You can sign out, or permanently delete the account and all the data on this phone. To delete your online garden too, write to us at the address given in this policy.",
     declineWeb: "OK: delete my account and data. Cancel: sign me out.",
     declineTitle: "Decline the privacy policy",
     cancel: "Cancel",
@@ -120,7 +120,7 @@ export const tPrivacy = defineTexts({
     add: "زيد",
     noAttachments: "ما فماش وثائق.",
     declineText:
-      "من غير موافقتك، التطبيقة ما تنجّمش تسجّل المعلومات الصحّية متاعك. تنجّمي تخرجي، ولّا تفسخي نهائيًا الكونت متاعك وكل المعلومات اللي في التليفون هذا.",
+      "من غير موافقتك، التطبيقة ما تنجّمش تسجّل المعلومات الصحّية متاعك. تنجّمي تخرجي، ولّا تفسخي نهائيًا الكونت وكل المعلومات اللي في التليفون هذا. باش تفسخي الجنينة على الإنترنت زادة، اكتبيلنا على العنوان اللي في السياسة هذي.",
     declineWeb: "باهي: افسخ الكونت والمعلومات متاعي. بطّل: خرّجني.",
     declineTitle: "ارفض سياسة الخصوصية",
     cancel: "بطّل",

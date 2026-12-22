@@ -5,13 +5,29 @@ import { buildApp } from "../src/app";
 import { hashPassword, type Role } from "../src/auth";
 import { seedCatalog } from "../src/catalog";
 import { loadConfig, type ServerConfig } from "../src/config";
-import { migrate, openPglite, type Db } from "../src/db";
+import { migrate, openPglite, openPostgres, type Db } from "../src/db";
 
 export const PRIVACY_VERSION = "2026-12-19";
 
 export type TestApp = { app: FastifyInstance; db: Db; config: ServerConfig; close: () => Promise<void> };
 
-/** A real PostgreSQL (PGlite) per test file, deterministic random draws. */
+/**
+ * With TEST_DATABASE_URL (CI), each test application gets its own database on a
+ * real PostgreSQL server, through the production driver.
+ */
+async function openTestDatabase(): Promise<Db> {
+  const server = process.env.TEST_DATABASE_URL;
+  if (!server) return openPglite();
+  const name = `test_${randomUUID().replaceAll("-", "")}`;
+  const admin = await openPostgres(server);
+  await admin.exec(`CREATE DATABASE ${name}`);
+  await admin.close();
+  const url = new URL(server);
+  url.pathname = `/${name}`;
+  return openPostgres(url.href);
+}
+
+/** An isolated database per test application, deterministic random draws. */
 export async function createTestApp(
   options: { dataDir?: string; seed?: number; allowUnreviewed?: boolean } = {},
 ): Promise<TestApp> {
@@ -24,9 +40,10 @@ export async function createTestApp(
   const config: ServerConfig = {
     ...base,
     authRateLimitPerMinute: 10_000,
+    refreshRateLimitPerMinute: 10_000,
     randomSeed: () => Math.floor(rng() * 2 ** 31),
   };
-  const db = await openPglite(options.dataDir);
+  const db = options.dataDir ? await openPglite(options.dataDir) : await openTestDatabase();
   await migrate(db);
   await seedCatalog(db);
   const app = await buildApp({ db, config });

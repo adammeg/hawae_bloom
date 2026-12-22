@@ -31,6 +31,7 @@ export async function issueTokens(
   db: Queryable,
   config: ServerConfig,
   user: AuthUser,
+  replacedTokenId?: string,
 ): Promise<{ accessToken: string; refreshToken: string; expiresIn: number }> {
   const accessToken = await new SignJWT({ role: user.role })
     .setProtectedHeader({ alg: "HS256" })
@@ -41,10 +42,13 @@ export async function issueTokens(
     .setExpirationTime(`${config.accessTokenTtlSeconds}s`)
     .sign(config.jwtSecret);
   const refreshToken = randomBytes(32).toString("base64url");
+  const id = randomUUID();
   await db.query(
     "INSERT INTO refresh_tokens (id, user_id, token_hash, expires_at) VALUES ($1, $2, $3, now() + make_interval(days => $4))",
-    [randomUUID(), user.id, sha256(refreshToken), config.refreshTokenTtlDays],
+    [id, user.id, sha256(refreshToken), config.refreshTokenTtlDays],
   );
+  if (replacedTokenId)
+    await db.query("UPDATE refresh_tokens SET replaced_by = $2 WHERE id = $1", [replacedTokenId, id]);
   return { accessToken, refreshToken, expiresIn: config.accessTokenTtlSeconds };
 }
 
@@ -63,28 +67,49 @@ export async function verifyAccessToken(config: ServerConfig, token: string): Pr
   }
 }
 
-export type RefreshOutcome = { ok: true; user: AuthUser } | { ok: false; reason: "invalid" | "reused" };
+export type RefreshOutcome =
+  { ok: true; user: AuthUser; tokenId: string } | { ok: false; reason: "invalid" | "reused" };
 
 /**
  * Rotates a refresh token. Reusing a token that was already rotated is the
  * sign of a stolen token: every session of the user is revoked.
+ *
+ * One exception: within a day, if the token that replaced it was never used,
+ * the phone most likely never received the answer (unstable network). The
+ * unused replacement is revoked and a new one is issued. If both were in fact
+ * received (theft), the next use of the revoked one closes every session.
  */
 export async function consumeRefreshToken(db: Queryable, token: string): Promise<RefreshOutcome> {
+  // Two renewals of the same patient are handled one after the other.
+  await db.query(
+    "SELECT id FROM users WHERE id = (SELECT user_id FROM refresh_tokens WHERE token_hash = $1) FOR UPDATE",
+    [sha256(token)],
+  );
   const rows = await db.query<{
     id: string;
     user_id: string;
     revoked_at: Date | null;
     expired: boolean;
+    lost_answer: boolean;
+    replaced_by: string | null;
     role: Role;
     deleted_at: Date | null;
   }>(
-    `SELECT t.id, t.user_id, t.revoked_at, t.expires_at < now() AS expired, u.role, u.deleted_at
+    `SELECT t.id, t.user_id, t.revoked_at, t.expires_at < now() AS expired, t.replaced_by,
+            COALESCE(t.revoked_at > now() - interval '1 day' AND n.revoked_at IS NULL AND n.id IS NOT NULL, false) AS lost_answer,
+            u.role, u.deleted_at
        FROM refresh_tokens t JOIN users u ON u.id = t.user_id
+       LEFT JOIN refresh_tokens n ON n.id = t.replaced_by
       WHERE t.token_hash = $1`,
     [sha256(token)],
   );
   const row = rows[0];
   if (!row || row.expired || row.deleted_at) return { ok: false, reason: "invalid" };
+  const user = { id: row.user_id, role: row.role };
+  if (row.revoked_at && row.lost_answer) {
+    await db.query("UPDATE refresh_tokens SET revoked_at = now() WHERE id = $1", [row.replaced_by]);
+    return { ok: true, user, tokenId: row.id };
+  }
   if (row.revoked_at) {
     await db.query("UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL", [
       row.user_id,
@@ -92,11 +117,16 @@ export async function consumeRefreshToken(db: Queryable, token: string): Promise
     return { ok: false, reason: "reused" };
   }
   await db.query("UPDATE refresh_tokens SET revoked_at = now() WHERE id = $1", [row.id]);
-  return { ok: true, user: { id: row.user_id, role: row.role } };
+  return { ok: true, user, tokenId: row.id };
 }
 
 export async function revokeRefreshToken(db: Queryable, token: string): Promise<void> {
   await db.query("UPDATE refresh_tokens SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL", [
     sha256(token),
   ]);
+}
+
+/** Deletes expired sessions (nothing else refers to them). */
+export async function purgeExpiredSessions(db: Queryable): Promise<void> {
+  await db.query("DELETE FROM refresh_tokens WHERE expires_at < now()");
 }

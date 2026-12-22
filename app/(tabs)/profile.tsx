@@ -9,6 +9,7 @@ import { CareModeSelector } from "@/components/care-mode-selector";
 import { LifeStageSettings } from "@/components/life-stage-settings";
 import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
 import { deleteServerAccount } from "@/src/lib/api-client";
+import { login as checkPassword } from "@/src/lib/auth-service";
 import { cycleStats } from "@/src/lib/cycle-history";
 import { formatShortDate } from "@/src/lib/dates";
 import { APP_VERSION } from "@/src/lib/app-version";
@@ -18,19 +19,19 @@ import { tTransitions } from "@/src/i18n/texts/transitions";
 import { useAuth } from "@/src/state/auth-context";
 import { useBloom } from "@/src/state/bloom-context";
 import { useCycle } from "@/src/state/cycle-context";
-import { usePatientData } from "@/src/state/patient-data-context";
-import { useWipeDevice } from "@/src/state/use-wipe-device";
+import { useWipeDevice, useWipeHealthData } from "@/src/state/use-wipe-device";
 import { colors } from "@/src/theme/colors";
 import { tProfile as t } from "@/src/i18n/texts/profile";
 import { FLIP } from "@/src/i18n/core";
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
-  const { settings, updateSettings, reset } = useCycle();
-  const { resetPatientData } = usePatientData();
+  const { settings, updateSettings } = useCycle();
   const wipeDevice = useWipeDevice();
+  const wipeHealthData = useWipeHealthData();
   const bloom = useBloom();
-  const serverLinked = bloom.status === "ready" || bloom.status === "offline" || bloom.status === "loading";
+  // Even without a session here, an online account may exist: only "unavailable" means there is no server.
+  const serverLinked = bloom.status !== "unavailable";
   const [deletePassword, setDeletePassword] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState("");
 
@@ -38,8 +39,10 @@ export default function ProfileScreen() {
     setDeleteError("");
     try {
       // The online account (garden, missions, rewards) is deleted first; it requires the password.
-      if (serverLinked) await deleteServerAccount(deletePassword ?? "");
-      await bloom.clearLocal();
+      if (serverLinked && user) {
+        await checkPassword(user.email, deletePassword ?? "");
+        await deleteServerAccount(user.email, deletePassword ?? "");
+      }
       await wipeDevice();
       router.replace("/auth" as Href);
     } catch (error) {
@@ -120,7 +123,7 @@ export default function ProfileScreen() {
       {
         text: t("reset"),
         style: "destructive",
-        onPress: () => void Promise.all([reset(), resetPatientData()]).then(() => router.replace("/welcome" as Href)),
+        onPress: () => void wipeHealthData().then(() => router.replace("/welcome" as Href)),
       },
     ]);
   }

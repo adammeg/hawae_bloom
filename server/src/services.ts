@@ -24,7 +24,14 @@ import {
 } from "../../shared/missions/engine";
 import { createRng } from "../../shared/random";
 import { collectionProgress, drawProfileReward, drawReward, type RewardOutcome } from "../../shared/rewards/engine";
-import type { EligibilityProfile, GardenObject, Mission, MissionHistoryEntry, MissionState } from "../../shared/types";
+import type {
+  EducationContent,
+  EligibilityProfile,
+  GardenObject,
+  Mission,
+  MissionHistoryEntry,
+  MissionState,
+} from "../../shared/types";
 import { loadCurrentContents, loadMissions, loadObjects, loadRewardConfig } from "./catalog";
 import type { ServerConfig } from "./config";
 import type { Queryable } from "./db";
@@ -75,6 +82,16 @@ export async function recordActivity(db: Queryable, config: ServerConfig, userId
      ON CONFLICT (day, user_hash) DO NOTHING`,
     [userHash, dayIn(new Date())],
   );
+}
+
+/**
+ * Handles one patient's garden, missions and rewards one request at a time.
+ * Without it, a reward won while an object is being moved could be
+ * overwritten, or two simultaneous launches could draw two daily missions.
+ */
+export async function lockUser(tx: Queryable, userId: string): Promise<void> {
+  const rows = await tx.query("SELECT id FROM users WHERE id = $1 AND deleted_at IS NULL FOR UPDATE", [userId]);
+  if (!rows.length) throw new HttpError(401, "Authentification requise");
 }
 
 // ---------------------------------------------------------------------------
@@ -347,8 +364,8 @@ export async function applyGardenOperations(
   baseVersion: number,
   operations: GardenOperation[],
 ) {
-  // Lock the garden row so two concurrent requests cannot both pass the version check.
-  await tx.query("SELECT id FROM gardens WHERE user_id = $1 FOR UPDATE", [userId]);
+  // Two concurrent requests cannot both pass the version check.
+  await lockUser(tx, userId);
   const { id, state } = await loadGarden(tx, userId);
   if (state.version !== baseVersion)
     throw new HttpError(409, "Le jardin a été modifié ailleurs", { currentVersion: state.version });
@@ -407,9 +424,17 @@ function toHistory(rows: UserMissionRow[]): MissionHistoryEntry[] {
 }
 
 export async function missionView(db: Queryable, row: UserMissionRow) {
+  return (await missionViews(db, [row]))[0]!;
+}
+
+/** Views of several missions: contents and missions are read once for all of them. */
+export async function missionViews(db: Queryable, rows: UserMissionRow[]) {
   const contents = await loadCurrentContents(db);
-  const missions = await loadMissions(db);
-  const mission = missions.find((entry) => entry.slug === row.mission_slug)!;
+  const missions = new Map((await loadMissions(db)).map((mission) => [mission.slug, mission]));
+  return rows.map((row) => toMissionView(row, missions.get(row.mission_slug)!, contents));
+}
+
+function toMissionView(row: UserMissionRow, mission: Mission, contents: ReadonlyMap<string, EducationContent>) {
   const content = contents.get(mission.contentSlug);
   return {
     id: row.id,
@@ -542,6 +567,7 @@ export async function changeMission(
   id: string,
   event: "accept" | "start" | "skip" | "postpone",
 ) {
+  await lockUser(tx, userId);
   const row = await ownedMission(tx, userId, id);
   // Skipping or postponing never has any consequence beyond freeing the slot.
   const updated = await setMissionState(tx, row, event);
@@ -561,6 +587,7 @@ export async function completeMission(
   id: string,
   proof: CompletionProof,
 ) {
+  await lockUser(tx, userId);
   const row = await ownedMission(tx, userId, id);
   if (row.state === "COMPLETED") {
     const reward = await grantReward(tx, config, userId, `mission:${row.id}`, "mission", () => {

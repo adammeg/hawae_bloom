@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { getHealthValue, setHealthValue } from "@/src/lib/health-store";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { getHealthValue, removeHealthValue, setHealthValue } from "@/src/lib/health-store";
 import { emptyJournals, parseJournals, serializeJournals, type Journals } from "@/src/lib/journals";
 import { clearWriteFailure, reportWriteFailure } from "@/src/lib/storage-status";
 
@@ -11,6 +11,7 @@ type JournalsContextValue = {
   /** Read failed: nothing is written, to never overwrite the stored journals. */
   failed: boolean;
   update: (change: (current: Journals) => Journals) => void;
+  resetJournals: () => Promise<void>;
 };
 
 const JournalsContext = createContext<JournalsContextValue | null>(null);
@@ -50,7 +51,12 @@ export function JournalsProvider({ children }: { children: ReactNode }) {
     setJournals(change);
     setDirty(true);
   };
-  const value = { journals, ready, failed, update };
+  const resetJournals = useCallback(async () => {
+    await removeHealthValue(STORAGE_KEY);
+    setJournals(emptyJournals());
+    setDirty(false);
+  }, []);
+  const value = { journals, ready, failed, update, resetJournals };
   return <JournalsContext.Provider value={value}>{children}</JournalsContext.Provider>;
 }
 

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
@@ -36,7 +36,9 @@ import {
   HttpError,
   latestConsent,
   missionHistory,
+  lockUser,
   missionView,
+  missionViews,
   offerMission,
   PROFILE_SECTIONS,
   recordActivity,
@@ -68,7 +70,14 @@ export function requireAuth(context: AppContext, roles?: Role[]) {
   return async (request: FastifyRequest) => {
     const header = request.headers.authorization;
     const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
-    const user = token ? await verifyAccessToken(context.config, token) : null;
+    const claims = token ? await verifyAccessToken(context.config, token) : null;
+    // The account is checked at each request: a deleted account or a removed role stops working at once.
+    const [account] = claims
+      ? await context.db.query<{ role: Role }>("SELECT role FROM users WHERE id = $1 AND deleted_at IS NULL", [
+          claims.id,
+        ])
+      : [];
+    const user = claims && account ? { id: claims.id, role: account.role } : null;
     if (!user) throw new HttpError(401, "Authentification requise");
     if (roles && !roles.includes(user.role)) throw new HttpError(403, "Accès refusé");
     request.user = user;
@@ -89,7 +98,8 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
       ? { level: "info", redact: ["req.headers.authorization", "req.body.password", "req.body.refreshToken"] }
       : false,
     bodyLimit: 64 * 1024,
-    trustProxy: config.production,
+    // Only the addresses added by our own proxies: a client cannot choose its IP and dodge the rate limits.
+    trustProxy: config.trustedProxyHops > 0 && ((_address: string, hop: number) => hop < config.trustedProxyHops),
   });
 
   await app.register(helmet, {
@@ -104,7 +114,12 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
       },
     },
   });
-  await app.register(cors, { origin: config.corsOrigins.length ? config.corsOrigins : false, credentials: false });
+  await app.register(cors, {
+    origin: config.corsOrigins.length ? config.corsOrigins : false,
+    credentials: false,
+    // By default the plugin only allows GET, HEAD and POST.
+    methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+  });
   await app.register(rateLimit, { global: false });
   await app.register(fastifyStatic, {
     root: fileURLToPath(new URL("../admin/", import.meta.url)),
@@ -132,7 +147,30 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
   const authLimit = { config: { rateLimit: { max: config.authRateLimitPerMinute, timeWindow: "1 minute" } } };
   const auth = requireAuth(context);
 
-  app.get("/health", async () => ({ ok: true }));
+  const refreshLimit = { config: { rateLimit: { max: config.refreshRateLimitPerMinute, timeWindow: "1 minute" } } };
+
+  /** Checks a password, with a limit of failures per account whatever the IP (known and unknown e-mails alike). */
+  async function checkPassword(address: string, userId: string | null, passwordHash: string, candidate: string) {
+    const key = createHash("sha256").update(`${config.analyticsSalt}:login:${address}`).digest("hex");
+    const [failures] = await db.query<{ count: number }>(
+      "SELECT count(*)::int AS count FROM audit_log WHERE action = 'account.login_failed' AND target = $1 AND created_at > now() - interval '15 minutes'",
+      [key],
+    );
+    if ((failures?.count ?? 0) >= config.maxFailedLogins)
+      throw new HttpError(429, "Trop de tentatives, réessayez dans 15 minutes.");
+    const valid = await verifyPassword(passwordHash, candidate);
+    if (!valid || !userId) await audit(db, userId, "account.login_failed", key);
+    return valid && userId !== null;
+  }
+
+  app.get("/health", async (_request, reply) => {
+    try {
+      await db.query("SELECT 1");
+      return { ok: true };
+    } catch {
+      return reply.status(503).send({ ok: false });
+    }
+  });
 
   // ------------------------------------------------------------------ Accounts
   app.post("/v1/auth/register", authLimit, async (request, reply) => {
@@ -180,17 +218,19 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
       [body.email],
     );
     const user = rows[0];
-    const valid = await verifyPassword(user?.password_hash ?? (await dummyPasswordHash()), body.password);
-    if (!user || !valid) {
-      await audit(db, user?.id ?? null, "account.login_failed");
-      throw new HttpError(401, "Adresse e-mail ou mot de passe incorrect.");
-    }
+    const valid = await checkPassword(
+      body.email,
+      user?.id ?? null,
+      user?.password_hash ?? (await dummyPasswordHash()),
+      body.password,
+    );
+    if (!user || !valid) throw new HttpError(401, "Adresse e-mail ou mot de passe incorrect.");
     await audit(db, user.id, "account.login");
     const tokens = await issueTokens(db, config, { id: user.id, role: user.role });
     return { user: { id: user.id, email: body.email, firstName: user.first_name, role: user.role }, ...tokens };
   });
 
-  app.post("/v1/auth/refresh", authLimit, async (request) => {
+  app.post("/v1/auth/refresh", refreshLimit, async (request) => {
     const body = parse(z.object({ refreshToken: z.string().min(20).max(200) }).strict(), request.body);
     // The transaction must commit even when the token is refused: revoking every
     // session after a reuse would otherwise be rolled back by the error.
@@ -200,7 +240,7 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
         if (outcome.reason === "reused") await audit(tx, null, "account.refresh_token_reuse");
         return null;
       }
-      return issueTokens(tx, config, outcome.user);
+      return issueTokens(tx, config, outcome.user, outcome.tokenId);
     });
     if (!result) throw new HttpError(401, "Session expirée, reconnectez-vous.");
     return result;
@@ -292,8 +332,11 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
   app.delete("/v1/me", { preHandler: auth, ...authLimit }, async (request) => {
     const user = userOf(request);
     const body = parse(z.object({ password: z.string().min(1).max(200) }).strict(), request.body);
-    const rows = await db.query<{ password_hash: string }>("SELECT password_hash FROM users WHERE id = $1", [user.id]);
-    if (!rows[0] || !(await verifyPassword(rows[0].password_hash, body.password)))
+    const rows = await db.query<{ email: string; password_hash: string }>(
+      "SELECT email, password_hash FROM users WHERE id = $1",
+      [user.id],
+    );
+    if (!rows[0] || !(await checkPassword(rows[0].email.toLowerCase(), user.id, rows[0].password_hash, body.password)))
       throw new HttpError(401, "Mot de passe incorrect.");
     await db.transaction(async (tx) => {
       // Cascades to profile, consents, garden, inventory, missions, rewards and sessions.
@@ -347,6 +390,7 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
     const user = userOf(request);
     const { section } = parse(z.object({ section: z.enum(PROFILE_SECTIONS) }), request.params);
     const reward = await db.transaction(async (tx) => {
+      await lockUser(tx, user.id);
       await ensureGarden(tx, config, user.id);
       return completeProfileSection(tx, config, user.id, section);
     });
@@ -357,7 +401,10 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
   app.get("/v1/garden", { preHandler: auth }, async (request) => {
     const user = userOf(request);
     // Existing accounts receive their garden on first access, without touching other data.
-    await db.transaction((tx) => ensureGarden(tx, config, user.id));
+    await db.transaction(async (tx) => {
+      await lockUser(tx, user.id);
+      await ensureGarden(tx, config, user.id);
+    });
     return gardenSnapshot(db, user.id);
   });
 
@@ -390,6 +437,7 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
   app.get("/v1/missions/today", { preHandler: auth }, async (request) => {
     const user = userOf(request);
     const result = await db.transaction(async (tx) => {
+      await lockUser(tx, user.id);
       await ensureGarden(tx, config, user.id);
       return offerMission(tx, config, user.id, "daily");
     });
@@ -401,7 +449,10 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
 
   app.post("/v1/missions/extra", { preHandler: auth }, async (request) => {
     const user = userOf(request);
-    const result = await db.transaction((tx) => offerMission(tx, config, user.id, "extra"));
+    const result = await db.transaction(async (tx) => {
+      await lockUser(tx, user.id);
+      return offerMission(tx, config, user.id, "extra");
+    });
     return {
       mission: result.row ? await missionView(db, result.row) : null,
       reason: "reason" in result ? result.reason : undefined,
@@ -411,7 +462,7 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
   app.get("/v1/missions", { preHandler: auth }, async (request) => {
     const user = userOf(request);
     const rows = await missionHistory(db, user.id, 100);
-    return { missions: await Promise.all(rows.map((row) => missionView(db, row))) };
+    return { missions: await missionViews(db, rows) };
   });
 
   const missionId = z.object({ id: z.string().uuid() });

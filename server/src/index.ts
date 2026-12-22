@@ -1,4 +1,5 @@
 import { buildApp } from "./app";
+import { purgeExpiredSessions } from "./auth";
 import { seedCatalog } from "./catalog";
 import { loadConfig } from "./config";
 import { migrate, openPglite, openPostgres } from "./db";
@@ -9,7 +10,14 @@ await migrate(db);
 await seedCatalog(db);
 const app = await buildApp({ db, config });
 
+await purgeExpiredSessions(db);
+const purge = setInterval(
+  () => void purgeExpiredSessions(db).catch((error: unknown) => app.log.error(error)),
+  24 * 3_600_000,
+);
+
 const shutdown = async () => {
+  clearInterval(purge);
   await app.close();
   await db.close();
   process.exit(0);

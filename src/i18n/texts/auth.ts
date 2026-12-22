@@ -4,7 +4,7 @@ import { defineTexts } from "../core";
 export const tAuth = defineTexts({
   fr: {
     wipeText:
-      "Le compte et toutes les données de santé enregistrées sur ce téléphone (cycle, grossesse, PMA, symptômes, mesures, rappels, pièces jointes) seront définitivement supprimés. Cette action est irréversible.",
+      "Le compte et toutes les données de santé enregistrées sur ce téléphone (cycle, grossesse, PMA, symptômes, mesures, rappels, pièces jointes) seront définitivement supprimés. Cette action est irréversible. Votre jardin en ligne n’est pas supprimé : pour le supprimer aussi, connectez-vous puis utilisez Profil › Supprimer mon compte.",
     wipeFailed: "L’effacement a échoué. Réessayez.",
     wipeQuestion: "Effacer ce téléphone ?",
     cancel: "Annuler",
@@ -44,7 +44,7 @@ export const tAuth = defineTexts({
   },
   ar: {
     wipeText:
-      "سيُحذف نهائيًا الحساب وكل البيانات الصحية المسجّلة على هذا الهاتف (الدورة، الحمل، الإنجاب المساعد، الأعراض، القياسات، التذكيرات، المرفقات). لا يمكن التراجع عن ذلك.",
+      "سيُحذف نهائيًا الحساب وكل البيانات الصحية المسجّلة على هذا الهاتف (الدورة، الحمل، الإنجاب المساعد، الأعراض، القياسات، التذكيرات، المرفقات). لا يمكن التراجع عن ذلك. لا تُحذف حديقتكِ على الإنترنت: لحذفها أيضًا، سجّلي الدخول ثم احذفي حسابكِ من الملف الشخصي.",
     wipeFailed: "فشل المسح. أعيدي المحاولة.",
     wipeQuestion: "مسح هذا الهاتف؟",
     cancel: "إلغاء",
@@ -84,7 +84,7 @@ export const tAuth = defineTexts({
   },
   en: {
     wipeText:
-      "The account and all the health data stored on this phone (cycle, pregnancy, fertility treatment, symptoms, measurements, reminders, attachments) will be permanently deleted. This cannot be undone.",
+      "The account and all the health data stored on this phone (cycle, pregnancy, fertility treatment, symptoms, measurements, reminders, attachments) will be permanently deleted. This cannot be undone. Your online garden is not deleted: to delete it too, sign in and use Profile › Delete my account.",
     wipeFailed: "Erasing failed. Try again.",
     wipeQuestion: "Erase this phone?",
     cancel: "Cancel",
@@ -124,7 +124,7 @@ export const tAuth = defineTexts({
   },
   aeb: {
     wipeText:
-      "الكونت وكل المعلومات الصحّية اللي في التليفون هذا (الدورة، الحمل، الإنجاب، الأعراض، القياسات، التذكيرات، الوثائق) باش يتفسخو نهائيًا. ما تنجّمش ترجّعهم.",
+      "الكونت وكل المعلومات الصحّية اللي في التليفون هذا (الدورة، الحمل، الإنجاب، الأعراض، القياسات، التذكيرات، الوثائق) باش يتفسخو نهائيًا. ما تنجّمش ترجّعهم. الجنينة متاعك على الإنترنت ما تتفسخش: باش تفسخها زادة، ادخل للكونت وافسخو من البروفيل.",
     wipeFailed: "الفسخ ما نجحش. عاودي.",
     wipeQuestion: "نفسخ التليفون هذا؟",
     cancel: "بطّل",

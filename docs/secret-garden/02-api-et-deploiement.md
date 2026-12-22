@@ -40,7 +40,19 @@ Remove-Item Env:HAWAE_NEW_PASSWORD
 
 Relecture dans le panneau : filtrez sur `in_review`, lisez chaque fiche (« Lire »), cochez celles que vous validez, puis « Valider la sélection » (nom et qualité saisis une fois, une entrée d'audit par fiche) et « Publier la sélection ». Les repères de grossesse semaine par semaine sont la fiche `pregnancy-weekly-guide` : l'application ne retire la mention « en relecture » que si le texte publié est identique à celui qu'elle contient.
 
-Les validations faites sur la base locale ne partent pas en production : elles se refont sur le panneau du serveur de production.
+Transférer les validations de la base locale vers la production, sans les refaire. Sur l'ordinateur de la relectrice, **serveur arrêté** :
+
+```powershell
+npm.cmd --prefix server run export-reviews -- validations.json
+```
+
+Puis, avec `DATABASE_URL` pointant vers la production :
+
+```powershell
+npm.cmd --prefix server run import-reviews -- validations.json
+```
+
+Le nom de la relectrice, la date de validation et la date de relecture prévue sont conservés. Une validation n'est appliquée que si le texte est identique ; sinon la fiche est listée « à relire » et reste inchangée. Relancer l'import est sans effet. Le chemin du fichier part du dossier `server`.
 
 Les rôles disponibles sont `medical_reviewer` (validation scientifique) et `game_admin` (missions, objets, probabilités). Les deux permissions sont distinctes.
 
@@ -49,7 +61,7 @@ Les rôles disponibles sont `medical_reviewer` (validation scientifique) et `gam
 L'application garde son compte local, inchangé. À l'inscription ou à la connexion, elle crée ou ouvre un compte Bloom avec le même e-mail et le même mot de passe (`src/lib/api-client.ts`, `linkServerAccount`). Il n'existe donc pas de second parcours d'authentification pour l'utilisatrice.
 
 - Jeton d'accès : JWT HS256, valable 15 minutes.
-- Jeton de rafraîchissement : rotatif, stocké haché côté serveur. S'il est réutilisé, toute la famille de jetons est révoquée.
+- Jeton de rafraîchissement : rotatif, stocké haché côté serveur. S'il est réutilisé, toute la famille de jetons est révoquée. Exception : pendant 24 h, si le jeton suivant n'a jamais servi (réponse perdue sur un réseau instable), ce dernier est annulé et un nouveau est émis.
 - Mots de passe : hachés avec Argon2id.
 - Côté téléphone, les jetons sont rangés dans SecureStore.
 
@@ -116,9 +128,12 @@ Variables d'environnement obligatoires en production (`NODE_ENV=production`) :
 | `JWT_SECRET`               | 32 caractères aléatoires ou plus                                 |
 | `ANALYTICS_SALT`           | Sel secret pour les identifiants de mesure                       |
 | `CORS_ORIGINS`             | Liste exacte des origines autorisées                             |
+| `TRUSTED_PROXY_HOPS`       | Nombre de proxys devant l'API (1 par défaut)                     |
 | `ALLOW_UNREVIEWED_CONTENT` | Interdit : le serveur refuse de démarrer s'il vaut `true`        |
 
-Hébergement : les données de compte sont des données personnelles liées à la santé (étapes de vie déclarées). L'hébergement et le traitement doivent être déclarés à l'INPDP (loi organique 2004-63) avant toute mise en service avec de vraies utilisatrices. Placez l'API derrière HTTPS, avec un reverse proxy qui transmet l'adresse IP réelle, sinon la limitation de débit perd son effet.
+Hébergement : les données de compte sont des données personnelles liées à la santé (étapes de vie déclarées). L'hébergement et le traitement doivent être déclarés à l'INPDP (loi organique 2004-63) avant toute mise en service avec de vraies utilisatrices. Placez l'API derrière HTTPS, avec un reverse proxy qui transmet l'adresse IP réelle, sinon la limitation de débit perd son effet. `TRUSTED_PROXY_HOPS` doit être le nombre exact de proxys : trop haut, un client pourrait choisir son adresse.
+
+Limites réglables : `AUTH_RATE_LIMIT_PER_MINUTE` (10 connexions par minute et par IP), `REFRESH_RATE_LIMIT_PER_MINUTE` (300 renouvellements), `MAX_FAILED_LOGINS` (10 échecs par compte en 15 minutes). `/health` répond 503 si la base ne répond pas.
 
 ## 5. Revue de sécurité
 
@@ -130,7 +145,7 @@ Hébergement : les données de compte sont des données personnelles liées à l
 | Accès           | Contrôle de propriété sur chaque ressource (mission, jardin) ; rôles d'équipe vérifiés à chaque route d'administration.                                 |
 | Injection       | SQL paramétré uniquement ; validation stricte des entrées.                                                                                              |
 | Session         | Jetons courts, rotation, détection de réutilisation, révocation à la déconnexion et à la suppression.                                                   |
-| Abus            | Limitation de débit globale et renforcée sur l'authentification et la suppression.                                                                      |
+| Abus            | Limitation de débit par IP et par compte sur l'authentification et la suppression.                                                                      |
 | En-têtes        | Helmet (CSP stricte sur le panneau d'administration), CORS restreint.                                                                                   |
 | Mesures d'usage | Agrégats quotidiens par événement, identifiant salé ; aucun service d'analyse tiers.                                                                    |
 | Contenu médical | Publication impossible sans approbation d'une relectrice ; mode « non relu » interdit en production.                                                    |

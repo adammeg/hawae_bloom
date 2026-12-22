@@ -531,6 +531,13 @@ describe("sessions", () => {
       payload: { refreshToken: user.refreshToken },
     });
     expect(refreshed.statusCode).toBe(200);
+    // The new token is used: the phone did receive it.
+    const next = await t.app.inject({
+      method: "POST",
+      url: "/v1/auth/refresh",
+      payload: { refreshToken: refreshed.json().refreshToken },
+    });
+    expect(next.statusCode).toBe(200);
     const reuse = await t.app.inject({
       method: "POST",
       url: "/v1/auth/refresh",
@@ -540,7 +547,7 @@ describe("sessions", () => {
     const newer = await t.app.inject({
       method: "POST",
       url: "/v1/auth/refresh",
-      payload: { refreshToken: refreshed.json().refreshToken },
+      payload: { refreshToken: next.json().refreshToken },
     });
     expect(newer.statusCode).toBe(401);
   });

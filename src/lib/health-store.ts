@@ -124,6 +124,11 @@ export async function removeHealthValue(key: string): Promise<void> {
   await SecureStore.deleteItemAsync(key).catch(() => undefined);
 }
 
+/** Deletes every health value, whichever screen wrote it (device wipe). */
+export async function clearHealthStore(): Promise<void> {
+  await (await database()).runAsync("DELETE FROM health_values;", []);
+}
+
 /** Test helper: forget the cached connection. */
 export function __resetHealthStoreForTests(): void {
   databasePromise = null;

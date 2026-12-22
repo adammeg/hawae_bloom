@@ -54,7 +54,8 @@ jest.mock("expo-sqlite", () => ({
       runAsync: async (sql: string, params: string[]) => {
         assertReadable();
         if (sql.startsWith("INSERT")) mockState.db.rows.set(params[0]!, params[1]!);
-        if (sql.startsWith("DELETE")) mockState.db.rows.delete(params[0]!);
+        if (sql === "DELETE FROM health_values;") mockState.db.rows.clear();
+        else if (sql.startsWith("DELETE")) mockState.db.rows.delete(params[0]!);
         return { changes: 1, lastInsertRowId: 0 };
       },
       closeAsync: async () => undefined,
@@ -64,7 +65,13 @@ jest.mock("expo-sqlite", () => ({
 
 // Imported after the mocks. jest-expo runs as iOS, so the database path is used.
 // eslint-disable-next-line import/first
-import { __resetHealthStoreForTests, getHealthValue, removeHealthValue, setHealthValue } from "@/src/lib/health-store";
+import {
+  __resetHealthStoreForTests,
+  clearHealthStore,
+  getHealthValue,
+  removeHealthValue,
+  setHealthValue,
+} from "@/src/lib/health-store";
 
 const DB_KEY_ITEM = "hawae-health-db-key-v1";
 
@@ -83,6 +90,13 @@ describe("encrypted health store", () => {
     expect(mockState.db.rows.get("hawae-patient-data-v1")).toBe('{"a":1}');
     expect(mockState.secure.has("hawae-patient-data-v1")).toBe(false);
     expect(await getHealthValue("hawae-patient-data-v1")).toBe('{"a":1}');
+  });
+
+  it("erases every value at once, whichever screen wrote it", async () => {
+    await setHealthValue("hawae-patient-data-v1", "a");
+    await setHealthValue("hawae-life-journals-v1", "b");
+    await clearHealthStore();
+    expect(mockState.db.rows.size).toBe(0);
   });
 
   it("reuses one connection", async () => {

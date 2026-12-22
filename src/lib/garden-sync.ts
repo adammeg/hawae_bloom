@@ -41,6 +41,71 @@ export function replayOperations(
   return { state, inventory, kept, dropped };
 }
 
+/** Operations the server accepts in one request. */
+export const MAX_OPERATIONS_PER_REQUEST = 50;
+/** Refusals in a row after which the queue is abandoned, so that a garden can never stay stuck. */
+const MAX_REFUSALS = 3;
+
+export type SyncSnapshot = { garden: GardenState; inventory: Record<string, number> };
+export type GardenQueue<S extends SyncSnapshot> = {
+  snapshot: S | null;
+  queue: GardenOperation[];
+  queueBaseVersion: number | null;
+};
+
+/**
+ * Sends the queued operations in batches. `read` returns the current queue:
+ * operations added while a request is under way are kept and sent afterwards.
+ * Returns the number of operations that could not be applied.
+ */
+export async function flushGardenQueue<S extends SyncSnapshot>(io: {
+  read: () => GardenQueue<S>;
+  write: (next: GardenQueue<S>) => void;
+  send: (baseVersion: number, operations: GardenOperation[]) => Promise<S>;
+  fetchGarden: () => Promise<S>;
+  /** The server refused the operations themselves (conflict, invalid): not a network or session error. */
+  isRefusal: (error: unknown) => boolean;
+  catalogue: ReadonlyMap<string, GardenObject>;
+}): Promise<number> {
+  let dropped = 0;
+  let refusals = 0;
+  const rebase = (server: S, operations: readonly GardenOperation[]) => {
+    const replay = replayOperations(
+      server.garden,
+      inventoryFromRecord(server.inventory),
+      operations,
+      io.catalogue,
+      new Date(),
+    );
+    dropped += replay.dropped.length;
+    io.write({
+      snapshot: { ...server, garden: replay.state, inventory: inventoryToRecord(replay.inventory) },
+      queue: replay.kept,
+      queueBaseVersion: replay.kept.length ? server.garden.version : null,
+    });
+  };
+  for (;;) {
+    const { queue, queueBaseVersion } = io.read();
+    if (!queue.length || queueBaseVersion === null) return dropped;
+    const batch = queue.slice(0, MAX_OPERATIONS_PER_REQUEST);
+    try {
+      const server = await io.send(queueBaseVersion, batch);
+      refusals = 0;
+      rebase(server, io.read().queue.slice(batch.length));
+    } catch (error) {
+      if (!io.isRefusal(error)) throw error;
+      refusals += 1;
+      const server = await io.fetchGarden();
+      const pending = io.read().queue;
+      if (refusals >= MAX_REFUSALS) {
+        io.write({ snapshot: server, queue: [], queueBaseVersion: null });
+        return dropped + pending.length;
+      }
+      rebase(server, pending);
+    }
+  }
+}
+
 export function inventoryFromRecord(record: Record<string, number>): Inventory {
   return new Map(Object.entries(record));
 }

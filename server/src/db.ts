@@ -38,9 +38,28 @@ export async function openPglite(dataDir?: string): Promise<Db> {
   };
 }
 
+/**
+ * JSON parameters are already strings (JSON.stringify at every call, as PGlite
+ * expects). By default the postgres driver would encode them a second time and
+ * store a JSON *string* instead of an object: strings are passed through.
+ */
+export const POSTGRES_OPTIONS = {
+  max: 10,
+  idle_timeout: 30,
+  prepare: true,
+  types: {
+    json: {
+      to: 114,
+      from: [114, 3802],
+      serialize: (value: unknown) => (typeof value === "string" ? value : JSON.stringify(value)),
+      parse: (value: string) => JSON.parse(value) as unknown,
+    },
+  },
+};
+
 export async function openPostgres(url: string): Promise<Db> {
   const { default: postgres } = await import("postgres");
-  const sql = postgres(url, { max: 10, idle_timeout: 30, prepare: true });
+  const sql = postgres(url, POSTGRES_OPTIONS);
   const wrap = (runner: { unsafe: (query: string, params?: never[]) => Promise<unknown[]> }): Queryable => ({
     async query<T extends Row>(text: string, params: unknown[] = []) {
       return (await runner.unsafe(text, params as never[])) as T[];
