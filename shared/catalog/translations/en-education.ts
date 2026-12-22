@@ -311,7 +311,7 @@ export const EN_EDUCATION: Record<string, ContentTranslation> = {
       },
       {
         heading: "Screening for gestational diabetes",
-        body: "It is offered if you have at least one risk factor: age 40 or over, body mass index (BMI) of 30 or more, gestational diabetes in a previous pregnancy, a baby weighing 4 kg or more at birth, or diabetes in a parent, brother or sister. It has two steps. First, a fasting blood test between 10 and 14 weeks: from 0.95 g/L, your team offers you care for it. If this result is normal, a test with a 75 g sugar drink (OGTT) is done between 24 and 28 weeks, with several blood samples. Sugar in the urine is no longer advised for this screening. Your team decides with you according to your situation.",
+        body: "It is offered if you have at least one risk factor: age 40 or over, body mass index (BMI) of 30 or more, gestational diabetes in a previous pregnancy, a baby weighing 4 kg or more at birth, diabetes in a parent, brother or sister, or polycystic ovary syndrome (PCOS). It has two steps. First, a fasting blood test between 10 and 14 weeks: from 0.95 g/L, your team offers you care for it. Then, in every case, a test with a 75 g sugar drink (OGTT) is offered between 24 and 28 weeks, with several blood samples. Sugar in the urine is no longer advised for this screening. Your team decides with you according to your situation.",
       },
       {
         heading: "If you are rhesus negative",
