@@ -38,8 +38,8 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
     development: "L'embryon devient fœtus vers 10 SA (environ 8 semaines de développement). Les membres se dessinent.",
     forYou: "Les nausées sont souvent à leur maximum. Hydratez-vous et fractionnez les repas.",
     followUp:
-      "Première consultation et bilan sanguin. Programmez l'échographie du premier trimestre : elle se fait entre 11 SA et 13 SA + 6 jours.",
-    references: [REF.acogMonthToMonth, REF.hasPregnancyFollowUp],
+      "Première consultation et bilan sanguin. Programmez l'échographie du premier trimestre : elle se fait entre 11 SA et 13 SA + 6 jours. Si vous avez un facteur de risque de diabète gestationnel, une glycémie à jeun est proposée entre 10 et 14 SA.",
+    references: [REF.acogMonthToMonth, REF.hasPregnancyFollowUp, REF.cngofGestationalDiabetes],
   },
   {
     fromWeek: 12,
@@ -47,8 +47,8 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
     development: "Le fœtus mesure quelques centimètres et bouge déjà, sans que vous le sentiez encore.",
     forYou: "Les nausées s'atténuent souvent. L'énergie revient pour beaucoup de femmes.",
     followUp:
-      "Échographie du premier trimestre, entre 11 SA et 13 SA + 6 jours, si elle n'est pas encore faite : elle précise la datation de la grossesse. Un dépistage peut vous être proposé et expliqué.",
-    references: [REF.hasPregnancyFollowUp, REF.niceAntenatal],
+      "Échographie du premier trimestre, entre 11 SA et 13 SA + 6 jours, si elle n'est pas encore faite : elle précise la datation de la grossesse. Un dépistage peut vous être proposé et expliqué. La glycémie à jeun, proposée en cas de facteur de risque de diabète gestationnel, se fait avant 14 SA.",
+    references: [REF.hasPregnancyFollowUp, REF.niceAntenatal, REF.cngofGestationalDiabetes],
   },
   {
     fromWeek: 16,
@@ -72,10 +72,10 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
     toWeek: 27,
     development: "Le fœtus grandit et prend du poids, ses poumons se développent.",
     forYou:
-      "Reflux, jambes lourdes ou crampes sont fréquents. Le dépistage du diabète gestationnel peut être proposé selon votre situation.",
+      "Reflux, jambes lourdes ou crampes sont fréquents. Si vous avez un facteur de risque de diabète gestationnel, le test avec 75 g de sucre (HGPO) est proposé entre 24 et 28 SA.",
     followUp:
       "Consultation mensuelle. Repérez les mouvements habituels de votre bébé : un changement doit faire appeler la maternité.",
-    references: [REF.acogMonthToMonth, REF.niceAntenatal],
+    references: [REF.acogMonthToMonth, REF.niceAntenatal, REF.cngofGestationalDiabetes],
   },
   {
     fromWeek: 28,
@@ -137,7 +137,7 @@ export function pregnancyGuideContent(base: Pick<EducationContent, "author" | "r
   return {
     slug: PREGNANCY_GUIDE_SLUG,
     // Bump at every change of the guide text: a new version goes back to medical review.
-    version: 4,
+    version: 5,
     title: "Guide de grossesse semaine par semaine",
     category: "pregnancy",
     targetPopulation: "Femmes enceintes : repères affichés dans le parcours grossesse, selon l'âge gestationnel",

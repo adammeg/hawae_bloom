@@ -310,6 +310,10 @@ export const EN_EDUCATION: Record<string, ContentTranslation> = {
         body: "Blood group and rhesus, irregular antibody screening, serology (rubella, toxoplasmosis, syphilis, HIV, hepatitis B), gestational diabetes testing depending on risk factors, screening for trisomy 21 offered. Each test is explained to you: you can accept or decline screening.",
       },
       {
+        heading: "Screening for gestational diabetes",
+        body: "It is offered if you have at least one risk factor: age 40 or over, body mass index (BMI) of 30 or more, gestational diabetes in a previous pregnancy, a baby weighing 4 kg or more at birth, or diabetes in a parent, brother or sister. It has two steps. First, a fasting blood test between 10 and 14 weeks: from 0.95 g/L, your team offers you care for it. If this result is normal, a test with a 75 g sugar drink (OGTT) is done between 24 and 28 weeks, with several blood samples. Sugar in the urine is no longer advised for this screening. Your team decides with you according to your situation.",
+      },
+      {
         heading: "If you are rhesus negative",
         body: "Your team explains anti-D immunoglobulin prevention, offered depending on your situation. Report any bleeding, fall or blow to the abdomen without delay: an injection may be needed within 72 hours.",
       },

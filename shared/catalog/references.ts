@@ -146,6 +146,11 @@ export const REF = {
     title: "Suivi et orientation des femmes enceintes en fonction des situations à risque identifiées",
     url: "https://www.has-sante.fr/jcms/c_547976/fr/suivi-et-orientation-des-femmes-enceintes-en-fonction-des-situations-a-risque-identifiees",
   },
+  cngofGestationalDiabetes: {
+    organisation: "CNGOF / SFD",
+    title: "Diabète gestationnel : recommandations pour la pratique clinique (décembre 2026)",
+    url: "https://www.sciencedirect.com/science/article/abs/pii/S2468718926003296",
+  },
   hasBirthPreparation: {
     organisation: "HAS",
     title: "Préparation à la naissance et à la parentalité",

@@ -52,7 +52,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
   }),
   draft({
     slug: "prenatal-exams",
-    version: 3,
+    version: 4,
     jurisdictions: ["TN", "INT"],
     title: "Les examens prénataux",
     category: "pregnancy",
@@ -69,6 +69,10 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
         body: "Groupe sanguin et rhésus, recherche d'agglutinines irrégulières, sérologies (rubéole, toxoplasmose, syphilis, VIH, hépatite B), recherche de diabète gestationnel selon les facteurs de risque, dépistage de la trisomie 21 proposé. Chaque examen vous est expliqué : vous pouvez accepter ou refuser un dépistage.",
       },
       {
+        heading: "Le dépistage du diabète gestationnel",
+        body: "Il est proposé en présence d'au moins un facteur de risque : 40 ans ou plus, indice de masse corporelle (IMC) de 30 ou plus, diabète gestationnel lors d'une grossesse précédente, bébé de 4 kg ou plus à la naissance, diabète chez un parent, un frère ou une sœur. Il se fait en deux temps. D'abord une prise de sang à jeun entre 10 et 14 SA : à partir de 0,95 g/L, votre équipe vous propose une prise en charge. Si ce résultat est normal, un test avec 75 g de sucre à boire (HGPO) est fait entre 24 et 28 SA, avec plusieurs prises de sang. Le sucre dans les urines n'est plus conseillé pour ce dépistage. Votre équipe décide avec vous selon votre situation.",
+      },
+      {
         heading: "Si vous êtes rhésus négatif",
         body: "Votre équipe vous explique la prévention par immunoglobulines anti-D, proposée selon votre situation. Signalez sans attendre tout saignement, toute chute ou tout choc sur le ventre : une injection peut être nécessaire dans les 72 heures.",
       },
@@ -77,7 +81,13 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
         body: "Certains vaccins protègent la mère et le bébé : la grippe pendant la saison, la coqueluche au deuxième ou au troisième trimestre, et le vaccin antitétanique du programme national selon vos vaccinations antérieures. Demandez à votre médecin, à votre sage-femme ou au centre de santé de base ce qui est recommandé pour vous.",
       },
     ],
-    references: [REF.whoAntenatal, REF.hasPregnancyFollowUp, REF.niceAntenatal, REF.tnEssentialCare],
+    references: [
+      REF.whoAntenatal,
+      REF.hasPregnancyFollowUp,
+      REF.niceAntenatal,
+      REF.tnEssentialCare,
+      REF.cngofGestationalDiabetes,
+    ],
   }),
   draft({
     slug: "pregnancy-warning-signs",

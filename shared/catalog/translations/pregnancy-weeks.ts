@@ -18,12 +18,12 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     [
       "The embryo becomes a fetus around 10 weeks (about 8 weeks of development). The limbs take shape.",
       "Nausea is often at its peak. Stay hydrated and eat small, frequent meals.",
-      "First consultation and blood tests. Book the first-trimester ultrasound: it is done between 11 weeks and 13 weeks + 6 days.",
+      "First consultation and blood tests. Book the first-trimester ultrasound: it is done between 11 weeks and 13 weeks + 6 days. If you have a risk factor for gestational diabetes, a fasting glucose test is offered between 10 and 14 weeks.",
     ],
     [
       "The fetus is a few centimetres long and already moves, though you cannot feel it yet.",
       "Nausea often eases. Energy comes back for many women.",
-      "First-trimester ultrasound, between 11 weeks and 13 weeks + 6 days, if not done yet: it refines the dating of the pregnancy. Screening may be offered and explained to you.",
+      "First-trimester ultrasound, between 11 weeks and 13 weeks + 6 days, if not done yet: it refines the dating of the pregnancy. Screening may be offered and explained to you. The fasting glucose test, offered if you have a risk factor for gestational diabetes, is done before 14 weeks.",
     ],
     [
       "The skeleton strengthens and the fetus gradually hears sounds.",
@@ -37,7 +37,7 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     ],
     [
       "The fetus grows and gains weight; its lungs develop.",
-      "Reflux, heavy legs or cramps are common. Screening for gestational diabetes may be offered depending on your situation.",
+      "Reflux, heavy legs or cramps are common. If you have a risk factor for gestational diabetes, the test with 75 g of sugar (OGTT) is offered between 24 and 28 weeks.",
       "Monthly consultation. Learn your baby's usual movements: any change means calling the maternity unit.",
     ],
     [
@@ -70,12 +70,12 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     [
       "يصبح الجنين «جنينًا متكاملًا» حوالي الأسبوع 10 (حوالي 8 أسابيع من النموّ). تتشكّل الأطراف.",
       "الغثيان غالبًا في أقصاه. اشربي جيدًا وقسّمي الوجبات.",
-      "الاستشارة الأولى والتحاليل الدموية. احجزي تصوير الثلث الأول: يُجرى بين الأسبوع 11 والأسبوع 13 + 6 أيام.",
+      "الاستشارة الأولى والتحاليل الدموية. احجزي تصوير الثلث الأول: يُجرى بين الأسبوع 11 والأسبوع 13 + 6 أيام. إذا كان لديكِ عامل خطر لسكري الحمل، يُقترح تحليل السكر على الريق بين الأسبوع 10 و14.",
     ],
     [
       "يبلغ طول الجنين بضعة سنتيمترات ويتحرّك بالفعل، دون أن تشعري به بعد.",
       "غالبًا ما يخفّ الغثيان. تعود الطاقة لكثير من النساء.",
-      "تصوير الثلث الأول، بين الأسبوع 11 والأسبوع 13 + 6 أيام، إذا لم يُجرَ بعد: يدقّق تأريخ الحمل. قد يُقترح عليكِ كشف ويُشرح لكِ.",
+      "تصوير الثلث الأول، بين الأسبوع 11 والأسبوع 13 + 6 أيام، إذا لم يُجرَ بعد: يدقّق تأريخ الحمل. قد يُقترح عليكِ كشف ويُشرح لكِ. يُجرى تحليل السكر على الريق، المقترح عند وجود عامل خطر لسكري الحمل، قبل الأسبوع 14.",
     ],
     [
       "يتقوّى الهيكل العظمي ويبدأ الجنين تدريجيًا في سماع الأصوات.",
@@ -89,7 +89,7 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     ],
     [
       "ينمو الجنين ويزداد وزنه، وتتطوّر رئتاه.",
-      "الارتجاع وثقل الساقين والتشنّجات شائعة. قد يُقترح الكشف عن سكري الحمل حسب وضعكِ.",
+      "الارتجاع وثقل الساقين والتشنّجات شائعة. إذا كان لديكِ عامل خطر لسكري الحمل، يُقترح اختبار شرب 75 غ من السكر بين الأسبوع 24 و28.",
       "استشارة شهرية. تعرّفي على حركات طفلكِ المعتادة: أي تغيّر يستوجب الاتصال بقسم الولادة.",
     ],
     [
@@ -122,12 +122,12 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     [
       "الجنين يولّي «فيتوس» قريب 10 جمعات (قريب 8 جمعات من الكبران). اليدين والساقين يبداو يبانو.",
       "الغثيان عادةً في أقواه. اشرب الماء وكول شويّة شويّة.",
-      "أوّل استشارة وتحليل دم. خذي موعد إيكوغرافي الثلث الأوّل: تتعمل بين 11 جمعة و13 جمعة + 6 أيّام.",
+      "أوّل استشارة وتحليل دم. خذي موعد إيكوغرافي الثلث الأوّل: تتعمل بين 11 جمعة و13 جمعة + 6 أيّام. كان عندك عامل خطر متاع سكّري الحمل، يقترحو عليك تحليل السكّر على الريق بين 10 و14 جمعة.",
     ],
     [
       "الجنين طولو كم من سنتيمتر ويتحرّك، أما مازلت ما تحسّيش بيه.",
       "الغثيان عادةً يخفّ. الطاقة ترجع لبرشا نساء.",
-      "إيكوغرافي الثلث الأوّل، بين 11 جمعة و13 جمعة + 6 أيّام، كان مازلت ما عملتهاش: تدقّق حساب الحمل. ينجّمو يقترحولك كشف ويفسّروهولك.",
+      "إيكوغرافي الثلث الأوّل، بين 11 جمعة و13 جمعة + 6 أيّام، كان مازلت ما عملتهاش: تدقّق حساب الحمل. ينجّمو يقترحولك كشف ويفسّروهولك. تحليل السكّر على الريق، اللي يقترحوه كان عندك عامل خطر متاع سكّري الحمل، يتعمل قبل 14 جمعة.",
     ],
     [
       "العظام تتقوّى والجنين بالشويّة يولّي يسمع الأصوات.",
@@ -141,7 +141,7 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     ],
     [
       "الجنين يكبر ويزيد في الميزان، والرية متاعو تتطوّر.",
-      "الحموضة، الساقين الثقال ولّا التشنّجات عاديين. ينجّمو يقترحولك كشف سكّري الحمل حسب حالتك.",
+      "الحموضة، الساقين الثقال ولّا التشنّجات عاديين. كان عندك عامل خطر متاع سكّري الحمل، يقترحو عليك اختبار الـ75 غ سكّر بين 24 و28 جمعة.",
       "استشارة كل شهر. اعرفي حركات البيبي العادية: أي تبديل لازمك تعيّطي للماترنيتي.",
     ],
     [
