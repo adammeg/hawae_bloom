@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { createRng } from "../../shared/random";
 import { buildApp } from "../src/app";
-import { hashPassword, type Role } from "../src/auth";
+import { hashPassword, issueTokens, type Role } from "../src/auth";
 import { seedCatalog } from "../src/catalog";
 import { loadConfig, type ServerConfig } from "../src/config";
 import type { Mailer } from "../src/newsletter";
@@ -77,22 +77,20 @@ export async function register(t: TestApp, email = `${randomUUID()}@test.local`)
   return { ...body, email, headers: { authorization: `Bearer ${body.accessToken}` } };
 }
 
+/** A member of the team signed in with the second factor (the sign-in itself is tested in two-factor.test.ts). */
 export async function createStaff(t: TestApp, role: Role) {
-  const email = `${role}-${randomUUID()}@test.local`;
+  const id = randomUUID();
+  const email = `${role}-${id}@test.local`;
   await t.db.query("INSERT INTO users (id, email, password_hash, first_name, role) VALUES ($1, $2, $3, $4, $5)", [
-    randomUUID(),
+    id,
     email,
     await hashPassword("motdepasse-staff"),
     "Staff",
     role,
   ]);
-  const response = await t.app.inject({
-    method: "POST",
-    url: "/v1/auth/login",
-    payload: { email, password: "motdepasse-staff" },
-  });
-  const body = response.json() as { accessToken: string };
-  return { headers: { authorization: `Bearer ${body.accessToken}` } };
+  await t.db.query("INSERT INTO two_factor (user_id, secret, enabled_at) VALUES ($1, 'unused', now())", [id]);
+  const { accessToken } = await issueTokens(t.db, t.config, { id, role, twoFactor: true });
+  return { id, email, headers: { authorization: `Bearer ${accessToken}` } };
 }
 
 export async function grantPersonalisation(

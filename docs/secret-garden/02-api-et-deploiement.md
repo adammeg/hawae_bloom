@@ -30,6 +30,14 @@ Créer votre compte d'administration, **serveur arrêté** (la base locale ne s'
 npm.cmd --prefix server run create-admin
 ```
 
+À la première connexion, le tableau de bord affiche un code à scanner avec une app d'authentification, puis 8 codes de secours à noter sur papier. Faites cette première connexion tout de suite : tant que le code n'est pas activé, le mot de passe seul permet de le configurer.
+
+Téléphone et codes de secours perdus, serveur arrêté :
+
+```powershell
+npm.cmd --prefix server run reset-2fa -- adresse@exemple.tn
+```
+
 Les autres personnes s'ajoutent ensuite dans le tableau de bord, page « Équipe ».
 
 Relecture dans le panneau, page « Fiches médicales » : filtrez sur « En relecture », lisez chaque fiche (« Lire »), cochez celles que vous validez, puis « Valider la sélection » (nom et qualité saisis une fois, une entrée d'audit par fiche) et « Publier la sélection ». Les repères de grossesse semaine par semaine sont la fiche `pregnancy-weekly-guide` : l'application ne retire la mention « en relecture » que si le texte publié est identique à celui qu'elle contient.
@@ -67,17 +75,18 @@ Toutes les routes `/v1` sauf l'authentification exigent `Authorization: Bearer <
 
 ### Compte et confidentialité
 
-| Méthode | Route                                     | Rôle                                                                         |
-| ------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
-| POST    | `/v1/auth/register`, `/login`, `/refresh` | Inscription, connexion, rotation des jetons (limitées en débit)              |
-| POST    | `/v1/auth/logout`                         | Révoque le jeton de rafraîchissement                                         |
-| GET     | `/v1/me`                                  | Compte, consentements, rôles                                                 |
-| POST    | `/v1/me/consents`                         | Enregistre ou retire un consentement (horodaté, versionné)                   |
-| PUT     | `/v1/me/password`                         | Change le mot de passe et ferme les autres sessions                          |
-| GET     | `/v1/me/export`                           | Export de toutes les données détenues par le serveur (droit d'accès, INPDP)  |
-| DELETE  | `/v1/me`                                  | Suppression définitive du compte (mot de passe exigé)                        |
-| GET/PUT | `/v1/profile`                             | Étapes de vie et centres d'intérêt, déclarés par l'utilisatrice, facultatifs |
-| POST    | `/v1/profile/sections/:section/complete`  | Section de profil complétée : récompense **toujours commune**                |
+| Méthode  | Route                                     | Rôle                                                                         |
+| -------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
+| POST     | `/v1/auth/register`, `/login`, `/refresh` | Inscription, connexion, rotation des jetons (limitées en débit)              |
+| POST     | `/v1/auth/logout`                         | Révoque le jeton de rafraîchissement                                         |
+| GET      | `/v1/me`                                  | Compte, consentements, rôles                                                 |
+| POST     | `/v1/me/consents`                         | Enregistre ou retire un consentement (horodaté, versionné)                   |
+| GET/POST | `/v1/me/two-factor`, `/setup`, `/verify`  | Code à 6 chiffres de l'équipe                                                |
+| PUT      | `/v1/me/password`                         | Change le mot de passe et ferme les autres sessions                          |
+| GET      | `/v1/me/export`                           | Export de toutes les données détenues par le serveur (droit d'accès, INPDP)  |
+| DELETE   | `/v1/me`                                  | Suppression définitive du compte (mot de passe exigé)                        |
+| GET/PUT  | `/v1/profile`                             | Étapes de vie et centres d'intérêt, déclarés par l'utilisatrice, facultatifs |
+| POST     | `/v1/profile/sections/:section/complete`  | Section de profil complétée : récompense **toujours commune**                |
 
 ### Jardin, missions, récompenses
 
@@ -127,14 +136,14 @@ npm.cmd --prefix server start
 
 Variables d'environnement obligatoires en production (`NODE_ENV=production`) :
 
-| Variable                   | Exigence                                                         |
-| -------------------------- | ---------------------------------------------------------------- |
-| `DATABASE_URL`             | PostgreSQL 15+ ; obligatoire, le serveur refuse de démarrer sans |
-| `JWT_SECRET`               | 32 caractères aléatoires ou plus                                 |
-| `ANALYTICS_SALT`           | Sel secret pour les identifiants de mesure                       |
-| `CORS_ORIGINS`             | Liste exacte des origines autorisées                             |
-| `TRUSTED_PROXY_HOPS`       | Nombre de proxys devant l'API (1 par défaut)                     |
-| `ALLOW_UNREVIEWED_CONTENT` | Interdit : le serveur refuse de démarrer s'il vaut `true`        |
+| Variable                   | Exigence                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`             | PostgreSQL 15+ ; obligatoire, le serveur refuse de démarrer sans                                        |
+| `JWT_SECRET`               | 32 caractères aléatoires ou plus. Le changer oblige à reconfigurer les codes à 6 chiffres (`reset-2fa`) |
+| `ANALYTICS_SALT`           | Sel secret pour les identifiants de mesure                                                              |
+| `CORS_ORIGINS`             | Liste exacte des origines autorisées                                                                    |
+| `TRUSTED_PROXY_HOPS`       | Nombre de proxys devant l'API (1 par défaut)                                                            |
+| `ALLOW_UNREVIEWED_CONTENT` | Interdit : le serveur refuse de démarrer s'il vaut `true`                                               |
 
 Hébergement : les données de compte sont des données personnelles liées à la santé (étapes de vie déclarées). L'hébergement et le traitement doivent être déclarés à l'INPDP (loi organique 2004-63) avant toute mise en service avec de vraies utilisatrices. Placez l'API derrière HTTPS, avec un reverse proxy qui transmet l'adresse IP réelle, sinon la limitation de débit perd son effet. `TRUSTED_PROXY_HOPS` doit être le nombre exact de proxys : trop haut, un client pourrait choisir son adresse.
 
@@ -150,19 +159,20 @@ Limites réglables : `AUTH_RATE_LIMIT_PER_MINUTE` (10 connexions par minute et p
 
 ## 5. Revue de sécurité
 
-| Sujet           | Mesure en place                                                                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Minimisation    | Cycles, symptômes, grossesse, journaux et mesures restent sur le téléphone (SQLCipher). Le serveur n'en reçoit aucun.                                   |
-| Couche ludique  | Aucune mission ne récompense un résultat clinique ou la déclaration d'une information sensible. La complétion de profil donne toujours un objet commun. |
-| Étapes de vie   | Déclarées et modifiables par l'utilisatrice ; jamais déduites de l'âge. Les suggestions demandent une confirmation.                                     |
-| Accès           | Contrôle de propriété sur chaque ressource (mission, jardin) ; rôles d'équipe vérifiés à chaque route d'administration.                                 |
-| Injection       | SQL paramétré uniquement ; validation stricte des entrées.                                                                                              |
-| Session         | Jetons courts, rotation, détection de réutilisation, révocation à la déconnexion et à la suppression.                                                   |
-| Abus            | Limitation de débit par IP et par compte sur l'authentification et la suppression.                                                                      |
-| En-têtes        | Helmet (CSP stricte sur le panneau d'administration), CORS restreint.                                                                                   |
-| Mesures d'usage | Agrégats quotidiens par événement, identifiant salé ; aucun service d'analyse tiers.                                                                    |
-| Contenu médical | Publication impossible sans approbation d'une relectrice ; mode « non relu » interdit en production.                                                    |
-| Erreurs         | Messages génériques côté client ; détails uniquement dans les journaux serveur.                                                                         |
+| Sujet           | Mesure en place                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Minimisation    | Cycles, symptômes, grossesse, journaux et mesures restent sur le téléphone (SQLCipher). Le serveur n'en reçoit aucun.                                                                                                                                                                                                                                                                                                        |
+| Couche ludique  | Aucune mission ne récompense un résultat clinique ou la déclaration d'une information sensible. La complétion de profil donne toujours un objet commun.                                                                                                                                                                                                                                                                      |
+| Étapes de vie   | Déclarées et modifiables par l'utilisatrice ; jamais déduites de l'âge. Les suggestions demandent une confirmation.                                                                                                                                                                                                                                                                                                          |
+| Accès           | Contrôle de propriété sur chaque ressource (mission, jardin) ; rôles d'équipe vérifiés à chaque route d'administration.                                                                                                                                                                                                                                                                                                      |
+| Tableau de bord | Mot de passe **et** code à 6 chiffres (TOTP) pour toute l'équipe, vérifiés par le serveur sur chaque route. Code valable une fois, 5 essais par 15 minutes et 20 par jour. Secret chiffré en base. Session fermée après 30 minutes sans activité, jeton valable 1 h. Sans le code, impossible de changer le mot de passe, de remplacer le téléphone ou de supprimer le compte. Connexions et codes refusés sont journalisés. |
+| Injection       | SQL paramétré uniquement ; validation stricte des entrées.                                                                                                                                                                                                                                                                                                                                                                   |
+| Session         | Jetons courts, rotation, détection de réutilisation, révocation à la déconnexion et à la suppression.                                                                                                                                                                                                                                                                                                                        |
+| Abus            | Limitation de débit par IP et par compte sur l'authentification et la suppression.                                                                                                                                                                                                                                                                                                                                           |
+| En-têtes        | Helmet (CSP stricte sur le panneau d'administration), CORS restreint.                                                                                                                                                                                                                                                                                                                                                        |
+| Mesures d'usage | Agrégats quotidiens par événement, identifiant salé ; aucun service d'analyse tiers.                                                                                                                                                                                                                                                                                                                                         |
+| Contenu médical | Publication impossible sans approbation d'une relectrice ; mode « non relu » interdit en production.                                                                                                                                                                                                                                                                                                                         |
+| Erreurs         | Messages génériques côté client ; détails uniquement dans les journaux serveur.                                                                                                                                                                                                                                                                                                                                              |
 
 ## 6. Vérifications
 

@@ -7,12 +7,14 @@ import { loadConfig } from "./config";
 import { migrate, openPglite, openPostgres } from "./db";
 import { exportReviews, importReviews, type ReviewsFile } from "./reviews";
 import { audit } from "./services";
+import { resetTwoFactor } from "./two-factor";
 
 /**
  * Operations CLI:
  *   migrate                                       apply pending migrations
  *   seed                                          insert the catalogue (never overwrites reviewed content)
  *   create-admin                                  create the administrator's account (asks for everything)
+ *   reset-2fa <email>                             lost phone: the 6-digit code is set up again at the next sign-in
  *   create-user <email> <role> <firstName>        create a staff account (password from HAWAE_NEW_PASSWORD)
  *   set-role <email> <role>                       change the role of an existing account
  *   export-reviews <file>                         write the medical reviews (approved, published) to a file
@@ -37,6 +39,13 @@ try {
     } finally {
       terminal.close();
     }
+  } else if (command === "reset-2fa") {
+    const [user] = await db.query<{ id: string }>("SELECT id FROM users WHERE lower(email) = $1", [
+      (args[0] ?? "").toLowerCase(),
+    ]);
+    if (!user) throw new Error("Usage : reset-2fa <email> (aucun compte avec cette adresse)");
+    await resetTwoFactor(db, user.id, null);
+    console.log("Le code à 6 chiffres sera configuré de nouveau à la prochaine connexion.");
   } else if (command === "create-user") {
     const [email, role, firstName] = args;
     const password = process.env.HAWAE_NEW_PASSWORD;
@@ -85,7 +94,7 @@ try {
     }
   } else {
     console.log(
-      "Commandes : migrate | seed | create-admin | create-user <email> <role> <prénom> | set-role <email> <role> | export-reviews <fichier> | import-reviews <fichier>",
+      "Commandes : migrate | seed | create-admin | reset-2fa <email> | create-user <email> <role> <prénom> | set-role <email> <role> | export-reviews <fichier> | import-reviews <fichier>",
     );
   }
 } catch (error) {

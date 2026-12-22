@@ -10,7 +10,11 @@ import type { Queryable } from "./db";
  */
 export const STAFF_ROLES = ["admin", "medical_reviewer", "game_admin", "analyst"] as const;
 export type Role = "patient" | (typeof STAFF_ROLES)[number];
-export type AuthUser = { id: string; role: Role };
+/** `twoFactor`: this session was opened with the 6-digit code. The dashboard requires it. */
+export type AuthUser = { id: string; role: Role; twoFactor?: boolean };
+
+/** A dashboard session ends one hour after its last renewal, even if its token was copied. */
+const STAFF_SESSION_HOURS = 1;
 
 export const ROLES: Role[] = ["patient", ...STAFF_ROLES];
 
@@ -38,7 +42,7 @@ export async function issueTokens(
   user: AuthUser,
   replacedTokenId?: string,
 ): Promise<{ accessToken: string; refreshToken: string; expiresIn: number }> {
-  const accessToken = await new SignJWT({ role: user.role })
+  const accessToken = await new SignJWT({ role: user.role, ...(user.twoFactor ? { twoFactor: true } : {}) })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
     .setIssuedAt()
@@ -49,8 +53,14 @@ export async function issueTokens(
   const refreshToken = randomBytes(32).toString("base64url");
   const id = randomUUID();
   await db.query(
-    "INSERT INTO refresh_tokens (id, user_id, token_hash, expires_at) VALUES ($1, $2, $3, now() + make_interval(days => $4))",
-    [id, user.id, sha256(refreshToken), config.refreshTokenTtlDays],
+    "INSERT INTO refresh_tokens (id, user_id, token_hash, expires_at, two_factor) VALUES ($1, $2, $3, now() + make_interval(hours => $4), $5)",
+    [
+      id,
+      user.id,
+      sha256(refreshToken),
+      user.twoFactor ? STAFF_SESSION_HOURS : config.refreshTokenTtlDays * 24,
+      Boolean(user.twoFactor),
+    ],
   );
   if (replacedTokenId)
     await db.query("UPDATE refresh_tokens SET replaced_by = $2 WHERE id = $1", [replacedTokenId, id]);
@@ -66,7 +76,7 @@ export async function verifyAccessToken(config: ServerConfig, token: string): Pr
     });
     const role = payload.role as Role;
     if (!payload.sub || !ROLES.includes(role)) return null;
-    return { id: payload.sub, role };
+    return { id: payload.sub, role, twoFactor: payload.twoFactor === true };
   } catch {
     return null;
   }
@@ -97,10 +107,11 @@ export async function consumeRefreshToken(db: Queryable, token: string): Promise
     expired: boolean;
     lost_answer: boolean;
     replaced_by: string | null;
+    two_factor: boolean;
     role: Role;
     deleted_at: Date | null;
   }>(
-    `SELECT t.id, t.user_id, t.revoked_at, t.expires_at < now() AS expired, t.replaced_by,
+    `SELECT t.id, t.user_id, t.revoked_at, t.expires_at < now() AS expired, t.replaced_by, t.two_factor,
             COALESCE(t.revoked_at > now() - interval '1 day' AND n.revoked_at IS NULL AND n.id IS NOT NULL, false) AS lost_answer,
             u.role, u.deleted_at
        FROM refresh_tokens t JOIN users u ON u.id = t.user_id
@@ -110,7 +121,7 @@ export async function consumeRefreshToken(db: Queryable, token: string): Promise
   );
   const row = rows[0];
   if (!row || row.expired || row.deleted_at) return { ok: false, reason: "invalid" };
-  const user = { id: row.user_id, role: row.role };
+  const user = { id: row.user_id, role: row.role, twoFactor: row.two_factor };
   if (row.revoked_at && row.lost_answer) {
     await db.query("UPDATE refresh_tokens SET revoked_at = now() WHERE id = $1", [row.replaced_by]);
     return { ok: true, user, tokenId: row.id };

@@ -5,6 +5,7 @@ import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
+import { renderSVG } from "uqr";
 import { z } from "zod";
 import { contentUsability } from "../../shared/missions/engine";
 import { validateRewardConfig } from "../../shared/rewards/engine";
@@ -12,6 +13,7 @@ import { AGE_RANGES, LIFE_STAGES, MISSION_CATEGORIES, RARITIES, SENSITIVE_TOPICS
 import { adminRoutes } from "./admin-routes";
 import { dashboardRoutes, publicRoutes } from "./dashboard-routes";
 import { createSender, type Mailer } from "./newsletter";
+import { checkTwoFactor, startTwoFactor } from "./two-factor";
 import {
   consumeRefreshToken,
   dummyPasswordHash,
@@ -79,13 +81,20 @@ export function requireAuth(context: AppContext, roles?: Role[]) {
     const claims = token ? await verifyAccessToken(context.config, token) : null;
     // The account is checked at each request: a deleted account or a removed role stops working at once.
     const [account] = claims
-      ? await context.db.query<{ role: Role }>("SELECT role FROM users WHERE id = $1 AND deleted_at IS NULL", [
-          claims.id,
-        ])
+      ? await context.db.query<{ role: Role; protected: boolean }>(
+          `SELECT role, EXISTS (SELECT 1 FROM two_factor f WHERE f.user_id = users.id AND f.enabled_at IS NOT NULL) AS protected
+           FROM users WHERE id = $1 AND deleted_at IS NULL`,
+          [claims.id],
+        )
       : [];
-    const user = claims && account ? { id: claims.id, role: account.role } : null;
+    const user =
+      claims && account
+        ? { id: claims.id, role: account.role, twoFactor: Boolean(claims.twoFactor && account.protected) }
+        : null;
     if (!user) throw new HttpError(401, "Authentification requise");
     if (roles && user.role !== "admin" && !roles.includes(user.role)) throw new HttpError(403, "Accès refusé");
+    // The password alone never opens the dashboard.
+    if (roles && !user.twoFactor) throw new HttpError(403, "Le code à 6 chiffres est nécessaire.");
     request.user = user;
   };
 }
@@ -131,6 +140,11 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
     root: fileURLToPath(new URL("../admin/", import.meta.url)),
     prefix: "/admin/",
     index: "index.html",
+  });
+
+  // Answers hold personal data: neither the browser nor a proxy keeps a copy.
+  app.addHook("onSend", async (request, reply) => {
+    if (request.url.startsWith("/v1/")) reply.header("cache-control", "no-store");
   });
 
   app.setErrorHandler(
@@ -309,8 +323,43 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
     return { ok: true };
   });
 
+  // ------------------------------------------------------------------ Two-factor sign-in of the team
+  /** With the code active, a stolen password must not be enough to take over or delete the account. */
+  async function requireSecondFactor(user: AuthUser) {
+    if (user.twoFactor) return;
+    const active = await db.query("SELECT 1 FROM two_factor WHERE user_id = $1 AND enabled_at IS NOT NULL", [user.id]);
+    if (active.length)
+      throw new HttpError(403, "Compte de l'équipe : cette action demande une connexion avec le code à 6 chiffres.");
+  }
+  const staffOnly = (user: AuthUser) => {
+    if (user.role === "patient") throw new HttpError(403, "Accès refusé");
+    return user;
+  };
+
+  app.get("/v1/me/two-factor", { preHandler: auth }, async (request) => {
+    const user = staffOnly(userOf(request));
+    const active = await db.query("SELECT 1 FROM two_factor WHERE user_id = $1 AND enabled_at IS NOT NULL", [user.id]);
+    return { enabled: active.length > 0 };
+  });
+
+  app.post("/v1/me/two-factor/setup", { preHandler: auth, ...authLimit }, async (request) => {
+    const user = staffOnly(userOf(request));
+    const [account] = await db.query<{ email: string }>("SELECT email FROM users WHERE id = $1", [user.id]);
+    const { key, uri } = await startTwoFactor(db, config, user.id, account!.email);
+    return { key, qr: renderSVG(uri, { border: 2 }) };
+  });
+
+  app.post("/v1/me/two-factor/verify", { preHandler: auth, ...authLimit }, async (request) => {
+    const user = staffOnly(userOf(request));
+    const body = parse(z.object({ code: z.string().min(6).max(40) }).strict(), request.body);
+    const result = await checkTwoFactor(db, config, user.id, body.code);
+    await audit(db, user.id, "admin.sign_in");
+    return { ...result, ...(await issueTokens(db, config, { ...user, twoFactor: true })) };
+  });
+
   app.put("/v1/me/password", { preHandler: auth, ...authLimit }, async (request) => {
     const user = userOf(request);
+    await requireSecondFactor(user);
     const body = parse(
       z.object({ current: z.string().min(1).max(200), next: z.string().min(12).max(200) }).strict(),
       request.body,
@@ -362,6 +411,7 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
 
   app.delete("/v1/me", { preHandler: auth, ...authLimit }, async (request) => {
     const user = userOf(request);
+    await requireSecondFactor(user);
     const body = parse(z.object({ password: z.string().min(1).max(200) }).strict(), request.body);
     const rows = await db.query<{ email: string; password_hash: string }>(
       "SELECT email, password_hash FROM users WHERE id = $1",

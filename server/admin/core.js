@@ -45,6 +45,9 @@ export function endSession(message) {
   $("#dialog").close();
   $("#app").hidden = true;
   $("#page").replaceChildren();
+  $("#second-factor").replaceChildren();
+  $("#second-factor").hidden = true;
+  $("#login-form").hidden = false;
   $("#login").hidden = false;
   $("#login-error").textContent = message;
 }

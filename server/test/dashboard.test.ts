@@ -273,12 +273,12 @@ describe("accounts and team", () => {
     expect((await call("POST", "/v1/admin/team", member)).statusCode).toBe(409);
     const login = (password: string) =>
       t.app.inject({ method: "POST", url: "/v1/auth/login", payload: { email: member.email, password } });
-    const token = (await login(member.password)).json().accessToken;
-    const contents = () => call("GET", "/v1/admin/contents", undefined, { authorization: `Bearer ${token}` });
+    const colleague = await createStaff(t, "medical_reviewer");
+    const contents = () => call("GET", "/v1/admin/contents", undefined, colleague.headers);
     expect((await contents()).statusCode).toBe(200);
     expect((await call("PUT", `/v1/admin/team/${id}/password`, { password: "y".repeat(12) })).statusCode).toBe(200);
     expect((await login("y".repeat(12))).statusCode).toBe(200);
-    expect((await call("PUT", `/v1/admin/team/${id}/role`, { role: "patient" })).statusCode).toBe(200);
+    expect((await call("PUT", `/v1/admin/team/${colleague.id}/role`, { role: "patient" })).statusCode).toBe(200);
     expect((await contents()).statusCode).toBe(403);
 
     const me = (await call("GET", "/v1/me")).json().id;

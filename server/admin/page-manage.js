@@ -143,13 +143,35 @@ export async function team(root, reload) {
       ["Personne", "Accès", "Depuis", "Actions"],
       members.map((member) => [
         [el("strong", {}, member.firstName), el("div", { class: "muted" }, member.email)],
-        label("role", member.role),
+        [
+          label("role", member.role),
+          el(
+            "div",
+            { class: member.protected ? "muted" : "error" },
+            member.protected ? "Code à 6 chiffres actif" : "Pas encore protégé par un code",
+          ),
+        ],
         date(member.createdAt),
         member.id === state.userId
           ? "Vous"
           : [
               button("Changer l'accès", () => changeRole(member), "ghost"),
               button("Nouveau mot de passe", () => reset(member), "ghost"),
+              member.protected
+                ? button(
+                    "Téléphone perdu",
+                    () =>
+                      confirm(
+                        `Réinitialiser le code à 6 chiffres de ${member.firstName} ? Vérifiez d'abord de vive voix que la demande vient bien de cette personne.`,
+                      ) &&
+                      act(
+                        () => api(`/v1/admin/team/${member.id}/reset-two-factor`, { method: "POST" }),
+                        "Un nouveau code sera configuré à la prochaine connexion.",
+                        reload,
+                      ),
+                    "ghost",
+                  )
+                : null,
             ],
       ]),
       "Personne pour l'instant.",
@@ -198,6 +220,10 @@ export async function contact(root, reload) {
 
 // ---------------------------------------------------------------- Log
 const ACTIONS = {
+  "admin.sign_in": "s'est connecté au tableau de bord",
+  "admin.two_factor.enabled": "a activé le code à 6 chiffres",
+  "admin.two_factor.recovery_used": "est entré avec un code de secours",
+  "admin.two_factor.reset": "a réinitialisé le code à 6 chiffres d'un compte",
   "admin.announcement.save": "a enregistré une information",
   "admin.announcement.published": "a publié une information",
   "admin.announcement.archived": "a retiré une information",

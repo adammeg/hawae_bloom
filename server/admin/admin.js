@@ -21,30 +21,149 @@ const PAGES = {
 };
 const allowed = (page) => !page.admin || state.role === "admin";
 
-$("#login-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const form = new FormData(event.target);
+/** Runs a step of the sign-in; the message appears under the form. */
+async function attempt(form, step) {
+  const send = form.querySelector('[type="submit"]');
+  $("#login-error").textContent = "";
+  send.disabled = true;
   try {
+    await step();
+  } catch (error) {
+    $("#login-error").textContent = error.message;
+  } finally {
+    send.disabled = false;
+  }
+}
+
+$("#login-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void attempt(event.target, async () => {
+    const form = new FormData(event.target);
     const result = await api("/v1/auth/login", {
       method: "POST",
       body: { email: form.get("email"), password: form.get("password") },
     });
     if (result.user.role === "patient") throw new Error("Ce compte n'a pas accès à l'administration.");
     startSession(result);
-    Object.assign(state, { role: result.user.role, userId: result.user.id, lastActivity: Date.now() });
-    state.meta = await api("/v1/admin/meta");
+    state.lastActivity = Date.now();
+    const { enabled } = await api("/v1/me/two-factor");
+    const setup = enabled ? null : await api("/v1/me/two-factor/setup", { method: "POST" });
     event.target.reset();
-    $("#login-error").textContent = "";
-    $("#who").textContent = result.user.firstName;
-    $("#role").textContent = label("role", result.user.role);
-    $("#login").hidden = true;
-    $("#app").hidden = false;
-    buildNav();
-    await open();
-  } catch (error) {
-    $("#login-error").textContent = error.message;
-  }
+    askCode(result.user, setup);
+  });
 });
+
+/** Second step: the 6-digit code, after setting up the phone the first time. */
+function askCode(user, setup) {
+  const code = el("input", {
+    name: "code",
+    required: true,
+    minlength: 6,
+    maxlength: 40,
+    autocomplete: "one-time-code",
+    inputmode: setup ? "numeric" : "text",
+  });
+  const form = el(
+    "form",
+    {
+      onsubmit: (event) => {
+        event.preventDefault();
+        void attempt(form, async () => {
+          const result = await api("/v1/me/two-factor/verify", { method: "POST", body: { code: code.value } });
+          startSession(result);
+          if (result.recoveryCodes) showRecovery(user, result.recoveryCodes);
+          else await enter(user);
+        }).then(() => code.select());
+      },
+    },
+    setup
+      ? [
+          el("h2", {}, "Protégez votre accès"),
+          el(
+            "ol",
+            {},
+            el(
+              "li",
+              {},
+              "Installez une app d'authentification sur votre téléphone : Google Authenticator, Microsoft Authenticator ou 2FAS.",
+            ),
+            el("li", {}, "Dans cette app, ajoutez un compte et scannez ce code."),
+            el("li", {}, "Écrivez ci-dessous le code à 6 chiffres affiché."),
+          ),
+          el("img", {
+            class: "qr",
+            alt: "Code à scanner avec votre app d'authentification",
+            src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(setup.qr)}`,
+          }),
+          el(
+            "details",
+            {},
+            el("summary", {}, "Je ne peux pas scanner"),
+            el("p", {}, "Saisissez cette clé dans l'app :"),
+            el("p", { class: "key" }, setup.key.match(/.{4}/g).join(" ")),
+          ),
+        ]
+      : [
+          el("h2", {}, "Code de sécurité"),
+          el(
+            "p",
+            { class: "muted" },
+            "Ouvrez l'app d'authentification de votre téléphone. Téléphone perdu ? Écrivez un de vos codes de secours.",
+          ),
+        ],
+    el("label", {}, "Code à 6 chiffres", code),
+    el("button", { type: "submit" }, "Continuer"),
+    el("button", { type: "button", class: "link", onclick: () => endSession("") }, "Revenir à la connexion"),
+  );
+  $("#login-form").hidden = true;
+  $("#second-factor").hidden = false;
+  $("#second-factor").replaceChildren(form);
+  code.focus();
+}
+
+/** Shown once: the only way in if the phone is lost. */
+function showRecovery(user, codes) {
+  const form = el(
+    "form",
+    {
+      onsubmit: (event) => {
+        event.preventDefault();
+        void attempt(form, () => enter(user));
+      },
+    },
+    el("h2", {}, "Vos codes de secours"),
+    el(
+      "p",
+      {},
+      "Notez-les sur papier et gardez-les en lieu sûr, loin de votre téléphone. Chacun marche une seule fois, si vous perdez votre téléphone. Ils ne seront plus jamais affichés.",
+    ),
+    el(
+      "ul",
+      { class: "codes" },
+      codes.map((value) => el("li", {}, value)),
+    ),
+    el(
+      "label",
+      { class: "check" },
+      el("input", { type: "checkbox", required: true }),
+      "J'ai noté mes codes de secours.",
+    ),
+    el("button", { type: "submit" }, "Entrer dans le tableau de bord"),
+  );
+  $("#second-factor").replaceChildren(form);
+}
+
+async function enter(user) {
+  Object.assign(state, { role: user.role, userId: user.id, lastActivity: Date.now() });
+  state.meta = await api("/v1/admin/meta");
+  $("#who").textContent = user.firstName;
+  $("#role").textContent = label("role", user.role);
+  $("#second-factor").replaceChildren();
+  $("#login").hidden = true;
+  $("#app").hidden = false;
+  buildNav();
+  await open();
+}
 
 $("#logout").addEventListener("click", async () => {
   if (state.refreshToken)

@@ -23,6 +23,7 @@ import {
   type NewsletterSender,
 } from "./newsletter";
 import { audit, HttpError } from "./services";
+import { resetTwoFactor } from "./two-factor";
 
 /** Contact details of the practice, shown in the app's settings. */
 const SETTINGS = {
@@ -164,7 +165,8 @@ export async function dashboardRoutes(
          (SELECT count(*) FROM announcements WHERE status = 'published' AND starts_on <= $1::date AND (ends_on IS NULL OR ends_on >= $1::date))::int AS announcements_visible,
          (SELECT count(*) FROM newsletters WHERE status = 'draft')::int AS newsletter_drafts,
          (SELECT count(*) FROM newsletters WHERE status = 'paused')::int AS newsletters_paused,
-         (SELECT count(*) FROM audit_log WHERE action = 'account.login_failed' AND created_at > now() - interval '1 day')::int AS failed_logins`,
+         (SELECT count(*) FROM audit_log WHERE action = 'account.login_failed' AND created_at > now() - interval '1 day')::int AS failed_logins,
+         (SELECT count(*) FROM audit_log WHERE action = 'account.two_factor_failed' AND created_at > now() - interval '1 day')::int AS refused_codes`,
       [today],
     );
     return { ...counts, subscribers: await countSubscribers(db), mailConfigured: Boolean(sender) };
@@ -368,7 +370,9 @@ export async function dashboardRoutes(
 
   app.get("/v1/admin/team", admin, async () => ({
     team: await db.query(
-      `SELECT id, email, first_name AS "firstName", role, created_at AS "createdAt" FROM users WHERE role <> 'patient' AND deleted_at IS NULL ORDER BY created_at`,
+      `SELECT id, email, first_name AS "firstName", role, created_at AS "createdAt",
+              EXISTS (SELECT 1 FROM two_factor f WHERE f.user_id = users.id AND f.enabled_at IS NOT NULL) AS protected
+       FROM users WHERE role <> 'patient' AND deleted_at IS NULL ORDER BY created_at`,
     ),
   }));
 
@@ -426,6 +430,12 @@ export async function dashboardRoutes(
       await tx.query("UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL", [id]);
       await audit(tx, actor, "admin.team.password", id);
     });
+    return { ok: true };
+  });
+
+  app.post("/v1/admin/team/:id/reset-two-factor", admin, async (request) => {
+    const actor = userOf(request).id;
+    await resetTwoFactor(db, await teammate(request, actor), actor);
     return { ok: true };
   });
 

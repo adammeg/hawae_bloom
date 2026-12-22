@@ -126,6 +126,38 @@ a {
   font-weight: 600;
 }
 
+.login label.check {
+  display: flex;
+  font-weight: 400;
+}
+.login button.link {
+  display: block;
+  margin-top: 12px;
+}
+.login ol {
+  padding-left: 20px;
+}
+.qr {
+  display: block;
+  width: 200px;
+  margin: 0 auto 12px;
+}
+.login details {
+  margin-bottom: 16px;
+}
+.key,
+.codes {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+.codes {
+  padding: 14px 14px 14px 34px;
+  background: var(--cream);
+  border-radius: 10px;
+}
+
 /* Layout */
 .shell {
   display: grid;

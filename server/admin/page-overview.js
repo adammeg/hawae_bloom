@@ -41,6 +41,14 @@ export async function overview(root) {
         "newsletter",
       ],
     [
+      // One or two are typing mistakes.
+      data.refused_codes >= 3 && data.refused_codes,
+      (n) =>
+        `${plural(n, "code de sécurité refusé", "codes de sécurité refusés")} en 24 h. Si ce n'est pas l'équipe, quelqu'un connaît un mot de passe : changez-le`,
+      can.admin() ? "audit" : null,
+      true,
+    ],
+    [
       data.failed_logins >= 20 && data.failed_logins,
       (n) => `${n} connexions échouées en 24 h`,
       can.admin() ? "audit" : null,
