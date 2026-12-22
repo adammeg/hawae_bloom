@@ -163,6 +163,7 @@ const symptomSchema = z.object({
   careContext: z.string().optional(),
   guidance: z.string().optional(),
   associatedSymptoms: z.array(z.string()).optional(),
+  associatedSeverities: z.array(z.number().min(0).max(10)).optional(),
   alertReasons: z.array(z.string()).optional(),
   alertLevel: z.enum(["none", "contact", "urgent"]),
 });

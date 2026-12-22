@@ -3,6 +3,23 @@ import { defineTexts } from "../core";
 /** Measurements screen and blood-pressure / glucose alerts (clinical texts: to be medically reviewed). */
 export const tMeasurements = defineTexts({
   fr: {
+    glucoseSection: "GLYCÉMIE",
+    glucoseVeryLow: "Glycémie très basse",
+    glucoseVeryLowText:
+      "{value} est une valeur dangereusement basse. Si vous pouvez avaler, prenez du sucre tout de suite et reprenez la mesure après 15 minutes. Si elle reste basse, ou en cas de confusion, somnolence ou malaise : appelez les urgences.",
+    glucoseVeryHigh: "Glycémie très élevée",
+    glucoseVeryHighPregnant:
+      "{value} pendant la grossesse nécessite un avis médical aujourd’hui, sans attendre le prochain rendez-vous. Contactez la maternité ou votre équipe de diabétologie. Vomissements, douleur au ventre, soif intense, respiration rapide ou bébé qui bouge moins : allez aux urgences.",
+    glucoseFastingPregnant:
+      "{value} à jeun est nettement au-dessus de l’objectif de la grossesse. Contactez votre équipe de suivi aujourd’hui ou demain pour un contrôle, sans attendre le prochain rendez-vous.",
+    glucoseVeryHighOther:
+      "{value} nécessite un avis médical immédiat, surtout avec soif intense, vomissements, douleur au ventre, respiration rapide ou somnolence.",
+    glucoseAbnormal: "Glycémie élevée",
+    glucoseAbnormalText:
+      "{value} est anormalement élevé à tout moment de la journée. Contactez votre médecin rapidement pour une prise de sang de contrôle. Soif intense, vomissements, douleur au ventre ou grande fatigue : consultez en urgence.",
+    glucoseFastingHigh: "Glycémie à jeun à contrôler",
+    glucoseFastingHighText:
+      "{value} à jeun est au-dessus de la normale (moins de 1,10 g/L). Seule une prise de sang au laboratoire permet de conclure : parlez-en à votre médecin, surtout si vous avez eu un diabète gestationnel ou préparez une grossesse.",
     fasting: "À jeun",
     after1h: "1 h après repas",
     after2h: "2 h après repas",
@@ -75,6 +92,23 @@ export const tMeasurements = defineTexts({
       "{value} dépasse l’objectif habituel de la grossesse pour ce moment de mesure. Signalez-le à votre équipe de suivi (diabète gestationnel).",
   },
   ar: {
+    glucoseSection: "السكر",
+    glucoseVeryLow: "سكر منخفض جدًا",
+    glucoseVeryLowText:
+      "{value} قيمة منخفضة بشكل خطير. إذا كنتِ قادرة على البلع، تناولي السكر فورًا وأعيدي القياس بعد 15 دقيقة. إذا بقي منخفضًا، أو مع تشوّش أو نعاس أو توعّك: اتصلي بالطوارئ.",
+    glucoseVeryHigh: "سكر مرتفع جدًا",
+    glucoseVeryHighPregnant:
+      "{value} أثناء الحمل يستدعي استشارة طبية اليوم دون انتظار الموعد القادم. اتصلي بقسم الولادة أو بفريق السكري. تقيّؤ، ألم في البطن، عطش شديد، تنفّس سريع أو حركة أقل للجنين: توجّهي إلى الطوارئ.",
+    glucoseFastingPregnant:
+      "{value} على الريق أعلى بوضوح من هدف الحمل. اتصلي بفريق المتابعة اليوم أو غدًا لإجراء فحص، دون انتظار الموعد القادم.",
+    glucoseVeryHighOther:
+      "{value} يستدعي استشارة طبية فورية، خاصة مع عطش شديد أو تقيّؤ أو ألم في البطن أو تنفّس سريع أو نعاس.",
+    glucoseAbnormal: "سكر مرتفع",
+    glucoseAbnormalText:
+      "{value} مرتفع بشكل غير طبيعي في أي وقت من اليوم. اتصلي بطبيبكِ سريعًا لإجراء تحليل دم. عطش شديد أو تقيّؤ أو ألم في البطن أو تعب كبير: استشيري بشكل عاجل.",
+    glucoseFastingHigh: "سكر على الريق يجب فحصه",
+    glucoseFastingHighText:
+      "{value} على الريق أعلى من الطبيعي (أقل من 1.10 غ/ل). تحليل الدم في المختبر وحده يؤكّد ذلك: تحدّثي مع طبيبكِ، خاصة إذا سبق لكِ سكري الحمل أو كنتِ تستعدّين لحمل.",
     fasting: "على الريق",
     after1h: "ساعة بعد الأكل",
     after2h: "ساعتان بعد الأكل",
@@ -141,6 +175,23 @@ export const tMeasurements = defineTexts({
     glucoseHighText: "{value} يتجاوز الهدف المعتاد أثناء الحمل لهذا التوقيت. أبلغي فريق المتابعة (سكري الحمل).",
   },
   en: {
+    glucoseSection: "GLUCOSE",
+    glucoseVeryLow: "Very low glucose",
+    glucoseVeryLowText:
+      "{value} is dangerously low. If you can swallow, take sugar right away and measure again after 15 minutes. If it stays low, or with confusion, drowsiness or feeling faint: call emergency services.",
+    glucoseVeryHigh: "Very high glucose",
+    glucoseVeryHighPregnant:
+      "{value} during pregnancy needs medical advice today, without waiting for your next visit. Contact the maternity unit or your diabetes team. Vomiting, belly pain, intense thirst, fast breathing or baby moving less: go to the emergency department.",
+    glucoseFastingPregnant:
+      "{value} fasting is well above the pregnancy target. Contact your care team today or tomorrow for a check, without waiting for your next visit.",
+    glucoseVeryHighOther:
+      "{value} needs immediate medical advice, especially with intense thirst, vomiting, belly pain, fast breathing or drowsiness.",
+    glucoseAbnormal: "High glucose",
+    glucoseAbnormalText:
+      "{value} is abnormally high at any time of day. Contact your doctor soon for a blood test. Intense thirst, vomiting, belly pain or great tiredness: seek urgent care.",
+    glucoseFastingHigh: "Fasting glucose to check",
+    glucoseFastingHighText:
+      "{value} fasting is above normal (less than 1.10 g/L). Only a laboratory blood test can confirm it: talk to your doctor, especially if you have had gestational diabetes or are planning a pregnancy.",
     fasting: "Fasting",
     after1h: "1 h after a meal",
     after2h: "2 h after a meal",
@@ -211,6 +262,22 @@ export const tMeasurements = defineTexts({
       "{value} is above the usual pregnancy target for this timing. Tell your care team (gestational diabetes).",
   },
   aeb: {
+    glucoseSection: "السكّر",
+    glucoseVeryLow: "السكّر طايح برشا",
+    glucoseVeryLowText:
+      "{value} قيمة طايحة وخطيرة. كان تنجّمي تبلع، خوذي السكّر طول وعاودي القيس بعد 15 دقيقة. كان قعد طايح، ولّا مع تخربيش، نعاس ولّا دوخة: عيّطي للطوارئ.",
+    glucoseVeryHigh: "السكّر طالع برشا",
+    glucoseVeryHighPregnant:
+      "{value} في الحمل لازمو رأي طبيب اليوم، من غير ما تستنّى الموعد الجاي. عيّطي للماترنيتي ولّا لفريق السكّر. ردّان، وجيعة كرش، عطش كبير، نفس سريع ولّا البيبي يتحرّك أقل: امشي للاستعجالي.",
+    glucoseFastingPregnant:
+      "{value} على الريق فوق هدف الحمل بالوضوح. عيّطي لفريق المتابعة اليوم ولّا غدوة باش يعملولك فحص، من غير ما تستنّى الموعد الجاي.",
+    glucoseVeryHighOther: "{value} لازمو رأي طبيب طول، خاصّة مع عطش كبير، ردّان، وجيعة كرش، نفس سريع ولّا نعاس.",
+    glucoseAbnormal: "السكّر طالع",
+    glucoseAbnormalText:
+      "{value} طالع وموش عادي في أي وقت من النهار. عيّطي للطبيب فيسع باش تعمل تحليل دم. عطش كبير، ردّان، وجيعة كرش ولّا تعب كبير: امشي للاستعجالي.",
+    glucoseFastingHigh: "السكّر على الريق لازمو يتثبّت",
+    glucoseFastingHighText:
+      "{value} على الريق فوق العادي (أقل من 1.10 غ/ل). كان تحليل الدم في المخبر يأكّد: احكي مع الطبيب متاعك، خاصّة كان جاك سكّري الحمل قبل ولّا تحضّر لحمل.",
     fasting: "على الريق",
     after1h: "ساعة بعد الماكلة",
     after2h: "ساعتين بعد الماكلة",

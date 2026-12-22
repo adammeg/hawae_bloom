@@ -6,11 +6,14 @@ import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
 import {
   careContextLabel,
   combinedSymptomAssessment,
+  symptomAlertLevel,
   symptomCategoryLabel,
+  symptomContext,
   symptomsForSettings,
   SYMPTOM_SOURCES,
   type SymptomCategory,
 } from "@/src/data/symptoms";
+import { associatedSymptomLabels } from "@/src/lib/symptom-entry";
 import { useCycle } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { usePreferences } from "@/src/state/preferences-context";
@@ -29,7 +32,9 @@ export default function SymptomsScreen() {
   const [category, setCategory] = useState<SymptomCategory | "Tous">("Tous");
   const [selectedId, setSelectedId] = useState(symptoms[0]?.id ?? "");
   const [associatedIds, setAssociatedIds] = useState<string[]>([]);
-  const [severity, setSeverity] = useState(3);
+  // One intensity per sign, asked for each of them: nothing is assumed.
+  const [severities, setSeverities] = useState<Record<string, number>>({});
+  const [showMissing, setShowMissing] = useState(false);
   const [duration, setDuration] = useState(DURATIONS[0]!);
   const [notes, setNotes] = useState("");
   const selected = symptoms.find((item) => item.id === selectedId) ?? symptoms[0]!;
@@ -38,7 +43,11 @@ export default function SymptomsScreen() {
     selected,
     ...symptoms.filter((item) => associatedIds.includes(item.id) && item.id !== selected.id),
   ];
-  const assessment = combinedSymptomAssessment(selectedSymptoms, severity);
+  const rated = selectedSymptoms.map((symptom) => ({ symptom, severity: severities[symptom.id] }));
+  const missing = rated.some((item) => item.severity === undefined);
+  const assessment = combinedSymptomAssessment(rated);
+  const guidance = (assessment.lead ?? selected).guidance;
+  const phase = symptomContext(settings);
   const previewLevel = assessment.level;
   const context = careContextLabel(settings);
 
@@ -57,38 +66,51 @@ export default function SymptomsScreen() {
     setAssociatedIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
   }
 
+  function alertUrgent() {
+    const destination =
+      phase === "pregnancy" || phase === "postpartum"
+        ? t("destMaternity")
+        : phase === "pma"
+          ? t("destPma")
+          : t("destMedical");
+    const reason = assessment.reasons[0];
+    Alert.alert(t("urgentTitle"), `${reason ? `${reason}\n\n` : ""}${t("urgentText", { destination })}`, [
+      { text: t("close"), style: "cancel" },
+      {
+        text: t("call", { number: emergency.medical }),
+        onPress: () => void Linking.openURL(`tel:${emergency.medical}`),
+      },
+    ]);
+  }
+
   function save() {
-    const { level, reasons } = combinedSymptomAssessment(selectedSymptoms, severity);
+    const { level, reasons } = assessment;
+    const severity = severities[selected.id];
+    if (missing || severity === undefined) {
+      // Never delay an emergency for a form that is not complete.
+      setShowMissing(true);
+      if (level === "urgent") alertUrgent();
+      return;
+    }
+    const associated = rated.slice(1);
     addSymptom({
       symptom: selected.label,
-      associatedSymptoms: selectedSymptoms.slice(1).map((item) => item.label),
+      associatedSymptoms: associated.map((item) => item.symptom.label),
+      associatedSeverities: associated.map((item) => item.severity!),
       alertReasons: reasons,
       severity,
       duration,
       notes: notes.trim(),
       careContext: context,
-      guidance: selected.guidance,
+      guidance,
       alertLevel: level,
     });
     setNotes("");
     setAssociatedIds([]);
-    if (level === "urgent") {
-      const destination =
-        settings.careMode === "pregnancy"
-          ? t("destMaternity")
-          : settings.careMode === "pma"
-            ? t("destPma")
-            : t("destMedical");
-      Alert.alert(t("urgentTitle"), `${reasons[0] ? `${reasons[0]}\n\n` : ""}${t("urgentText", { destination })}`, [
-        { text: t("close"), style: "cancel" },
-        {
-          text: t("call", { number: emergency.medical }),
-          onPress: () => void Linking.openURL(`tel:${emergency.medical}`),
-        },
-      ]);
-    } else if (level === "contact") {
-      Alert.alert(t("contactTitle"), t("contactText"));
-    }
+    setSeverities({});
+    setShowMissing(false);
+    if (level === "urgent") alertUrgent();
+    else if (level === "contact") Alert.alert(t("contactTitle"), t("contactText"));
   }
 
   return (
@@ -111,7 +133,7 @@ export default function SymptomsScreen() {
             <View style={styles.contextIcon}>
               <Ionicons
                 name={
-                  settings.careMode === "pregnancy"
+                  phase === "pregnancy" || phase === "postpartum"
                     ? "heart-outline"
                     : settings.careMode === "pma"
                       ? "flask-outline"
@@ -129,9 +151,11 @@ export default function SymptomsScreen() {
                   ? settings.pregnancyLastPeriodStart
                     ? t("contextTrimester", { trimester: settings.pregnancyTrimester })
                     : t("contextUndated")
-                  : settings.careMode === "pma"
-                    ? t("contextPma")
-                    : t("contextCycle")}
+                  : phase === "postpartum"
+                    ? t("contextPostpartum")
+                    : phase === "pma"
+                      ? t("contextPma")
+                      : t("contextCycle")}
               </Text>
             </View>
           </View>
@@ -226,7 +250,7 @@ export default function SymptomsScreen() {
                       ? t("levelContact")
                       : t("levelNone")}
                 </Text>
-                <Text style={styles.guidanceText}>{selected.guidance}</Text>
+                <Text style={styles.guidanceText}>{guidance}</Text>
                 {assessment.reasons.map((reason) => (
                   <Text key={reason} style={styles.reasonText}>
                     • {reason}
@@ -235,28 +259,46 @@ export default function SymptomsScreen() {
               </View>
             </View>
 
-            <View style={styles.severityHeader}>
-              <Text style={styles.label}>{t("intensity")}</Text>
-              <Text style={styles.severityValue}>{severity}/10</Text>
-            </View>
-            <View style={styles.scale}>
-              {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t("intensityLabel", { value })}
-                  accessibilityState={{ selected: value === severity }}
-                  key={value}
-                  onPress={() => setSeverity(value)}
-                  style={[
-                    styles.scaleItem,
-                    value <= severity && styles.scaleItemActive,
-                    previewLevel === "urgent" && value <= severity && styles.scaleItemDanger,
-                  ]}
-                >
-                  <Text style={[styles.scaleText, value <= severity && styles.scaleTextActive]}>{value}</Text>
-                </Pressable>
-              ))}
-            </View>
+            <Text style={[styles.label, styles.intensityLabel]}>{t("intensityEach")}</Text>
+            {rated.map(({ symptom, severity }) => {
+              const urgent = severity !== undefined && symptomAlertLevel(symptom, severity) === "urgent";
+              return (
+                <View key={symptom.id}>
+                  <View style={styles.severityHeader}>
+                    <Text style={styles.severityName}>{symptom.label}</Text>
+                    <Text style={[styles.severityValue, severity === undefined && styles.severityMissing]}>
+                      {severity === undefined ? t("intensityMissing") : `${severity}/10`}
+                    </Text>
+                  </View>
+                  <View style={styles.scale}>
+                    {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => {
+                      const filled = severity !== undefined && value <= severity;
+                      return (
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`${symptom.label} · ${t("intensityLabel", { value })}`}
+                          accessibilityState={{ selected: value === severity }}
+                          key={value}
+                          onPress={() => setSeverities((current) => ({ ...current, [symptom.id]: value }))}
+                          style={[
+                            styles.scaleItem,
+                            filled && styles.scaleItemActive,
+                            urgent && filled && styles.scaleItemDanger,
+                          ]}
+                        >
+                          <Text style={[styles.scaleText, filled && styles.scaleTextActive]}>{value}</Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              );
+            })}
+            {showMissing && missing ? (
+              <Text accessibilityRole="alert" style={styles.missingText}>
+                {t("intensityMissingText")}
+              </Text>
+            ) : null}
 
             <Text style={[styles.label, styles.durationLabel]}>{t("since")}</Text>
             <View style={styles.durationRow}>
@@ -345,7 +387,7 @@ export default function SymptomsScreen() {
                     </Text>
                     {entry.associatedSymptoms?.length ? (
                       <Text style={styles.entryAssociated}>
-                        {t("associatedWith", { list: entry.associatedSymptoms.join(", ") })}
+                        {t("associatedWith", { list: associatedSymptomLabels(entry).join(", ") })}
                       </Text>
                     ) : null}
                     {entry.careContext ? <Text style={styles.entryContext}>{entry.careContext}</Text> : null}
@@ -361,7 +403,7 @@ export default function SymptomsScreen() {
           <Text style={styles.sectionLabel}>{t("sources")}</Text>
           <Card style={styles.sourcesCard}>
             <Text style={styles.sourcesIntro}>{t("sourcesIntro")}</Text>
-            {SYMPTOM_SOURCES[settings.careMode].map((source, index) => (
+            {SYMPTOM_SOURCES[phase].map((source, index) => (
               <View key={source.url}>
                 {index ? <View style={styles.sourceDivider} /> : null}
                 <Pressable
@@ -427,6 +469,7 @@ const styles = StyleSheet.create({
   symptomLabel: { marginTop: 17 },
   chips: { marginTop: 9, flexDirection: "row", flexWrap: "wrap", gap: 7 },
   chip: {
+    maxWidth: "100%",
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 999,
@@ -451,7 +494,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   associatedChipActive: { backgroundColor: colors.teal, borderColor: colors.teal },
-  associatedText: { color: colors.teal, fontSize: 12, fontWeight: "800" },
+  associatedText: { flexShrink: 1, color: colors.teal, fontSize: 12, fontWeight: "800" },
   associatedTextActive: { color: colors.paper },
   guidance: {
     marginTop: 14,
@@ -469,7 +512,11 @@ const styles = StyleSheet.create({
   guidanceLevelUrgent: { color: colors.danger },
   guidanceText: { marginTop: 4, color: colors.inkSoft, fontSize: 12, lineHeight: 17 },
   reasonText: { marginTop: 5, color: colors.ink, fontSize: 12, lineHeight: 17, fontWeight: "800" },
-  severityHeader: { marginTop: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  intensityLabel: { marginTop: 20 },
+  severityName: { flex: 1, marginEnd: 10, color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: "800" },
+  severityMissing: { color: colors.muted },
+  missingText: { marginTop: 10, color: colors.danger, fontSize: 13, lineHeight: 18, fontWeight: "700" },
+  severityHeader: { marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   severityValue: { color: colors.roseDeep, fontSize: 13, fontWeight: "900" },
   scale: { marginTop: 9, flexDirection: "row", gap: 3 },
   scaleItem: {

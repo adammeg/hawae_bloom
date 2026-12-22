@@ -124,14 +124,13 @@ export default function MeasurementsScreen() {
         parsed.diastolic < 30 ||
         parsed.diastolic > 160 ||
         parsed.systolic <= parsed.diastolic);
-    const visibleSpecificValues = isPregnancy
-      ? [parsed.glucoseMgDl]
-      : showHormones
-        ? HORMONES.map((hormone) => parsed[hormone.key])
-        : [];
-    const hasAnyValue = [parsed.weightKg, parsed.systolic, parsed.diastolic, ...visibleSpecificValues].some(
-      (value) => value !== undefined,
-    );
+    const hasAnyValue = [
+      parsed.weightKg,
+      parsed.systolic,
+      parsed.diastolic,
+      parsed.glucoseMgDl,
+      ...(showHormones ? HORMONES.map((hormone) => parsed[hormone.key]) : []),
+    ].some((value) => value !== undefined);
     const invalidGeneral =
       parsed.weightKg !== undefined &&
       (!Number.isFinite(parsed.weightKg) || parsed.weightKg < 30 || parsed.weightKg > 250);
@@ -152,8 +151,8 @@ export default function MeasurementsScreen() {
       weightKg: parsed.weightKg,
       systolic: parsed.systolic,
       diastolic: parsed.diastolic,
-      glucoseMgDl: isPregnancy ? parsed.glucoseMgDl : undefined,
-      glucoseTiming: isPregnancy && parsed.glucoseMgDl !== undefined ? glucoseTiming : undefined,
+      glucoseMgDl: parsed.glucoseMgDl,
+      glucoseTiming: parsed.glucoseMgDl !== undefined ? glucoseTiming : undefined,
       lhMiUml: showHormones ? parsed.lhMiUml : undefined,
       fshMiUml: showHormones ? parsed.fshMiUml : undefined,
       progesteroneNgMl: showHormones ? parsed.progesteroneNgMl : undefined,
@@ -227,47 +226,43 @@ export default function MeasurementsScreen() {
               />
             </View>
 
-            {isPregnancy ? (
-              <>
-                <Text style={styles.groupTitle}>{t("glucosePregnancy")}</Text>
-                <MeasureInput
-                  label={t("capillaryGlucose")}
-                  unit={glucoseUnit}
-                  value={values.glucoseMgDl}
-                  onChange={setField("glucoseMgDl")}
-                />
-                <Text style={styles.contextLabel}>{t("unitHint")}</Text>
-                <View style={styles.chips}>
-                  {GLUCOSE_UNITS.map((unit) => (
-                    <Pressable
-                      key={unit}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: glucoseUnit === unit }}
-                      onPress={() => setGlucoseUnit(unit)}
-                      style={[styles.chip, glucoseUnit === unit && styles.chipActive]}
-                    >
-                      <Text style={[styles.chipText, glucoseUnit === unit && styles.chipTextActive]}>{unit}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-                <Text style={styles.contextLabel}>{t("sampleContext")}</Text>
-                <View style={styles.chips}>
-                  {GLUCOSE_TIMINGS.map((timing) => (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: Boolean(glucoseTiming === timing.value) }}
-                      key={timing.value}
-                      onPress={() => setGlucoseTiming(timing.value)}
-                      style={[styles.chip, glucoseTiming === timing.value && styles.chipActive]}
-                    >
-                      <Text style={[styles.chipText, glucoseTiming === timing.value && styles.chipTextActive]}>
-                        {timing.label}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </>
-            ) : null}
+            <Text style={styles.groupTitle}>{isPregnancy ? t("glucosePregnancy") : t("glucoseSection")}</Text>
+            <MeasureInput
+              label={t("capillaryGlucose")}
+              unit={glucoseUnit}
+              value={values.glucoseMgDl}
+              onChange={setField("glucoseMgDl")}
+            />
+            <Text style={styles.contextLabel}>{t("unitHint")}</Text>
+            <View style={styles.chips}>
+              {GLUCOSE_UNITS.map((unit) => (
+                <Pressable
+                  key={unit}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: glucoseUnit === unit }}
+                  onPress={() => setGlucoseUnit(unit)}
+                  style={[styles.chip, glucoseUnit === unit && styles.chipActive]}
+                >
+                  <Text style={[styles.chipText, glucoseUnit === unit && styles.chipTextActive]}>{unit}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={styles.contextLabel}>{t("sampleContext")}</Text>
+            <View style={styles.chips}>
+              {GLUCOSE_TIMINGS.map((timing) => (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: Boolean(glucoseTiming === timing.value) }}
+                  key={timing.value}
+                  onPress={() => setGlucoseTiming(timing.value)}
+                  style={[styles.chip, glucoseTiming === timing.value && styles.chipActive]}
+                >
+                  <Text style={[styles.chipText, glucoseTiming === timing.value && styles.chipTextActive]}>
+                    {timing.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
 
             {showHormones ? (
               <>
@@ -341,9 +336,9 @@ export default function MeasurementsScreen() {
             <Text style={styles.chartHint}>{t("bpHint")}</Text>
           </Card>
 
-          {isPregnancy ? (
+          {isPregnancy || data.measurements.some((item) => item.glucoseMgDl !== undefined) ? (
             <>
-              <Text style={styles.sectionLabel}>{t("glucosePregnancy")}</Text>
+              <Text style={styles.sectionLabel}>{isPregnancy ? t("glucosePregnancy") : t("glucoseSection")}</Text>
               <Card>
                 <GlucoseChart measurements={data.measurements} />
               </Card>

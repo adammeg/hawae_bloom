@@ -37,6 +37,8 @@ export type SymptomEntry = {
   careContext?: string;
   guidance?: string;
   associatedSymptoms?: string[];
+  /** Intensity of each associated symptom, in the same order (absent in older entries). */
+  associatedSeverities?: number[];
   alertReasons?: string[];
   alertLevel: "none" | "contact" | "urgent";
 };

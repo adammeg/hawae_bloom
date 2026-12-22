@@ -68,6 +68,39 @@ describe("glucose alerts", () => {
     expect(levels({ glucoseMgDl: 62 }, cycle)).toEqual(["contact"]);
   });
 
+  it("is urgent below 0.54 g/L in any mode", () => {
+    expect(levels({ glucoseMgDl: 53 }, pregnancy)).toEqual(["urgent"]);
+    expect(levels({ glucoseMgDl: 53 }, cycle)).toEqual(["urgent"]);
+    expect(levels({ glucoseMgDl: 54 }, cycle)).toEqual(["contact"]);
+    expect(levels({ glucoseMgDl: 70, glucoseTiming: "fasting" }, cycle)).toEqual([]);
+  });
+
+  it("is urgent from 2.00 g/L in pregnancy, whatever the moment and the unit", () => {
+    for (const glucoseTiming of ["fasting", "1h", "2h", "other"] as const) {
+      expect(levels({ glucoseMgDl: 199, glucoseTiming }, pregnancy)).toEqual(["contact"]);
+      expect(levels({ glucoseMgDl: 200, glucoseTiming }, pregnancy)).toEqual(["urgent"]);
+    }
+    expect(levels({ glucoseMgDl: glucoseToMgDl(11.1, "mmol/L") }, pregnancy)).toEqual(["urgent"]);
+  });
+
+  it("asks for a quick check for a fasting value from 1.26 g/L in pregnancy", () => {
+    const message = (glucoseMgDl: number) =>
+      assessMeasurement({ glucoseMgDl, glucoseTiming: "fasting" }, pregnancy)[0]!.message;
+    expect(message(126)).toContain("aujourd’hui ou demain");
+    expect(message(125)).not.toContain("aujourd’hui ou demain");
+  });
+
+  it("flags high values outside pregnancy: fasting from 1.10, any time from 2.00, urgent from 3.00 g/L", () => {
+    for (const careMode of ["cycle", "pma"] as const) {
+      expect(levels({ glucoseMgDl: 109, glucoseTiming: "fasting" }, { careMode })).toEqual([]);
+      expect(levels({ glucoseMgDl: 110, glucoseTiming: "fasting" }, { careMode })).toEqual(["contact"]);
+      expect(levels({ glucoseMgDl: 199, glucoseTiming: "1h" }, { careMode })).toEqual([]);
+      expect(levels({ glucoseMgDl: 200, glucoseTiming: "2h" }, { careMode })).toEqual(["contact"]);
+      expect(levels({ glucoseMgDl: 299 }, { careMode })).toEqual(["contact"]);
+      expect(levels({ glucoseMgDl: 300, glucoseTiming: "fasting" }, { careMode })).toEqual(["urgent"]);
+    }
+  });
+
   it("can raise both a pressure and a glucose alert", () => {
     expect(levels({ systolic: 162, diastolic: 105, glucoseMgDl: 98, glucoseTiming: "fasting" }, pregnancy)).toEqual([
       "urgent",

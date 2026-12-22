@@ -13,7 +13,8 @@ const byId = (id: string): SymptomDefinition => {
   if (!symptom) throw new Error(`Unknown symptom ${id}`);
   return symptom;
 };
-const assess = (ids: string[], severity = 3) => combinedSymptomAssessment(ids.map(byId), severity).level;
+const assess = (ids: string[], severity = 3) =>
+  combinedSymptomAssessment(ids.map((id) => ({ symptom: byId(id), severity }))).level;
 
 const settings = (patch: Partial<CycleSettings>): CycleSettings => ({
   ...defaultCycleSettings(new Date(2026, 0, 1, 12)),
@@ -61,6 +62,48 @@ describe("combined triage", () => {
     expect(assess(["pma-swelling", "pma-vomiting"], 3)).toBe("urgent");
   });
 
+  it("counts every sign with its own intensity, not only the first one", () => {
+    const rated = (second?: number) =>
+      combinedSymptomAssessment([
+        { symptom: byId("fatigue"), severity: 2 },
+        { symptom: byId("cycle-pelvic"), severity: second },
+      ]);
+    expect(rated(10).level).toBe("urgent");
+    expect(rated(10).lead?.id).toBe("cycle-pelvic");
+    expect(rated(6).level).toBe("contact");
+    expect(rated(3).level).toBe("none");
+    // Not rated yet: only the sign's own level counts.
+    expect(rated(undefined).level).toBe("none");
+    expect(combinedSymptomAssessment([{ symptom: byId("chest-pain") }]).level).toBe("urgent");
+  });
+
+  it("treats a sudden abdominal pain in the 2nd and 3rd trimesters as an emergency, even when rated low", () => {
+    expect(assess(["preg-sudden-pain"], 1)).toBe("urgent");
+    expect(assess(["preg-ligament"], 7)).toBe("contact");
+    expect(assess(["preg-ligament"], 8)).toBe("urgent");
+  });
+
+  it("recognises the emergencies of the weeks after a birth, even when rated low", () => {
+    for (const id of [
+      "pp-bleeding",
+      "pp-fever",
+      "pp-headache",
+      "pp-vision",
+      "pp-rib-pain",
+      "pp-edema",
+      "pp-breathlessness",
+      "pp-retention",
+      "pp-self-harm",
+      "pp-confusion",
+      "chest-pain",
+      "calf",
+    ])
+      expect(assess([id], 1)).toBe("urgent");
+    expect(assess(["pp-mood"], 5)).toBe("contact");
+    expect(assess(["pp-mood"], 9)).toBe("urgent");
+    expect(assess(["pp-lochia", "dizziness"], 1)).toBe("urgent");
+  });
+
   it("stays quiet for a mild isolated symptom", () => {
     expect(assess(["fatigue"], 3)).toBe("none");
   });
@@ -82,6 +125,27 @@ describe("symptomsForSettings", () => {
     const undated = ids({ careMode: "pregnancy", pregnancyLastPeriodStart: null });
     expect(undated).toContain("preg-t1-bleeding");
     expect(undated).toContain("preg-movements");
+  });
+
+  it("offers the sudden abdominal pain in the 2nd and 3rd trimesters", () => {
+    for (const pregnancyTrimester of [2, 3] as const)
+      expect(ids({ careMode: "pregnancy", pregnancyLastPeriodStart: "2026-01-01", pregnancyTrimester })).toContain(
+        "preg-sudden-pain",
+      );
+  });
+
+  it("replaces the cycle list by the postpartum list for 6 weeks after a birth", () => {
+    const today = new Date(2026, 11, 22, 9);
+    const at = (patch: Partial<CycleSettings>) => symptomsForSettings(settings(patch), today).map((item) => item.id);
+    const recent = at({ careMode: "cycle", deliveredAt: "2026-11-10" });
+    expect(recent).toEqual(
+      expect.arrayContaining(["pp-headache", "pp-bleeding", "pp-self-harm", "chest-pain", "calf"]),
+    );
+    expect(recent.filter((id) => id.startsWith("cycle-") || ["headache", "fever"].includes(id))).toEqual([]);
+    expect(at({ careMode: "cycle", deliveredAt: "2026-11-09" })).toContain("cycle-pelvic");
+    expect(at({ careMode: "cycle", deliveredAt: null }).some((id) => id.startsWith("pp-"))).toBe(false);
+    // A new pregnancy takes precedence.
+    expect(at({ careMode: "pregnancy", deliveredAt: "2026-11-10" })).toContain("preg-movements");
   });
 
   it("offers urinary symptoms during pregnancy", () => {

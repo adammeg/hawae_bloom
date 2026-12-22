@@ -134,6 +134,78 @@ export const SYMPTOM_TEXTS: Record<OtherLanguage, Record<string, Entry>> = {
       "الجنين يتحرّك أقل أو بشكل مختلف",
       "اتصلي فورًا بقسم الولادة ولا تنتظري الغد. لا تعتمدي على جهاز دوبلر منزلي.",
     ],
+    "preg-sudden-pain": [
+      "ألم مفاجئ في البطن أو بطن متصلّب باستمرار",
+      "توجّهي فورًا إلى قسم الولادة حتى دون نزيف: الألم المفاجئ والمستمر مع بطن يبقى متصلّبًا قد يدلّ على انفصال المشيمة.",
+    ],
+    "pp-bleeding": [
+      "نزيف غزير (فوطة ممتلئة خلال ساعة أو أقل، تجلّطات كبيرة)",
+      "قد يحدث نزيف خطير حتى 6 أسابيع بعد الولادة. اتصلي بالطوارئ، خاصة مع دوار أو شحوب أو تسارع في القلب.",
+    ],
+    "pp-lochia": [
+      "إفرازات كريهة الرائحة أو نزيف يزداد من جديد",
+      "تقلّ الإفرازات عادةً مع مرور الأسابيع. الرائحة الكريهة أو عودة النزيف أو ألم أسفل البطن تستدعي البحث عن التهاب أو بقايا في الرحم.",
+    ],
+    "pp-fever": [
+      "حمّى ≥ 38 °م أو قشعريرة",
+      "بعد الولادة، يجب تقييم الحمّى في اليوم نفسه: قد يكون هناك التهاب في الرحم أو الجرح أو الثدي أو البول، وقد تسوء الحالة بسرعة.",
+    ],
+    "pp-headache": [
+      "صداع شديد أو مستمر",
+      "قد يظهر تسمّم الحمل بعد الولادة حتى لو كان الضغط طبيعيًا من قبل. قيسي ضغطكِ إن أمكن. بعد الإبيدورال، أبلغي عن ألم يزداد عند الوقوف.",
+    ],
+    "pp-vision": [
+      "رؤية مشوّشة أو نقاط مضيئة",
+      "اتصلي فورًا بقسم الولادة أو بالطوارئ: قد ترتبط هذه العلامة بتسمّم الحمل بعد الولادة.",
+    ],
+    "pp-rib-pain": [
+      "ألم قوي تحت الأضلاع أو في أعلى المعدة",
+      "قد يكون هذا الألم علامة على تسمّم الحمل بعد الولادة ويستدعي استشارة فورية.",
+    ],
+    "pp-edema": [
+      "انتفاخ مفاجئ في الوجه أو اليدين",
+      "انتفاخ الساقين شائع في الأيام الأولى. أما الانتفاخ المفاجئ في الوجه أو اليدين فيجب تقييمه فورًا مع قياس الضغط.",
+    ],
+    "pp-breathlessness": [
+      "ضيق تنفّس غير معتاد",
+      "يزداد خطر الجلطة في الرئتين بعد الولادة، خاصة بعد القيصرية. اطلبي مساعدة عاجلة.",
+    ],
+    "pp-abdominal-pain": [
+      "ألم أسفل البطن",
+      "التقلّصات القصيرة، خاصة أثناء الرضاعة، شائعة في الأيام الأولى. الألم القوي أو المستمر أو المتزايد يجب تقييمه.",
+    ],
+    "pp-wound": [
+      "جرح (قيصرية أو عجان) أحمر أو يفرز أو ينفتح أو يزداد ألمه",
+      "أري الجرح لقابلتكِ أو طبيبكِ دون انتظار الموعد القادم. مع حمّى أو ألم قوي، استشيري بشكل عاجل.",
+    ],
+    "pp-breast": [
+      "ثدي أحمر أو ساخن أو مؤلم جدًا",
+      "اتصلي بقابلتكِ أو طبيبكِ خلال اليوم إذا استمرّ ذلك. مع حمّى أو كتلة مؤلمة، يجب البحث عن التهاب أو خرّاج.",
+    ],
+    "pp-urinary": [
+      "حرقة عند التبوّل",
+      "التهاب البول شائع بعد الولادة، خاصة بعد القسطرة. حمّى أو قشعريرة أو ألم في الظهر: استشيري بشكل عاجل.",
+    ],
+    "pp-retention": [
+      "عدم القدرة على التبوّل",
+      "عدم التمكّن من التبوّل لعدة ساعات بعد الولادة أو نزع القسطرة يستدعي استشارة فورية لحماية المثانة.",
+    ],
+    "pp-leaks": [
+      "تسرّب البول أو الغازات أو البراز",
+      "هذا شائع وله علاج. تحدّثي عنه في زيارة ما بعد الولادة. تسرّب البراز أو فقدان الإحساس يجب الإبلاغ عنه دون انتظار هذه الزيارة.",
+    ],
+    "pp-mood": [
+      "حزن أو بكاء أو قلق",
+      "تزول «كآبة ما بعد الولادة» العابرة خلال أيام. إذا استمرّ ذلك أكثر من أسبوعين أو منعكِ من النوم أو الأكل أو الاهتمام بنفسكِ، تحدّثي عنه: اكتئاب ما بعد الولادة له علاج جيد.",
+    ],
+    "pp-self-harm": [
+      "أفكار لإيذاء نفسي أو إيذاء طفلي",
+      "لستِ وحدكِ، ولهذا علاج. اتصلي بالطوارئ الآن واطلبي من شخص تثقين به البقاء معكِ ومع الطفل.",
+    ],
+    "pp-confusion": [
+      "تشوّش أو هيجان شديد أو سماع أصوات أو أفكار غريبة",
+      "هذه العلامات قد تبدأ فجأة في الأسابيع الأولى وتستدعي مساعدة طبية فورية. لا تبقي وحدكِ مع الطفل.",
+    ],
   },
   en: {
     fatigue: ["Unusual tiredness", "Note when it started, how it affects your activities and any other symptoms."],
@@ -296,6 +368,78 @@ export const SYMPTOM_TEXTS: Record<OtherLanguage, Record<string, Entry>> = {
       "Baby moving less or differently",
       "Contact the maternity unit immediately and do not wait until tomorrow. Do not rely on a home Doppler.",
     ],
+    "preg-sudden-pain": [
+      "Sudden belly pain or a belly that stays hard",
+      "Go to the maternity unit immediately, even without bleeding: sudden constant pain with a belly that stays hard can be a sign of placental abruption.",
+    ],
+    "pp-bleeding": [
+      "Heavy bleeding (a pad filled in 1 hour or less, large clots)",
+      "Serious bleeding can occur up to 6 weeks after birth. Call emergency services, especially with dizziness, paleness or a racing heart.",
+    ],
+    "pp-lochia": [
+      "Foul-smelling discharge or bleeding that increases again",
+      "Bleeding normally decreases over the weeks. A bad smell, bleeding that starts again or lower belly pain should be checked for infection or retained tissue.",
+    ],
+    "pp-fever": [
+      "Fever ≥ 38 °C or chills",
+      "After a birth, a fever must be assessed the same day: the womb, wound, breast or urine may be infected, and things can get worse quickly.",
+    ],
+    "pp-headache": [
+      "Severe or persistent headache",
+      "Pre-eclampsia can appear after birth, even if your blood pressure was normal before. Measure your blood pressure if you can. After an epidural, report a headache that is worse when standing.",
+    ],
+    "pp-vision": [
+      "Blurred vision, spots of light",
+      "Contact the maternity unit or emergency services immediately: this sign can be linked to postpartum pre-eclampsia.",
+    ],
+    "pp-rib-pain": [
+      "Strong pain under the ribs or in the pit of the stomach",
+      "This pain can be a sign of pre-eclampsia after birth and needs immediate advice.",
+    ],
+    "pp-edema": [
+      "Sudden swelling of the face or hands",
+      "Swollen legs are common in the first days. Sudden swelling of the face or hands must be assessed immediately, including blood pressure.",
+    ],
+    "pp-breathlessness": [
+      "Unusual breathlessness",
+      "The risk of a clot in the lungs is higher after a birth, especially after a caesarean. Get urgent help.",
+    ],
+    "pp-abdominal-pain": [
+      "Lower belly pain",
+      "Brief cramps, especially while breastfeeding, are common in the first days. Pain that is strong, constant or increasing must be assessed.",
+    ],
+    "pp-wound": [
+      "Wound (caesarean, perineum) that is red, oozing, opening or more painful",
+      "Show the wound to your midwife or doctor without waiting for the next visit. With fever or strong pain, seek urgent care.",
+    ],
+    "pp-breast": [
+      "Red, hot or very painful breast",
+      "Contact your midwife or doctor the same day if it persists. With fever or a painful lump, an infection or abscess must be looked for.",
+    ],
+    "pp-urinary": [
+      "Burning when passing urine",
+      "A urine infection is common after a birth, especially after a catheter. Fever, chills or back pain: seek urgent care.",
+    ],
+    "pp-retention": [
+      "Unable to pass urine",
+      "Not being able to pass urine for several hours after the birth or after a catheter is removed needs immediate advice to protect the bladder.",
+    ],
+    "pp-leaks": [
+      "Leaking urine, wind or stool",
+      "This is common and can be treated. Mention it at your postnatal visit. Leaking stool, or loss of feeling, should be reported without waiting for that visit.",
+    ],
+    "pp-mood": [
+      "Sadness, crying or anxiety",
+      "The “baby blues” pass within a few days. If this lasts more than two weeks, or stops you sleeping, eating or looking after yourself, talk about it: postnatal depression responds well to treatment.",
+    ],
+    "pp-self-harm": [
+      "Thoughts of harming myself or my baby",
+      "You are not alone and this can be treated. Call emergency services now and ask someone you trust to stay with you and the baby.",
+    ],
+    "pp-confusion": [
+      "Confusion, extreme agitation, hearing voices or strange ideas",
+      "These signs can start suddenly in the first weeks and need immediate medical help. Do not stay alone with the baby.",
+    ],
   },
   aeb: {
     fatigue: ["تعب موش عادي", "اكتبي وقتاش بدا، كيفاش أثّر على نهارك والأعراض الأخرى."],
@@ -409,6 +553,78 @@ export const SYMPTOM_TEXTS: Record<OtherLanguage, Record<string, Entry>> = {
     "preg-movements": [
       "البيبي يتحرّك أقل ولّا موش كيف العادة",
       "عيّطي طول للماترنيتي وما تستنّاش لغدوة. ما تعتمديش على دوبلر الدار.",
+    ],
+    "preg-sudden-pain": [
+      "وجيعة مفاجئة في الكرش ولّا كرش يابسة ديما",
+      "امشي طول للماترنيتي حتى من غير دم: وجيعة مفاجئة وما توقفش مع كرش تقعد يابسة تنجّم تكون انفصال المشيمة.",
+    ],
+    "pp-bleeding": [
+      "دم برشا (حفّاظة تتعبّى في ساعة ولّا أقل، كتل كبار)",
+      "النزيف الخطير ينجّم يجي حتى 6 جمعات بعد الولادة. عيّطي للطوارئ، خاصّة مع دوخة، صفورة ولّا قلب يدقّ بالزربة.",
+    ],
+    "pp-lochia": [
+      "إفرازات ريحتها خايبة ولّا دم رجع يزيد",
+      "عادةً الدم ينقص مع الجمعات. ريحة خايبة، دم رجع ولّا وجيعة تحت الكرش لازم نشوفو كان فمّا التهاب ولّا بقايا في الرحم.",
+    ],
+    "pp-fever": [
+      "سخانة ≥ 38 °م ولّا رعشة",
+      "بعد الولادة، السخانة لازمها فحص في نفس النهار: ينجّم يكون التهاب في الرحم، الجرح، الصدر ولّا البول، والحالة تنجّم تتعكّر فيسع.",
+    ],
+    "pp-headache": [
+      "وجيعة راس قويّة ولّا ما تحبّش تتنحّى",
+      "تسمّم الحمل ينجّم يجي بعد الولادة حتى كان الضغط كان عادي قبل. قيسي الضغط كان تنجّمي. بعد البيريدورال، قولي كان الوجيعة تزيد وقت توقفي.",
+    ],
+    "pp-vision": [
+      "شوف مضبّب، نقاط تضوي",
+      "عيّطي طول للماترنيتي ولّا للطوارئ: العلامة هذي تنجّم تكون مربوطة بتسمّم الحمل بعد الولادة.",
+    ],
+    "pp-rib-pain": [
+      "وجيعة قويّة تحت الضلوع ولّا في فمّ المعدة",
+      "الوجيعة هذي تنجّم تكون علامة تسمّم الحمل بعد الولادة ولازمها رأي طول.",
+    ],
+    "pp-edema": [
+      "نفخة مفاجئة في الوجه ولّا اليدين",
+      "الساقين المنفوخين حاجة عادية في الأيّامات الأولى. أمّا نفخة مفاجئة في الوجه ولّا اليدين لازمها فحص طول مع قيس الضغط.",
+    ],
+    "pp-breathlessness": [
+      "نفس مقطوع موش عادي",
+      "خطر الجلطة في الرية يزيد بعد الولادة، خاصّة بعد القيصرية. اطلبي مساعدة طول.",
+    ],
+    "pp-abdominal-pain": [
+      "وجيعة تحت الكرش",
+      "تقلّصات قصيرة، خاصّة وقت الرضاعة، حاجة عادية في الأيّامات الأولى. وجيعة قويّة، ما توقفش ولّا تزيد لازمها فحص.",
+    ],
+    "pp-wound": [
+      "الجرح (قيصرية ولّا العجان) أحمر، يسيل، تحلّ ولّا يوجع أكثر",
+      "ورّي الجرح للقابلة ولّا الطبيب من غير ما تستنّى الموعد الجاي. مع سخانة ولّا وجيعة قويّة، امشي للاستعجالي.",
+    ],
+    "pp-breast": [
+      "الصدر أحمر، سخون ولّا يوجع برشا",
+      "عيّطي للقابلة ولّا الطبيب في نفس النهار كان الحالة دامت. مع سخانة ولّا كعبة توجع، لازم نشوفو كان فمّا التهاب ولّا خرّاج.",
+    ],
+    "pp-urinary": [
+      "حرقان وقت البول",
+      "التهاب البول يصير برشا بعد الولادة، خاصّة بعد السوندة. سخانة، رعشة ولّا وجيعة ظهر: امشي للاستعجالي.",
+    ],
+    "pp-retention": [
+      "ما تنجّمش تبول",
+      "كان ما نجّمتش تبول سوايع بعد الولادة ولّا بعد ما نحّاو السوندة، لازمك رأي طول باش نحميو المثانة.",
+    ],
+    "pp-leaks": [
+      "يتسرّب البول، الريح ولّا الغايط",
+      "حاجة تصير برشا وعندها دواء. احكي عليها في زيارة ما بعد الولادة. الغايط اللي يتسرّب ولّا فقدان الإحساس، قولي عليهم من غير ما تستنّى الزيارة.",
+    ],
+    "pp-mood": [
+      "حزن، بكاء ولّا قلق",
+      "«البيبي بلوز» يتعدّى في أيّامات. كان دام أكثر من جمعتين ولّا منعك من النوم، الماكلة ولّا باش تتلهّى بروحك، احكي عليه: اكتئاب ما بعد الولادة يتداوى بالباهي.",
+    ],
+    "pp-self-harm": [
+      "أفكار باش نضرّ روحي ولّا نضرّ البيبي",
+      "ماكش وحدك والحكاية هذي تتداوى. عيّطي للطوارئ توّا واطلبي من حدّ تثيق فيه يقعد معاك ومع البيبي.",
+    ],
+    "pp-confusion": [
+      "تخربيش في المخّ، هيجان كبير، أصوات ولّا أفكار غريبة",
+      "العلامات هذي تنجّم تبدا فجأة في الجمعات الأولى ولازمها مساعدة طبيّة طول. ما تقعديش وحدك مع البيبي.",
     ],
   },
 };
