@@ -101,7 +101,7 @@ export async function lockUser(tx: Queryable, userId: string): Promise<void> {
 export async function latestConsent(
   db: Queryable,
   userId: string,
-  kind: "privacy" | "personalisation",
+  kind: "privacy" | "personalisation" | "newsletter",
 ): Promise<{ version: string; granted: boolean } | null> {
   const rows = await db.query<{ version: string; granted: boolean }>(
     "SELECT version, granted FROM consents WHERE user_id = $1 AND kind = $2 ORDER BY created_at DESC, id DESC LIMIT 1",

@@ -5,18 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Hawae Bloom · Administration</title>
+    <link rel="icon" href="/admin/logo.png" />
     <link rel="stylesheet" href="/admin/admin.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div class="brand"><span class="mark">H</span> Hawae Bloom <span class="muted">Administration</span></div>
-      <div id="session" hidden><span id="who"></span> <button id="logout" class="ghost">Se déconnecter</button></div>
-    </header>
-
-    <main>
-      <section id="login" class="card narrow">
-        <h1>Connexion</h1>
-        <p class="muted">Réservé aux comptes équipe (administration du jeu, relecture médicale, analyse).</p>
+    <main id="login" class="login">
+      <section class="card">
+        <img src="/admin/logo.png" alt="" width="48" height="48" />
+        <h1>Administration Hawae Bloom</h1>
+        <p class="muted">Réservé aux comptes de l'équipe.</p>
         <form id="login-form">
           <label>Adresse e-mail <input name="email" type="email" autocomplete="username" required /></label>
           <label>Mot de passe <input name="password" type="password" autocomplete="current-password" required /></label>
@@ -24,120 +21,33 @@
           <p id="login-error" class="error" role="alert"></p>
         </form>
       </section>
-
-      <section id="app" hidden>
-        <nav class="tabs" role="tablist">
-          <button role="tab" data-tab="contents" aria-selected="true">Contenus médicaux</button>
-          <button role="tab" data-tab="missions">Missions</button>
-          <button role="tab" data-tab="objects">Objets et rareté</button>
-          <button role="tab" data-tab="stats">Statistiques</button>
-        </nav>
-        <p id="message" class="message" role="status"></p>
-
-        <div data-panel="contents">
-          <p class="muted">
-            Circuit : brouillon → en relecture → validé (relectrice médicale) → publié. Seul un contenu publié, dont la
-            date de relecture n'est pas dépassée, est proposé aux patientes.
-          </p>
-          <div class="filters">
-            <label
-              >Statut
-              <select id="content-filter">
-                <option value="">Tous</option>
-                <option>draft</option>
-                <option>in_review</option>
-                <option>approved</option>
-                <option>published</option>
-                <option>archived</option>
-              </select></label
-            >
-            <label
-              >Langue
-              <select id="content-language">
-                <option value="">Toutes</option>
-                <option value="fr">Français (référence)</option>
-                <option value="ar">Arabe</option>
-                <option value="en">Anglais</option>
-                <option value="aeb">Derja</option>
-              </select></label
-            >
-          </div>
-          <div class="filters" id="bulk-bar" hidden>
-            <button class="small ghost" id="bulk-all" type="button">Tout cocher (liste affichée)</button>
-            <button class="small" id="bulk-approve" type="button">Valider la sélection</button>
-            <button class="small" id="bulk-publish" type="button">Publier la sélection</button>
-            <span class="muted" id="bulk-count"></span>
-          </div>
-          <table>
-            <thead>
-              <tr>
-                <th><span class="sr-only">Sélection</span></th>
-                <th>Contenu</th>
-                <th>Langue</th>
-                <th>Version</th>
-                <th>Catégorie</th>
-                <th>Statut</th>
-                <th>Relecture</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="contents"></tbody>
-          </table>
-          <dialog id="content-dialog">
-            <article id="content-view"></article>
-            <form method="dialog"><button>Fermer</button></form>
-          </dialog>
-        </div>
-
-        <div data-panel="missions" hidden>
-          <table>
-            <thead>
-              <tr>
-                <th>Mission</th>
-                <th>Catégorie</th>
-                <th>Étapes de vie</th>
-                <th>Sujet</th>
-                <th>Repos</th>
-                <th>Complétion</th>
-                <th>Statut</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="missions"></tbody>
-          </table>
-        </div>
-
-        <div data-panel="objects" hidden>
-          <h2>Probabilités de rareté</h2>
-          <form id="rarity-form" class="inline">
-            <label>Commun <input name="common" type="number" min="0" step="1" /></label>
-            <label>Rare <input name="rare" type="number" min="0" step="1" /></label>
-            <label>Épique <input name="epic" type="number" min="0" step="1" /></label>
-            <label>Légendaire <input name="legendary" type="number" min="0" step="1" /></label>
-            <button type="submit">Enregistrer</button>
-          </form>
-          <h2>Objets du jardin</h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Objet</th>
-                <th>Type</th>
-                <th>Collection</th>
-                <th>Rareté</th>
-                <th>Copies utiles</th>
-                <th>Actif</th>
-              </tr>
-            </thead>
-            <tbody id="objects"></tbody>
-          </table>
-        </div>
-
-        <div data-panel="stats" hidden>
-          <p class="muted">Statistiques agrégées et anonymes. Les groupes de moins de 5 sont masqués.</p>
-          <div id="stats"></div>
-        </div>
-      </section>
     </main>
+
+    <div id="app" class="shell" hidden>
+      <header class="side">
+        <div class="brand">
+          <img src="/admin/logo.png" alt="" width="36" height="36" />
+          <span>Hawae Bloom</span>
+        </div>
+        <button id="menu" class="ghost menu-button" type="button" aria-expanded="false" aria-controls="nav">
+          Menu
+        </button>
+        <nav id="nav" aria-label="Rubriques"></nav>
+        <div class="account">
+          <strong id="who"></strong>
+          <span id="role" class="muted"></span>
+          <button id="password" class="link" type="button">Changer mon mot de passe</button>
+          <button id="logout" class="link" type="button">Se déconnecter</button>
+        </div>
+      </header>
+      <main class="content">
+        <h1 id="page-title" tabindex="-1"></h1>
+        <p id="message" class="message" role="status"></p>
+        <div id="page"></div>
+      </main>
+    </div>
+
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
     <script src="/admin/admin.js" type="module"></script>
   </body>
 </html>

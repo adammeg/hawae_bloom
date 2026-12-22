@@ -164,6 +164,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "لماذا؟",
       paragraphs: [
         "فقط لتمكينكِ من متابعة صحتكِ: الرزنامة، المعالم، علامات الخطر، التذكيرات وتصدير متابعتكِ. لا تُباع بياناتكِ أبدًا ولا تُستعمل لأغراض إشهارية.",
+        "إذا فعّلتِ النشرة الإخبارية من الإعدادات، يُستعمل بريدكِ الإلكتروني أيضًا لإرسالها إليكِ، عبر مزوّد خدمة بريد إلكتروني. لا تُستعمل أي بيانات صحية. يمكنكِ التوقّف في أي وقت، من الإعدادات أو من الرابط الموجود في كل رسالة.",
         "البيانات الصحية بيانات حسّاسة: لا تُعالج إلا بموافقتكِ الصريحة، التي يمكنكِ سحبها في أي وقت بحذف حسابكِ.",
       ],
     },
@@ -219,6 +220,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "Why?",
       paragraphs: [
         "Only to let you follow your health: calendar, landmarks, warning signs, reminders and exporting your follow-up. Your data is never sold or used for advertising.",
+        "If you turn on the newsletter in the settings, your email address is also used to send it to you, through an email delivery provider. No health data is used. You can stop at any time, in the settings or with the link in every email.",
         "Health data is sensitive data: it is processed only with your explicit consent, which you can withdraw at any time by deleting your account.",
       ],
     },
@@ -276,6 +278,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "علاش؟",
       paragraphs: [
         "كان باش تتبّعي صحّتك: الروزنامة، المعالم، علامات الخطر، التذكيرات وتصدير المتابعة متاعك. المعلومات متاعك عمرها ما تتباع ولا تتستعمل للإشهار.",
+        "كان تفعّل النيوزليتر من الإعدادات، عنوان الإيمايل متاعك يتستعمل زادة باش نبعثوهالك، عن طريق مزوّد خدمة إيمايل. حتى معلومة صحّية ما تتستعمل. تنجّم توقّفها وقت اللي تحب، من الإعدادات ولّا من الرابط اللي في كل إيمايل.",
         "المعلومات الصحّية حسّاسة: ما تتعالجش كان بموافقتك الواضحة، وتنجّمي تنحّيها وقتلي تحب كي تفسخي الكونت متاعك.",
       ],
     },

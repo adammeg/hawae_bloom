@@ -10,6 +10,8 @@ import { contentUsability } from "../../shared/missions/engine";
 import { validateRewardConfig } from "../../shared/rewards/engine";
 import { AGE_RANGES, LIFE_STAGES, MISSION_CATEGORIES, RARITIES, SENSITIVE_TOPICS } from "../../shared/types";
 import { adminRoutes } from "./admin-routes";
+import { dashboardRoutes, publicRoutes } from "./dashboard-routes";
+import { createSender, type Mailer } from "./newsletter";
 import {
   consumeRefreshToken,
   dummyPasswordHash,
@@ -44,13 +46,16 @@ import {
   recordActivity,
 } from "./services";
 
+/** The messages of refused fields are shown as they are in the dashboard. */
+z.config(z.locales.fr());
+
 declare module "fastify" {
   interface FastifyRequest {
     user?: AuthUser;
   }
 }
 
-export type AppContext = { db: Db; config: ServerConfig };
+export type AppContext = { db: Db; config: ServerConfig; mailer?: Mailer };
 
 const email = z.string().trim().toLowerCase().email().max(254);
 const password = z.string().min(8).max(200);
@@ -66,6 +71,7 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   return result.data;
 }
 
+/** `roles`: who is allowed besides the administrator, who can do everything ([] = administrator only). */
 export function requireAuth(context: AppContext, roles?: Role[]) {
   return async (request: FastifyRequest) => {
     const header = request.headers.authorization;
@@ -79,7 +85,7 @@ export function requireAuth(context: AppContext, roles?: Role[]) {
       : [];
     const user = claims && account ? { id: claims.id, role: account.role } : null;
     if (!user) throw new HttpError(401, "Authentification requise");
-    if (roles && !roles.includes(user.role)) throw new HttpError(403, "Accès refusé");
+    if (roles && user.role !== "admin" && !roles.includes(user.role)) throw new HttpError(403, "Accès refusé");
     request.user = user;
   };
 }
@@ -268,6 +274,7 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
       consents: {
         privacy: await latestConsent(db, user.id, "privacy"),
         personalisation: await latestConsent(db, user.id, "personalisation"),
+        newsletter: await latestConsent(db, user.id, "newsletter"),
       },
     };
   });
@@ -277,7 +284,7 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
     const body = parse(
       z
         .object({
-          kind: z.enum(["privacy", "personalisation"]),
+          kind: z.enum(["privacy", "personalisation", "newsletter"]),
           version: z.string().min(1).max(40),
           granted: z.boolean(),
         })
@@ -300,6 +307,30 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
       });
     });
     return { ok: true };
+  });
+
+  app.put("/v1/me/password", { preHandler: auth, ...authLimit }, async (request) => {
+    const user = userOf(request);
+    const body = parse(
+      z.object({ current: z.string().min(1).max(200), next: z.string().min(12).max(200) }).strict(),
+      request.body,
+    );
+    const [account] = await db.query<{ email: string; password_hash: string }>(
+      "SELECT email, password_hash FROM users WHERE id = $1",
+      [user.id],
+    );
+    if (!account || !(await checkPassword(account.email.toLowerCase(), user.id, account.password_hash, body.current)))
+      throw new HttpError(403, "Mot de passe actuel incorrect.");
+    const passwordHash = await hashPassword(body.next);
+    return db.transaction(async (tx) => {
+      await tx.query("UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1", [user.id, passwordHash]);
+      // Every other session is closed; this one continues with new tokens.
+      await tx.query("UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL", [
+        user.id,
+      ]);
+      await audit(tx, user.id, "account.password_changed");
+      return issueTokens(tx, config, user);
+    });
   });
 
   app.get("/v1/me/export", { preHandler: auth }, async (request) => {
@@ -584,5 +615,14 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
   );
 
   await app.register(adminRoutes, { context, rarityKeys: RARITIES, validateRewardConfig });
+
+  const sender = context.mailer ? createSender(db, config, context.mailer) : null;
+  await app.register(publicRoutes, { context });
+  await app.register(dashboardRoutes, { context, sender });
+  if (sender) {
+    // Finishes a newsletter interrupted by a restart.
+    app.addHook("onReady", async () => void sender.run().catch((error: unknown) => app.log.error(error)));
+    app.addHook("onClose", () => sender.stop());
+  }
   return app;
 }

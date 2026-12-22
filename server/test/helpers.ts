@@ -5,6 +5,7 @@ import { buildApp } from "../src/app";
 import { hashPassword, type Role } from "../src/auth";
 import { seedCatalog } from "../src/catalog";
 import { loadConfig, type ServerConfig } from "../src/config";
+import type { Mailer } from "../src/newsletter";
 import { migrate, openPglite, openPostgres, type Db } from "../src/db";
 
 export const PRIVACY_VERSION = "2026-12-19";
@@ -29,7 +30,7 @@ async function openTestDatabase(): Promise<Db> {
 
 /** An isolated database per test application, deterministic random draws. */
 export async function createTestApp(
-  options: { dataDir?: string; seed?: number; allowUnreviewed?: boolean } = {},
+  options: { dataDir?: string; seed?: number; allowUnreviewed?: boolean; mailer?: Mailer } = {},
 ): Promise<TestApp> {
   const rng = createRng(options.seed ?? 20261219);
   const base = loadConfig({
@@ -46,7 +47,7 @@ export async function createTestApp(
   const db = options.dataDir ? await openPglite(options.dataDir) : await openTestDatabase();
   await migrate(db);
   await seedCatalog(db);
-  const app = await buildApp({ db, config });
+  const app = await buildApp({ db, config, mailer: options.mailer });
   return {
     app,
     db,

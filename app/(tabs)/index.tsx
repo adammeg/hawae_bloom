@@ -3,6 +3,7 @@ import { router, type Href } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BloomHomeCard } from "@/components/bloom-home-card";
+import { HomeAnnouncements } from "@/components/home-announcements";
 import { BrandMark } from "@/components/brand";
 import { TransitionCards } from "@/components/transition-cards";
 import { ActionButton, Card, DecorativeBackdrop, Eyebrow, IconBadge, Page, SectionTitle } from "@/components/ui";
@@ -69,6 +70,8 @@ export default function HomeScreen() {
             </Text>
             <Text style={styles.subtitle}>{modeContent.subtitle}</Text>
           </View>
+
+          <HomeAnnouncements />
 
           <View style={styles.dayBanner}>
             <View style={styles.dayIcon}>

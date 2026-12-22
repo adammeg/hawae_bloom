@@ -12,6 +12,7 @@ import { audit } from "./services";
  *   migrate                                       apply pending migrations
  *   seed                                          insert the catalogue (never overwrites reviewed content)
  *   create-user <email> <role> <firstName>        create a staff account (password from HAWAE_NEW_PASSWORD)
+ *   set-role <email> <role>                       change the role of an existing account
  *   export-reviews <file>                         write the medical reviews (approved, published) to a file
  *   import-reviews <file>                         apply them to this database, only where the text is identical
  */
@@ -45,6 +46,17 @@ try {
     ]);
     await audit(db, null, "admin.user.created", id, { role });
     console.log(`Compte ${role} créé : ${email}`);
+  } else if (command === "set-role") {
+    const [email, role] = args;
+    if (!email || !ROLES.includes(role as Role)) throw new Error(`Usage : set-role <email> <${ROLES.join("|")}>`);
+    await migrate(db);
+    const [user] = await db.query<{ id: string }>(
+      "UPDATE users SET role = $2, updated_at = now() WHERE lower(email) = $1 AND deleted_at IS NULL RETURNING id",
+      [email.toLowerCase(), role],
+    );
+    if (!user) throw new Error("Aucun compte avec cette adresse.");
+    await audit(db, null, "admin.team.role", user.id, { role });
+    console.log(`${email} : rôle ${role}`);
   } else if (command === "export-reviews" || command === "import-reviews") {
     const [path] = args;
     if (!path) throw new Error(`Usage : ${command} <fichier.json>`);
@@ -62,7 +74,7 @@ try {
     }
   } else {
     console.log(
-      "Commandes : migrate | seed | create-user <email> <role> <prénom> | export-reviews <fichier> | import-reviews <fichier>",
+      "Commandes : migrate | seed | create-user <email> <role> <prénom> | set-role <email> <role> | export-reviews <fichier> | import-reviews <fichier>",
     );
   }
 } finally {

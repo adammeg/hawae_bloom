@@ -13,6 +13,7 @@ import { usePreferences, type ThemeMode } from "@/src/state/preferences-context"
 import { colors } from "@/src/theme/colors";
 import { tMascot } from "@/src/i18n/texts/mascot";
 import { tLock } from "@/src/i18n/texts/lock";
+import { NewsletterSetting, PracticeContact } from "@/components/practice-settings";
 import { LockSettings } from "@/components/lock-settings";
 import { AVAILABLE_LANGUAGES, FLIP, LANGUAGES, SELECTABLE_LANGUAGES, type Language } from "@/src/i18n/core";
 import { tSettings as t } from "@/src/i18n/texts/settings";
@@ -199,6 +200,8 @@ export default function SettingsScreen() {
               thumbColor={notifications.showDetails ? colors.roseDeep : colors.muted}
             />
           </Card>
+          <NewsletterSetting labelStyle={styles.sectionLabel} />
+          <PracticeContact labelStyle={styles.sectionLabel} />
           <Text style={styles.sectionLabel}>{t("myData")}</Text>
           <Pressable accessibilityRole="button" onPress={() => void exportFollowUpPdf(settings, data)}>
             <Card style={styles.menuCard}>

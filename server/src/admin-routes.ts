@@ -177,6 +177,11 @@ export async function adminRoutes(
         body.language,
       ],
     );
+    // The new draft replaces the previous one; versions under review or published are not touched.
+    await db.query(
+      "UPDATE education_contents SET status = 'archived', updated_at = now() WHERE slug = $1 AND language = $2 AND version < $3 AND status = 'draft'",
+      [slug, body.language, rows[0]!.version],
+    );
     await audit(db, user.id, "admin.content.draft", `${slug}@${body.language}@${rows[0]!.version}`);
     return { slug, language: body.language, version: rows[0]!.version, status: "draft" };
   });
@@ -207,6 +212,11 @@ export async function adminRoutes(
   app.post("/v1/admin/contents/:slug/:version/submit", { preHandler: editor }, async (request) => {
     const content = target(request);
     await moveContent(content, ["draft"], "in_review");
+    // Older versions still waiting are superseded: otherwise the wrong one could be published.
+    await db.query(
+      "UPDATE education_contents SET status = 'archived', updated_at = now() WHERE slug = $1 AND language = $2 AND version < $3 AND status IN ('draft', 'in_review')",
+      [content.slug, content.language, content.version],
+    );
     await audit(
       db,
       userOf(request).id,
@@ -295,6 +305,7 @@ export async function adminRoutes(
     ]),
   }));
 
+  // Names, descriptions and collections ship with the app (and its translations): they are not editable here.
   app.put("/v1/admin/objects/:slug", { preHandler: gameAdmin }, async (request) => {
     const { slug } = parse(z.object({ slug: z.string().min(1).max(64) }), request.params);
     const body = parse(
@@ -303,39 +314,16 @@ export async function adminRoutes(
           rarity: z.enum(["common", "rare", "epic", "legendary"]).optional(),
           maxCopies: z.number().int().min(0).max(20).optional(),
           active: z.boolean().optional(),
-          name: z.string().min(2).max(80).optional(),
-          description: z.string().min(3).max(300).optional(),
         })
         .strict(),
       request.body,
     );
     const rows = await db.query(
-      `UPDATE garden_objects SET rarity = COALESCE($2, rarity), max_copies = COALESCE($3, max_copies), active = COALESCE($4, active), name = COALESCE($5, name), description = COALESCE($6, description) WHERE slug = $1 RETURNING slug`,
-      [
-        slug,
-        body.rarity ?? null,
-        body.maxCopies ?? null,
-        body.active ?? null,
-        body.name ?? null,
-        body.description ?? null,
-      ],
+      `UPDATE garden_objects SET rarity = COALESCE($2, rarity), max_copies = COALESCE($3, max_copies), active = COALESCE($4, active) WHERE slug = $1 RETURNING slug`,
+      [slug, body.rarity ?? null, body.maxCopies ?? null, body.active ?? null],
     );
     if (!rows.length) throw new HttpError(404, "Objet introuvable");
     await audit(db, userOf(request).id, "admin.object.update", slug, body);
-    return { ok: true };
-  });
-
-  app.put("/v1/admin/collections/:slug", { preHandler: gameAdmin }, async (request) => {
-    const { slug } = parse(z.object({ slug: z.enum(COLLECTION_SLUGS) }), request.params);
-    const body = parse(
-      z.object({ name: z.string().min(2).max(80), description: z.string().min(3).max(300) }).strict(),
-      request.body,
-    );
-    await db.query(
-      "INSERT INTO collections (slug, name, description) VALUES ($1, $2, $3) ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description",
-      [slug, body.name, body.description],
-    );
-    await audit(db, userOf(request).id, "admin.collection.save", slug);
     return { ok: true };
   });
 

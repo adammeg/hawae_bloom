@@ -7,7 +7,7 @@
  * Changing the content in a way that matters to patients requires a new
  * PRIVACY_POLICY_VERSION: patients are then asked to accept it again.
  */
-export const PRIVACY_POLICY_VERSION = "2026-12-20";
+export const PRIVACY_POLICY_VERSION = "2026-12-22";
 
 export type PolicySection = { title: string; paragraphs: string[] };
 
@@ -30,6 +30,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
     title: "Pourquoi ?",
     paragraphs: [
       "Uniquement pour vous permettre de suivre votre santé : calendrier, repères, signes d’alerte, rappels et export de votre suivi. Vos données ne sont jamais vendues ni utilisées à des fins publicitaires.",
+      "Si vous activez la newsletter dans les réglages, votre adresse e-mail sert aussi à vous l’envoyer, par l’intermédiaire d’un prestataire d’envoi d’e-mails. Aucune donnée de santé n’est utilisée. Vous pouvez arrêter à tout moment, dans les réglages ou par le lien présent dans chaque e-mail.",
       "Les données de santé sont des données sensibles : elles ne sont traitées qu’avec votre consentement explicite, que vous pouvez retirer à tout moment en supprimant votre compte.",
     ],
   },

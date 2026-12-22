@@ -4,10 +4,15 @@ import { jwtVerify, SignJWT } from "jose";
 import type { ServerConfig } from "./config";
 import type { Queryable } from "./db";
 
-export type Role = "patient" | "game_admin" | "medical_reviewer" | "analyst";
+/**
+ * "admin" holds every permission, including the medical review: it is meant for
+ * the clinician who owns the application. The other roles stay separate.
+ */
+export const STAFF_ROLES = ["admin", "medical_reviewer", "game_admin", "analyst"] as const;
+export type Role = "patient" | (typeof STAFF_ROLES)[number];
 export type AuthUser = { id: string; role: Role };
 
-export const ROLES: Role[] = ["patient", "game_admin", "medical_reviewer", "analyst"];
+export const ROLES: Role[] = ["patient", ...STAFF_ROLES];
 
 /** Argon2id with OWASP-recommended parameters. */
 export function hashPassword(password: string): Promise<string> {

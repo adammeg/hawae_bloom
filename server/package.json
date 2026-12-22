@@ -14,6 +14,7 @@
     "migrate": "tsx --env-file-if-exists=.env src/cli.ts migrate",
     "seed": "tsx --env-file-if-exists=.env src/cli.ts seed",
     "create-user": "tsx --env-file-if-exists=.env src/cli.ts create-user",
+    "set-role": "tsx --env-file-if-exists=.env src/cli.ts set-role",
     "export-reviews": "tsx --env-file-if-exists=.env src/cli.ts export-reviews",
     "import-reviews": "tsx --env-file-if-exists=.env src/cli.ts import-reviews",
     "typecheck": "tsc --noEmit",
@@ -28,11 +29,13 @@
     "@node-rs/argon2": "^2.2.2",
     "fastify": "^5.12.10",
     "jose": "^6.3.1",
+    "nodemailer": "^11.1.0",
     "postgres": "^4.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",

@@ -38,7 +38,7 @@ npm.cmd --prefix server run create-user -- relectrice@exemple.tn medical_reviewe
 Remove-Item Env:HAWAE_NEW_PASSWORD
 ```
 
-Relecture dans le panneau : filtrez sur `in_review`, lisez chaque fiche (« Lire »), cochez celles que vous validez, puis « Valider la sélection » (nom et qualité saisis une fois, une entrée d'audit par fiche) et « Publier la sélection ». Les repères de grossesse semaine par semaine sont la fiche `pregnancy-weekly-guide` : l'application ne retire la mention « en relecture » que si le texte publié est identique à celui qu'elle contient.
+Relecture dans le panneau, page « Fiches médicales » : filtrez sur « En relecture », lisez chaque fiche (« Lire »), cochez celles que vous validez, puis « Valider la sélection » (nom et qualité saisis une fois, une entrée d'audit par fiche) et « Publier la sélection ». Les repères de grossesse semaine par semaine sont la fiche `pregnancy-weekly-guide` : l'application ne retire la mention « en relecture » que si le texte publié est identique à celui qu'elle contient.
 
 Transférer les validations de la base locale vers la production, sans les refaire. Sur l'ordinateur de la relectrice, **serveur arrêté** :
 
@@ -54,7 +54,11 @@ npm.cmd --prefix server run import-reviews -- validations.json
 
 Le nom de la relectrice, la date de validation et la date de relecture prévue sont conservés. Une validation n'est appliquée que si le texte est identique ; sinon la fiche est listée « à relire » et reste inchangée. Relancer l'import est sans effet. Le chemin du fichier part du dossier `server`.
 
-Les rôles disponibles sont `medical_reviewer` (validation scientifique) et `game_admin` (missions, objets, probabilités). Les deux permissions sont distinctes.
+Les rôles sont `admin` (accès complet, y compris la validation médicale : à réserver au médecin responsable de l'application), `medical_reviewer`, `game_admin` et `analyst` (statistiques). Hors `admin`, les permissions restent distinctes. Pour donner l'accès complet à un compte qui existe déjà, serveur arrêté :
+
+```powershell
+npm.cmd --prefix server run set-role -- adresse@exemple.tn admin
+```
 
 ## 2. Comptes et liaison avec l'application
 
@@ -79,6 +83,7 @@ Toutes les routes `/v1` sauf l'authentification exigent `Authorization: Bearer <
 | POST    | `/v1/auth/logout`                         | Révoque le jeton de rafraîchissement                                         |
 | GET     | `/v1/me`                                  | Compte, consentements, rôles                                                 |
 | POST    | `/v1/me/consents`                         | Enregistre ou retire un consentement (horodaté, versionné)                   |
+| PUT     | `/v1/me/password`                         | Change le mot de passe et ferme les autres sessions                          |
 | GET     | `/v1/me/export`                           | Export de toutes les données détenues par le serveur (droit d'accès, INPDP)  |
 | DELETE  | `/v1/me`                                  | Suppression définitive du compte (mot de passe exigé)                        |
 | GET/PUT | `/v1/profile`                             | Étapes de vie et centres d'intérêt, déclarés par l'utilisatrice, facultatifs |
@@ -103,12 +108,22 @@ Les récompenses sont tirées **sur le serveur** avec la grille 60 / 25 / 12 / 3
 
 ### Administration (`/v1/admin/*`)
 
-| Rôle               | Peut                                                                                          |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| `game_admin`       | Missions (créer, modifier, activer), objets, collections, probabilités, statistiques agrégées |
-| `medical_reviewer` | Relire, renvoyer, **approuver**, publier, archiver les fiches                                 |
+| Rôle               | Peut                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| `admin`            | Tout, plus : informations, newsletter, comptes patientes, équipe, coordonnées, journal |
+| `game_admin`       | Missions, rareté et exemplaires des objets, probabilités, rédaction de fiches          |
+| `medical_reviewer` | Rédiger, relire, renvoyer, **approuver**, publier, archiver les fiches                 |
+| `analyst`          | Consulter les statistiques                                                             |
 
-Une fiche suit le cycle `draft → in_review → approved → published`. Seul un `medical_reviewer` peut approuver puis publier. Chaque version conserve l'auteur, la relectrice, les dates et les références.
+Pages du tableau de bord : vue d'ensemble, informations, newsletter, fiches, missions, jardin, comptes patientes, équipe, coordonnées, journal.
+
+- **Informations** : textes courts affichés sur l'accueil de l'app (`GET /v1/information`, sans compte), avec dates, traductions et fiche liée.
+- **Newsletter** : envoyée seulement aux patientes qui l'ont activée (consentement `newsletter`, désactivé par défaut), jamais aux mineures déclarées. Lien de désinscription dans chaque e-mail. Un destinataire ne reçoit jamais deux fois le même envoi ; si le service d'e-mails ne répond plus, l'envoi se met en pause.
+- **Comptes patientes** : recherche par adresse exacte, sans liste ni étapes de vie. Chaque recherche est journalisée.
+- **Non modifiable ici** : noms et dessins des objets, traductions des missions et guide semaine par semaine, intégrés à l'app.
+- **Fiches modifiées ici et mises à jour de l'app** : une version écrite dans le panneau prend le numéro suivant. Si une mise à jour apporte une fiche avec un numéro déjà pris, elle n'est pas ajoutée : donnez-lui un numéro supérieur dans `shared/catalog`.
+
+Une fiche suit le cycle `draft → in_review → approved → published`. Seul un `medical_reviewer` (ou `admin`) peut approuver puis publier. Chaque version conserve l'auteur, la relectrice, les dates et les références.
 
 ## 4. Déployer
 
@@ -132,6 +147,14 @@ Variables d'environnement obligatoires en production (`NODE_ENV=production`) :
 | `ALLOW_UNREVIEWED_CONTENT` | Interdit : le serveur refuse de démarrer s'il vaut `true`        |
 
 Hébergement : les données de compte sont des données personnelles liées à la santé (étapes de vie déclarées). L'hébergement et le traitement doivent être déclarés à l'INPDP (loi organique 2004-63) avant toute mise en service avec de vraies utilisatrices. Placez l'API derrière HTTPS, avec un reverse proxy qui transmet l'adresse IP réelle, sinon la limitation de débit perd son effet. `TRUSTED_PROXY_HOPS` doit être le nombre exact de proxys : trop haut, un client pourrait choisir son adresse.
+
+Newsletter, les trois variables ensemble (sans elles, on peut écrire mais pas envoyer) :
+
+| Variable     | Exigence                                                                  |
+| ------------ | ------------------------------------------------------------------------- |
+| `SMTP_URL`   | `smtps://utilisateur:motdepasse@serveur:465`, chez n'importe quel service |
+| `MAIL_FROM`  | `Hawae Bloom <newsletter@votre-domaine>`, domaine vérifié (SPF, DKIM)     |
+| `PUBLIC_URL` | Adresse publique de l'API, pour les liens de désinscription               |
 
 Limites réglables : `AUTH_RATE_LIMIT_PER_MINUTE` (10 connexions par minute et par IP), `REFRESH_RATE_LIMIT_PER_MINUTE` (300 renouvellements), `MAX_FAILED_LOGINS` (10 échecs par compte en 15 minutes). `/health` répond 503 si la base ne répond pas.
 

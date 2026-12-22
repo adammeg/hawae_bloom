@@ -20,6 +20,8 @@ export type ServerConfig = {
   trustedProxyHops: number;
   /** Salt for the pseudonymous retention hashes. */
   analyticsSalt: string;
+  /** Newsletter: absent, nothing can be sent and the dashboard says so. */
+  mail?: { smtpUrl: string; from: string; publicUrl: string };
   missions: MissionEngineConfig;
   /** Random source for draws (seeds are stored for audit; tests inject a deterministic one). */
   randomSeed: () => number;
@@ -37,6 +39,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     throw new Error("TRUSTED_PROXY_HOPS doit être un nombre entier (0, 1, 2…).");
   if (production && env.ALLOW_UNREVIEWED_CONTENT === "true")
     throw new Error("ALLOW_UNREVIEWED_CONTENT est interdit en production.");
+  const mailSettings = [env.SMTP_URL, env.MAIL_FROM, env.PUBLIC_URL];
+  if (mailSettings.some(Boolean) && !mailSettings.every(Boolean))
+    throw new Error("SMTP_URL, MAIL_FROM et PUBLIC_URL doivent être définis ensemble.");
   return {
     port: Number(env.PORT ?? 3000),
     host: env.HOST ?? "0.0.0.0",
@@ -54,6 +59,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
       .map((origin) => origin.trim())
       .filter(Boolean),
     analyticsSalt: env.ANALYTICS_SALT ?? "dev-analytics-salt",
+    mail: env.SMTP_URL
+      ? { smtpUrl: env.SMTP_URL, from: env.MAIL_FROM!, publicUrl: env.PUBLIC_URL!.replace(/\/$/, "") }
+      : undefined,
     missions: {
       ...DEFAULT_MISSION_CONFIG,
       allowUnreviewedContent: !production && env.ALLOW_UNREVIEWED_CONTENT === "true",
