@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { createAdmin } from "../src/create-admin";
 import type { MailMessage } from "../src/newsletter";
 import { parseBody, renderNewsletter } from "../src/newsletter";
 import { createStaff, createTestApp, register, type TestApp } from "./helpers";
@@ -287,6 +288,24 @@ describe("accounts and team", () => {
     expect((await call("PUT", `/v1/admin/team/${patient.user.id}/role`, { role: "admin" })).statusCode).toBe(404);
   });
 
+  it("creates the administrator from the terminal, or gives full access to an existing account", async () => {
+    const answers =
+      (...lines: string[]) =>
+      async () =>
+        lines.shift()!;
+    const login = async (email: string, password: string) =>
+      (await t.app.inject({ method: "POST", url: "/v1/auth/login", payload: { email, password } })).json().user?.role;
+    await expect(createAdmin(t.db, answers("chef@test.local", "Nour", "court"))).rejects.toThrow("12 caractères");
+    await expect(
+      createAdmin(t.db, answers("chef@test.local", "Nour", "motdepasse-long", "motdepasse-lonG")),
+    ).rejects.toThrow("différents");
+    await createAdmin(t.db, answers("Chef@test.local", "Nour", "motdepasse-long", "motdepasse-long"));
+    expect(await login("chef@test.local", "motdepasse-long")).toBe("admin");
+    const patient = await register(t);
+    await createAdmin(t.db, answers(patient.email));
+    expect(await login(patient.email, "motdepasse-test")).toBe("admin");
+  });
+
   it("changes one's own password and closes the other sessions", async () => {
     const patient = await register(t);
     const change = (current: string) =>
@@ -301,7 +320,7 @@ describe("accounts and team", () => {
 
   it("records what the team does, by pages", async () => {
     const { entries } = (await call("GET", "/v1/admin/audit")).json();
-    expect(entries[0]).toMatchObject({ actor: "Staff" });
+    expect(entries.some((entry: { actor: string | null }) => entry.actor === "Staff")).toBe(true);
     expect(entries.every((entry: { action: string }) => /^(admin|medical|newsletter)\./.test(entry.action))).toBe(true);
     const next = (await call("GET", `/v1/admin/audit?before=${entries[1].id}`)).json().entries;
     expect(next[0].id).toBeLessThan(entries[1].id);

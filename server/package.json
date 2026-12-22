@@ -13,6 +13,7 @@
     "start": "node dist/index.js",
     "migrate": "tsx --env-file-if-exists=.env src/cli.ts migrate",
     "seed": "tsx --env-file-if-exists=.env src/cli.ts seed",
+    "create-admin": "tsx --env-file-if-exists=.env src/cli.ts create-admin",
     "create-user": "tsx --env-file-if-exists=.env src/cli.ts create-user",
     "set-role": "tsx --env-file-if-exists=.env src/cli.ts set-role",
     "export-reviews": "tsx --env-file-if-exists=.env src/cli.ts export-reviews",

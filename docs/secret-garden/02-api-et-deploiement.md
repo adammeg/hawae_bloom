@@ -24,19 +24,13 @@ EXPO_PUBLIC_API_URL=http://localhost:3000
 
 Sur un téléphone, remplacez `localhost` par l'adresse IP du poste.
 
-Créer un compte d'équipe, **serveur arrêté** (la base locale ne s'ouvre que dans un seul processus à la fois). Le mot de passe (12 caractères minimum) est lu dans une variable d'environnement, jamais en argument :
+Créer votre compte d'administration, **serveur arrêté** (la base locale ne s'ouvre que dans un seul processus à la fois). La commande demande l'adresse, le prénom et le mot de passe, qui ne s'affiche pas. Si l'adresse a déjà un compte, il reçoit l'accès complet et garde son mot de passe :
 
 ```powershell
-$secret = Read-Host "Mot de passe" -AsSecureString; $env:HAWAE_NEW_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret))
+npm.cmd --prefix server run create-admin
 ```
 
-```powershell
-npm.cmd --prefix server run create-user -- relectrice@exemple.tn medical_reviewer Prénom
-```
-
-```powershell
-Remove-Item Env:HAWAE_NEW_PASSWORD
-```
+Les autres personnes s'ajoutent ensuite dans le tableau de bord, page « Équipe ».
 
 Relecture dans le panneau, page « Fiches médicales » : filtrez sur « En relecture », lisez chaque fiche (« Lire »), cochez celles que vous validez, puis « Valider la sélection » (nom et qualité saisis une fois, une entrée d'audit par fiche) et « Publier la sélection ». Les repères de grossesse semaine par semaine sont la fiche `pregnancy-weekly-guide` : l'application ne retire la mention « en relecture » que si le texte publié est identique à celui qu'elle contient.
 
@@ -54,11 +48,7 @@ npm.cmd --prefix server run import-reviews -- validations.json
 
 Le nom de la relectrice, la date de validation et la date de relecture prévue sont conservés. Une validation n'est appliquée que si le texte est identique ; sinon la fiche est listée « à relire » et reste inchangée. Relancer l'import est sans effet. Le chemin du fichier part du dossier `server`.
 
-Les rôles sont `admin` (accès complet, y compris la validation médicale : à réserver au médecin responsable de l'application), `medical_reviewer`, `game_admin` et `analyst` (statistiques). Hors `admin`, les permissions restent distinctes. Pour donner l'accès complet à un compte qui existe déjà, serveur arrêté :
-
-```powershell
-npm.cmd --prefix server run set-role -- adresse@exemple.tn admin
-```
+Les rôles sont `admin` (accès complet, y compris la validation médicale : à réserver au médecin responsable de l'application), `medical_reviewer`, `game_admin` et `analyst` (statistiques). Hors `admin`, les permissions restent distinctes.
 
 ## 2. Comptes et liaison avec l'application
 

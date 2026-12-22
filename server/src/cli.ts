@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
+import { createAdmin, openTerminal } from "./create-admin";
 import { hashPassword, ROLES, type Role } from "./auth";
 import { seedCatalog } from "./catalog";
 import { loadConfig } from "./config";
@@ -11,6 +12,7 @@ import { audit } from "./services";
  * Operations CLI:
  *   migrate                                       apply pending migrations
  *   seed                                          insert the catalogue (never overwrites reviewed content)
+ *   create-admin                                  create the administrator's account (asks for everything)
  *   create-user <email> <role> <firstName>        create a staff account (password from HAWAE_NEW_PASSWORD)
  *   set-role <email> <role>                       change the role of an existing account
  *   export-reviews <file>                         write the medical reviews (approved, published) to a file
@@ -26,6 +28,15 @@ try {
   } else if (command === "seed") {
     await migrate(db);
     console.log("Catalogue :", await seedCatalog(db));
+  } else if (command === "create-admin") {
+    await migrate(db);
+    const terminal = openTerminal();
+    try {
+      console.log(await createAdmin(db, terminal.ask));
+      console.log(`Lancez le serveur, puis ouvrez http://localhost:${config.port}/admin/`);
+    } finally {
+      terminal.close();
+    }
   } else if (command === "create-user") {
     const [email, role, firstName] = args;
     const password = process.env.HAWAE_NEW_PASSWORD;
@@ -74,9 +85,12 @@ try {
     }
   } else {
     console.log(
-      "Commandes : migrate | seed | create-user <email> <role> <prénom> | set-role <email> <role> | export-reviews <fichier> | import-reviews <fichier>",
+      "Commandes : migrate | seed | create-admin | create-user <email> <role> <prénom> | set-role <email> <role> | export-reviews <fichier> | import-reviews <fichier>",
     );
   }
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
 } finally {
   await db.close();
 }
