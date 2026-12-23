@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { PIN_LENGTH } from "@/src/lib/app-lock";
+import { IS_RTL } from "@/src/i18n/core";
 import { colors } from "@/src/theme/colors";
 import { tLock as t } from "@/src/i18n/texts/lock";
 
@@ -61,12 +62,15 @@ export function PinPad({ onComplete, disabled = false }: { onComplete: (pin: str
   );
 }
 
+/** A keypad always reads 1-2-3 from left to right, in Arabic too. */
+const LEFT_TO_RIGHT = IS_RTL ? "row-reverse" : "row";
+
 const styles = StyleSheet.create({
   wrap: { alignItems: "center" },
-  dots: { flexDirection: "row", gap: 16, marginVertical: 18 },
+  dots: { flexDirection: LEFT_TO_RIGHT, gap: 16, marginVertical: 18 },
   dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: colors.teal },
   dotFilled: { backgroundColor: colors.teal },
-  grid: { width: 270, flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
+  grid: { width: 270, flexDirection: LEFT_TO_RIGHT, flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   key: { width: 78, height: 64, alignItems: "center", justifyContent: "center" },
   keyButton: { borderRadius: 32, backgroundColor: colors.tealMist },
   keyText: { color: colors.ink, fontSize: 26, fontWeight: "700" },

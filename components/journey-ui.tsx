@@ -195,7 +195,7 @@ export function PrimaryButton({
 
 const styles = StyleSheet.create({
   block: { marginTop: 14 },
-  label: { marginBottom: 8, color: colors.muted, fontSize: 13, fontWeight: "900", letterSpacing: 0.6 },
+  label: { marginTop: 10, marginBottom: 8, color: colors.muted, fontSize: 13, fontWeight: "900", letterSpacing: 0.6 },
   scale: { flexDirection: "row", gap: 6 },
   step: {
     flex: 1,
