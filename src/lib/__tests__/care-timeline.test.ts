@@ -1,3 +1,4 @@
+import { deliveryLandmarkText } from "@/src/lib/delivery-landmark-text";
 import { addDays, toIsoDate } from "@/src/lib/dates";
 import {
   deliveryLandmark,
@@ -29,13 +30,31 @@ describe("pregnancyProgress", () => {
 
   it("gives the delivery landmark for each situation reported by the team", () => {
     const landmark = (situation: Parameters<typeof deliveryLandmark>[1]) => {
-      const value = deliveryLandmark("2026-01-01", situation);
-      return [value.fromWeeks, value.toWeeks, toIsoDate(value.from), toIsoDate(value.to)];
+      const { fromDays, toDays, from, to } = deliveryLandmark("2026-01-01", situation);
+      const age = (days: number) => `${Math.floor(days / 7)}+${days % 7}`;
+      return [age(fromDays), age(toDays), toIsoDate(from), toIsoDate(to)];
     };
-    expect(landmark("standard")).toEqual([41, 41, "2026-10-15", "2026-10-15"]);
-    expect(landmark("gdm_diet")).toEqual([40, 40, "2026-10-08", "2026-10-08"]);
-    expect(landmark("gdm_insulin")).toEqual([39, 39, "2026-10-01", "2026-10-01"]);
-    expect(landmark("fgr")).toEqual([37, 38, "2026-09-17", "2026-09-24"]);
+    // Decided by the medical lead.
+    expect(landmark("standard")).toEqual(["41+0", "41+0", "2026-10-15", "2026-10-15"]);
+    expect(landmark("gdm")).toEqual(["40+0", "40+0", "2026-10-08", "2026-10-08"]);
+    expect(landmark("gdm_impact")).toEqual(["39+0", "39+0", "2026-10-01", "2026-10-01"]);
+    // CNGOF and FIGO.
+    expect(landmark("diabetes").slice(0, 2)).toEqual(["37+0", "38+6"]);
+    expect(landmark("hypertension").slice(0, 2)).toEqual(["39+0", "39+0"]);
+    expect(landmark("hypertension_chronic").slice(0, 2)).toEqual(["38+0", "38+0"]);
+    expect(landmark("sga").slice(0, 2)).toEqual(["37+0", "39+0"]);
+    expect(landmark("fgr").slice(0, 2)).toEqual(["36+0", "38+0"]);
+    expect(landmark("twins_dc")).toEqual(["37+0", "38+6", "2026-09-17", "2026-09-30"]);
+    expect(landmark("twins_mc").slice(0, 2)).toEqual(["36+0", "37+6"]);
+    expect(landmark("twins_ma").slice(0, 2)).toEqual(["33+0", "34+6"]);
+  });
+
+  it("writes the landmark in words, with days when needed", () => {
+    const text = (situation: Parameters<typeof deliveryLandmark>[1]) =>
+      deliveryLandmarkText("2026-01-01", situation, toIsoDate);
+    expect(text("standard")).toBe("Terme (41 SA) : 2026-10-15.");
+    expect(text("gdm")).toContain("vers 40 SA, le 2026-10-08");
+    expect(text("twins_dc")).toContain("entre 37 SA et 38 SA + 6 j, du 2026-09-17 au 2026-09-30");
   });
 
   it("flags a dating beyond 42 weeks + 6 days", () => {

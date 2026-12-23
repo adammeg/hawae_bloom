@@ -4,18 +4,9 @@ import { defineTexts } from "../core";
 export const tTransitions = defineTexts({
   fr: {
     termLine: "Terme (41 SA) : {date}.",
-    landmarkLine: "Accouchement envisagé vers {weeks} SA, le {date}. Votre équipe fixe la date.",
-    landmarkRange:
-      "Accouchement envisagé entre {from} et {to} SA, du {fromDate} au {toDate}. Votre équipe fixe la date.",
     situationLabel: "SITUATION INDIQUÉE PAR MON ÉQUIPE (FACULTATIF)",
     situationText:
       "Certaines situations font avancer la date d’accouchement envisagée. Choisissez seulement ce que votre équipe vous a dit : cette information reste sur votre téléphone.",
-    situation_standard: "Grossesse sans particularité",
-    situation_gdm_diet: "Diabète gestationnel sous régime",
-    situation_gdm_insulin: "Diabète gestationnel sous insuline",
-    situation_fgr: "Retard de croissance du bébé",
-    situationNote:
-      "Repère habituel : 41 SA sans particularité, 40 SA sous régime, 39 SA sous insuline, 37 à 38 SA en cas de retard de croissance.",
     lateTitle: "Vos règles ont {days} jours de retard",
     lateText:
       "Elles étaient attendues vers le {date}. Un retard a souvent une cause banale (stress, voyage, allaitement, maladie). Si une grossesse est possible, un test peut vous aider.",
@@ -58,18 +49,31 @@ export const tTransitions = defineTexts({
     latePromptTitle: "Question en cas de retard de règles",
     latePromptText:
       "Après 7 jours de retard, l’accueil vous propose de noter vos règles ou de passer au suivi de grossesse. Jamais dans une notification.",
+    ageWeeks: "{weeks} SA",
+    ageWeeksDays: "{weeks} SA + {days} j",
+    landmarkLine: "Accouchement envisagé vers {weeks}, le {date}. Votre équipe fixe la date.",
+    landmarkRange: "Accouchement envisagé entre {from} et {to}, du {fromDate} au {toDate}. Votre équipe fixe la date.",
+    situation_standard: "Grossesse sans complication",
+    situation_gdm: "Diabète gestationnel équilibré, sans retentissement",
+    situation_gdm_impact: "Diabète gestationnel avec retentissement (bébé trop gros, diabète difficile à équilibrer)",
+    situation_diabetes: "Diabète connu avant la grossesse",
+    situation_hypertension: "Tension élevée apparue pendant la grossesse",
+    situation_hypertension_chronic: "Tension élevée connue avant la grossesse",
+    situation_sga: "Bébé petit pour l’âge",
+    situation_fgr: "Retard de croissance sévère",
+    situation_twins_dc: "Jumeaux, deux placentas",
+    situation_twins_mc: "Jumeaux, un seul placenta",
+    situation_twins_ma: "Jumeaux, un placenta et une seule poche",
+    situationNote:
+      "Repères de votre médecin référent, du CNGOF et de la FIGO, quand rien d’autre ne complique la grossesse. Votre équipe peut choisir une autre date. En cas de prééclampsie, suivez uniquement les consignes de la maternité.",
+    dueDateCountedAt: "Ce terme est compté à",
+    dueDateCountedHint:
+      "Certains médecins comptent le terme à 40 SA, d’autres à 41 SA. Si votre dossier ne le dit pas, demandez-le : une erreur décale l’âge de la grossesse d’une semaine. Vérifiez ensuite que l’âge affiché plus haut est celui de votre dossier.",
   },
   ar: {
     termLine: "موعد الولادة (41 أسبوعًا): {date}.",
-    landmarkLine: "الولادة متوقّعة في حدود الأسبوع {weeks}، يوم {date}. يحدّد فريقكِ الموعد.",
-    landmarkRange: "الولادة متوقّعة بين الأسبوع {from} والأسبوع {to}، من {fromDate} إلى {toDate}. يحدّد فريقكِ الموعد.",
     situationLabel: "وضعية أشار إليها فريقي (اختياري)",
     situationText: "بعض الوضعيات تقدّم موعد الولادة المتوقّع. اختاري فقط ما قاله لكِ فريقكِ: تبقى هذه المعلومة على هاتفكِ.",
-    situation_standard: "حمل دون خصوصية",
-    situation_gdm_diet: "سكري الحمل مع حمية",
-    situation_gdm_insulin: "سكري الحمل مع الأنسولين",
-    situation_fgr: "تأخّر نموّ الجنين",
-    situationNote: "المرجع المعتاد: 41 أسبوعًا دون خصوصية، 40 مع الحمية، 39 مع الأنسولين، من 37 إلى 38 عند تأخّر النموّ.",
     lateTitle: "تأخّرت دورتكِ {days} يومًا",
     lateText:
       "كانت متوقّعة في حدود {date}. للتأخّر غالبًا سبب بسيط (ضغط، سفر، رضاعة، مرض). إذا كان الحمل ممكنًا، قد يساعدكِ اختبار.",
@@ -110,20 +114,32 @@ export const tTransitions = defineTexts({
     latePromptTitle: "سؤال عند تأخّر الدورة",
     latePromptText:
       "بعد 7 أيام من التأخّر، تقترح الصفحة الرئيسية تسجيل دورتكِ أو الانتقال إلى متابعة الحمل. ليس في إشعار أبدًا.",
+    ageWeeks: "الأسبوع {weeks}",
+    ageWeeksDays: "الأسبوع {weeks} + {days} أيام",
+    landmarkLine: "الولادة متوقّعة في حدود {weeks}، يوم {date}. يحدّد فريقكِ الموعد.",
+    landmarkRange: "الولادة متوقّعة بين {from} و{to}، من {fromDate} إلى {toDate}. يحدّد فريقكِ الموعد.",
+    situation_standard: "حمل دون مضاعفات",
+    situation_gdm: "سكري الحمل متوازن، دون تأثير",
+    situation_gdm_impact: "سكري الحمل مع تأثير (جنين كبير أو سكري صعب التوازن)",
+    situation_diabetes: "سكري معروف قبل الحمل",
+    situation_hypertension: "ارتفاع الضغط ظهر أثناء الحمل",
+    situation_hypertension_chronic: "ارتفاع الضغط معروف قبل الحمل",
+    situation_sga: "جنين صغير بالنسبة لعمره",
+    situation_fgr: "تأخّر نموّ شديد",
+    situation_twins_dc: "توأم، مشيمتان",
+    situation_twins_mc: "توأم، مشيمة واحدة",
+    situation_twins_ma: "توأم، مشيمة واحدة وكيس واحد",
+    situationNote:
+      "مراجع طبيبكِ المشرف وCNGOF وFIGO، عندما لا توجد مضاعفات أخرى. قد يختار فريقكِ موعدًا آخر. في حالة تسمّم الحمل، اتبعي فقط تعليمات قسم الولادة.",
+    dueDateCountedAt: "هذا الموعد محسوب على",
+    dueDateCountedHint:
+      "بعض الأطباء يحسبون الموعد على 40 أسبوعًا وآخرون على 41. إذا لم يذكره ملفكِ فاسألي: الخطأ يغيّر عمر الحمل بأسبوع. ثم تأكّدي أن العمر المعروض أعلاه هو نفسه في ملفكِ.",
   },
   en: {
     termLine: "Term (41 weeks): {date}.",
-    landmarkLine: "Birth planned around {weeks} weeks, on {date}. Your team sets the date.",
-    landmarkRange: "Birth planned between {from} and {to} weeks, from {fromDate} to {toDate}. Your team sets the date.",
     situationLabel: "SITUATION GIVEN BY MY TEAM (OPTIONAL)",
     situationText:
       "Some situations bring the planned birth date forward. Only choose what your team told you: this stays on your phone.",
-    situation_standard: "Pregnancy without particular condition",
-    situation_gdm_diet: "Gestational diabetes on diet",
-    situation_gdm_insulin: "Gestational diabetes on insulin",
-    situation_fgr: "Baby's growth restriction",
-    situationNote:
-      "Usual landmark: 41 weeks without a particular condition, 40 on diet, 39 on insulin, 37 to 38 for growth restriction.",
     lateTitle: "Your period is {days} days late",
     lateText:
       "It was expected around {date}. A late period often has a simple cause (stress, travel, breastfeeding, illness). If a pregnancy is possible, a test can help.",
@@ -166,20 +182,32 @@ export const tTransitions = defineTexts({
     latePromptTitle: "Question when a period is late",
     latePromptText:
       "After 7 days late, the home screen offers to record your period or switch to pregnancy follow-up. Never in a notification.",
+    ageWeeks: "{weeks} weeks",
+    ageWeeksDays: "{weeks} weeks + {days} days",
+    landmarkLine: "Birth planned around {weeks}, on {date}. Your team sets the date.",
+    landmarkRange: "Birth planned between {from} and {to}, from {fromDate} to {toDate}. Your team sets the date.",
+    situation_standard: "Pregnancy without complication",
+    situation_gdm: "Controlled gestational diabetes, no repercussion",
+    situation_gdm_impact: "Gestational diabetes with repercussion (large baby, hard to control)",
+    situation_diabetes: "Diabetes known before pregnancy",
+    situation_hypertension: "High blood pressure that started in pregnancy",
+    situation_hypertension_chronic: "High blood pressure known before pregnancy",
+    situation_sga: "Baby small for gestational age",
+    situation_fgr: "Severe growth restriction",
+    situation_twins_dc: "Twins, two placentas",
+    situation_twins_mc: "Twins, one placenta",
+    situation_twins_ma: "Twins, one placenta and one sac",
+    situationNote:
+      "Landmarks from your referring doctor, CNGOF and FIGO, when nothing else complicates the pregnancy. Your team may choose another date. With pre-eclampsia, follow only the maternity unit's instructions.",
+    dueDateCountedAt: "This due date is counted at",
+    dueDateCountedHint:
+      "Some doctors count the due date at 40 weeks, others at 41. If your record does not say, ask: a mistake shifts the age of the pregnancy by one week. Then check that the age shown above matches your record.",
   },
   aeb: {
     termLine: "وقت الولادة (41 جمعة): {date}.",
-    landmarkLine: "الولادة متوقّعة حوالي {weeks} جمعة، نهار {date}. الفريق متاعك هو اللي يحدّد النهار.",
-    landmarkRange: "الولادة متوقّعة بين {from} و{to} جمعة، من {fromDate} لـ{toDate}. الفريق متاعك هو اللي يحدّد النهار.",
     situationLabel: "حالة قالهالي الفريق متاعي (موش إجباري)",
     situationText:
       "فمّا حالات تقدّم نهار الولادة. اختاري كان اللي قالهولك الفريق متاعك: المعلومة هذي تقعد في التليفون متاعك.",
-    situation_standard: "حمل عادي",
-    situation_gdm_diet: "سكّر الحمل بالريجيم",
-    situation_gdm_insulin: "سكّر الحمل بالأنسولين",
-    situation_fgr: "البيبي ما يكبرش كيف العادة",
-    situationNote:
-      "العادة: 41 جمعة في الحمل العادي، 40 بالريجيم، 39 بالأنسولين، 37 لـ38 كان البيبي ما يكبرش كيف العادة.",
     lateTitle: "الدورة متاعك متأخّرة {days} أيّام",
     lateText:
       "كانت منتظرة حوالي {date}. التأخير ساعات يكون عندو سبب عادي (ستراس، سفر، رضاعة، مرض). كان الحمل ينجم يكون، تست ينجم يعاونك.",
@@ -220,5 +248,25 @@ export const tTransitions = defineTexts({
     latePromptTitle: "سؤال كي تتأخّر الدورة",
     latePromptText:
       "بعد 7 أيّام تأخير، الصفحة الرئيسية تقترح تسجّل الدورة ولّا تتعدّى لمتابعة الحمل. عمرو ما يجي في نوتيفيكاسيون.",
+    ageWeeks: "{weeks} جمعة",
+    ageWeeksDays: "{weeks} جمعة + {days} أيّام",
+    landmarkLine: "الولادة متوقّعة حوالي {weeks}، نهار {date}. الفريق متاعك هو اللي يحدّد النهار.",
+    landmarkRange: "الولادة متوقّعة بين {from} و{to}، من {fromDate} لـ{toDate}. الفريق متاعك هو اللي يحدّد النهار.",
+    situation_standard: "حمل من غير مشاكل",
+    situation_gdm: "سكّر الحمل متوازن، من غير تأثير",
+    situation_gdm_impact: "سكّر الحمل عندو تأثير (بيبي كبير ولّا سكّر صعيب يتوازن)",
+    situation_diabetes: "السكّر معروف قبل الحمل",
+    situation_hypertension: "الضغط طلع في الحمل",
+    situation_hypertension_chronic: "الضغط معروف قبل الحمل",
+    situation_sga: "البيبي صغير على عمرو",
+    situation_fgr: "تأخّر كبير في الكبران",
+    situation_twins_dc: "توأم، زوز مشيمات",
+    situation_twins_mc: "توأم، مشيمة وحدة",
+    situation_twins_ma: "توأم، مشيمة وحدة وساك واحد",
+    situationNote:
+      "معالم الطبيب المسؤول، CNGOF وFIGO، كي ما فمّاش مشاكل أخرى. الفريق متاعك ينجّم يختار نهار آخر. في حالة تسمّم الحمل، اتبّعي كان تعليمات الماترنيتي.",
+    dueDateCountedAt: "الموعد هذا محسوب على",
+    dueDateCountedHint:
+      "فمّا أطبّاء يحسبو الموعد على 40 جمعة وآخرين على 41. كان الدوسي ما يقولش، اسأل: الغلطة تبدّل عمر الحمل بجمعة. ومن بعد ثبّت اللي العمر المكتوب الفوق هو نفسو اللي في الدوسي.",
   },
 });

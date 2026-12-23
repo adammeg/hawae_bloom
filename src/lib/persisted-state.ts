@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { addDays, toIsoDate } from "@/src/lib/dates";
+import { PREGNANCY_SITUATIONS } from "@/src/lib/care-timeline";
 import type { CycleSettings } from "@/src/state/cycle-context";
 import type { DailyReminder, PatientData } from "@/src/types/patient";
 
@@ -13,7 +14,7 @@ import type { DailyReminder, PatientData } from "@/src/types/patient";
  * caller gets an error and must not persist anything (see StorageGate), so the
  * raw value stays on the phone untouched.
  */
-export const CYCLE_SCHEMA_VERSION = 5;
+export const CYCLE_SCHEMA_VERSION = 6;
 export const PATIENT_SCHEMA_VERSION = 2;
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -62,7 +63,7 @@ const cycleSettingsSchema = z.object({
   periodLength: z.number().finite().optional(),
   pregnancyLastPeriodStart: isoDate.nullable().optional(),
   pregnancyDatingSource: z.enum(["lmp", "clinician", "transfer"]).optional(),
-  pregnancySituation: z.enum(["standard", "gdm_diet", "gdm_insulin", "fgr"]).optional(),
+  pregnancySituation: z.enum(PREGNANCY_SITUATIONS).optional(),
   deliveredAt: isoDate.nullable().optional(),
   pregnancyEndedAt: isoDate.nullable().optional(),
   latePeriodPrompt: z.boolean().nullable().optional(),
@@ -104,6 +105,13 @@ const cycleMigrations: Record<number, (data: Record<string, unknown>) => Record<
     data.pregnancyDatingSource === "clinician" && typeof data.pregnancyLastPeriodStart === "string"
       ? { ...data, pregnancyLastPeriodStart: toIsoDate(addDays(data.pregnancyLastPeriodStart, 7)) }
       : data,
+  // v5 → v6: gestational diabetes is described by its repercussion, no longer by its
+  // treatment. The landmark already shown (40 or 39 SA) stays the same.
+  5: (data) => ({
+    ...data,
+    pregnancySituation:
+      { gdm_diet: "gdm", gdm_insulin: "gdm_impact" }[String(data.pregnancySituation)] ?? data.pregnancySituation,
+  }),
 };
 
 // ---------------------------------------------------------------------------

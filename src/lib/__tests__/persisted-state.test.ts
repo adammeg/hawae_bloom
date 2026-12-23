@@ -153,3 +153,17 @@ describe("v4 → v5: term at 41 weeks", () => {
     expect(settings.pregnancySituation).toBe("standard");
   });
 });
+
+describe("v5 → v6: gestational diabetes described by its repercussion", () => {
+  it("keeps the landmark the patient already saw", () => {
+    const situation = (pregnancySituation: string) =>
+      parseCycleSettings(JSON.stringify({ schemaVersion: 5, data: { careMode: "pregnancy", pregnancySituation } }))
+        .pregnancySituation;
+    expect(["standard", "gdm_diet", "gdm_insulin", "fgr"].map(situation)).toEqual([
+      "standard",
+      "gdm",
+      "gdm_impact",
+      "fgr",
+    ]);
+  });
+});

@@ -12,12 +12,18 @@ export function deliveryLandmarkText(
 ): string {
   const landmark = deliveryLandmark(lastPeriodStart, situation);
   if (situation === "standard") return t("termLine", { date: formatDate(landmark.from) });
-  if (landmark.fromWeeks === landmark.toWeeks)
-    return t("landmarkLine", { weeks: landmark.fromWeeks, date: formatDate(landmark.from) });
+  if (landmark.fromDays === landmark.toDays)
+    return t("landmarkLine", { weeks: gestationalAge(landmark.fromDays), date: formatDate(landmark.from) });
   return t("landmarkRange", {
-    from: landmark.fromWeeks,
-    to: landmark.toWeeks,
+    from: gestationalAge(landmark.fromDays),
+    to: gestationalAge(landmark.toDays),
     fromDate: formatDate(landmark.from),
     toDate: formatDate(landmark.to),
   });
+}
+
+/** "38 SA + 6 j", or "38 SA" for whole weeks. */
+function gestationalAge(days: number): string {
+  const weeks = Math.floor(days / 7);
+  return days % 7 ? t("ageWeeksDays", { weeks, days: days % 7 }) : t("ageWeeks", { weeks });
 }

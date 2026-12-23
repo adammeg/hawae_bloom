@@ -149,7 +149,7 @@ export const REF = {
   cngofGestationalDiabetes: {
     organisation: "CNGOF / SFD",
     title: "Diabète gestationnel : recommandations pour la pratique clinique (décembre 2026)",
-    url: "https://www.sciencedirect.com/science/article/abs/pii/S2468718926003296",
+    url: "https://doi.org/10.1016/j.gofs.2026.10.003",
   },
   hasBirthPreparation: {
     organisation: "HAS",

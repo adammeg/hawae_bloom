@@ -15,7 +15,7 @@ export type PregnancyProgress = {
 /**
  * Term of a pregnancy without particularity: 41 SA (287 days after the first
  * day of the last period), the convention of the practice. Validated by the
- * medical lead on 20/12/2026.
+ * medical lead on 20/12/2026, confirmed for HawaeMD and Bloom on 23/12/2026.
  */
 export const TERM_DAYS = 41 * 7;
 
@@ -23,31 +23,65 @@ export const TERM_DAYS = 41 * 7;
  * Situation reported by the care team, only as the patient chooses to enter it
  * (never inferred). It changes the usual delivery landmark.
  */
-export type PregnancySituation = "standard" | "gdm_diet" | "gdm_insulin" | "fgr";
-export const PREGNANCY_SITUATIONS: PregnancySituation[] = ["standard", "gdm_diet", "gdm_insulin", "fgr"];
+export const PREGNANCY_SITUATIONS = [
+  "standard",
+  "gdm",
+  "gdm_impact",
+  "diabetes",
+  "hypertension",
+  "hypertension_chronic",
+  "sga",
+  "fgr",
+  "twins_dc",
+  "twins_mc",
+  "twins_ma",
+] as const;
+export type PregnancySituation = (typeof PREGNANCY_SITUATIONS)[number];
+
+const sa = (weeks: number, days = 0) => weeks * 7 + days;
 
 /**
- * Usual delivery landmark per situation, in weeks of amenorrhoea. Validated by
- * the medical lead on 20/12/2026: 41 SA for a pregnancy without particularity,
- * 40 SA for gestational diabetes on diet, 39 SA on insulin, 37 to 38 SA for
- * fetal growth restriction. The care team always decides the actual date.
+ * Usual delivery landmark per situation, in days of amenorrhoea, when nothing
+ * else complicates the pregnancy. The care team always decides the actual date.
+ *
+ * Decided by the medical lead on 23/12/2026: 41 SA without complication, 40 SA for
+ * gestational diabetes without repercussion, 39 SA with repercussion; CNGOF or
+ * FIGO for the other situations. Read at the source on 23/12/2026:
+ * - FIGO 2021, iatrogenic preterm birth, table 1 (doi 10.1002/ijgo.13857): 41 SA
+ *   uncomplicated, 39 gestational hypertension, 38 chronic hypertension;
+ * - CNGOF-SFD 7/12/2026 (doi 10.1016/j.gofs.2026.10.003): no routine planned birth at
+ *   38-39 SA when gestational diabetes is controlled; 38-39 SA when it is not, or
+ *   when macrosomia is suspected;
+ * - CNGOF-SFD 2025 (doi 10.1016/j.gofs.2025.12.001): diabetes before pregnancy;
+ * - FIGO 2021, fetal growth restriction (doi 10.1002/ijgo.13522), normal Doppler and
+ *   fluid: 37-39 SA between the 3rd and 9th percentile, 36-38 SA below the 3rd;
+ * - CNGOF 2026, twins (doi 10.1016/j.gofs.2026.01.005).
+ * Pre-eclampsia is left out on purpose (FIGO: 34-37 SA): the hospital decides day by
+ * day, and a date in the app would be misleading.
  */
-export const DELIVERY_LANDMARK_WEEKS: Record<PregnancySituation, { from: number; to: number }> = {
-  standard: { from: 41, to: 41 },
-  gdm_diet: { from: 40, to: 40 },
-  gdm_insulin: { from: 39, to: 39 },
-  fgr: { from: 37, to: 38 },
+export const DELIVERY_LANDMARK_DAYS: Record<PregnancySituation, { from: number; to: number }> = {
+  standard: { from: TERM_DAYS, to: TERM_DAYS },
+  gdm: { from: sa(40), to: sa(40) },
+  gdm_impact: { from: sa(39), to: sa(39) },
+  diabetes: { from: sa(37), to: sa(38, 6) },
+  hypertension: { from: sa(39), to: sa(39) },
+  hypertension_chronic: { from: sa(38), to: sa(38) },
+  sga: { from: sa(37), to: sa(39) },
+  fgr: { from: sa(36), to: sa(38) },
+  twins_dc: { from: sa(37), to: sa(38, 6) },
+  twins_mc: { from: sa(36), to: sa(37, 6) },
+  twins_ma: { from: sa(33), to: sa(34, 6) },
 };
 
-export type DeliveryLandmark = { fromWeeks: number; toWeeks: number; from: Date; to: Date };
+export type DeliveryLandmark = { fromDays: number; toDays: number; from: Date; to: Date };
 
 export function deliveryLandmark(lastPeriodStart: string, situation: PregnancySituation): DeliveryLandmark {
-  const weeks = DELIVERY_LANDMARK_WEEKS[situation] ?? DELIVERY_LANDMARK_WEEKS.standard;
+  const days = DELIVERY_LANDMARK_DAYS[situation] ?? DELIVERY_LANDMARK_DAYS.standard;
   return {
-    fromWeeks: weeks.from,
-    toWeeks: weeks.to,
-    from: addDays(lastPeriodStart, weeks.from * 7),
-    to: addDays(lastPeriodStart, weeks.to * 7),
+    fromDays: days.from,
+    toDays: days.to,
+    from: addDays(lastPeriodStart, days.from),
+    to: addDays(lastPeriodStart, days.to),
   };
 }
 
