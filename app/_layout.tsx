@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import "react-native-reanimated";
 import { StorageGate } from "@/components/storage-gate";
 import { LANGUAGE } from "@/src/i18n/core";
+import { introShownToday, markIntroShown } from "@/src/lib/intro";
 import { markLaunch } from "@/src/lib/launch-report";
 import { AuthProvider, useAuth } from "@/src/state/auth-context";
 import { LockProvider } from "@/src/state/lock-context";
@@ -54,9 +55,12 @@ function LaunchTrace({ introDone }: { introDone: boolean }) {
 
 function RootProviders() {
   const { resolvedTheme } = usePreferences();
-  // Short logo and mascot intro at each launch (skipped with a tap).
-  const [introDone, setIntroDone] = useState(false);
-  const endIntro = useCallback(() => setIntroDone(true), []);
+  // Short logo and mascot intro at the first launch of the day (skipped with a tap).
+  const [introDone, setIntroDone] = useState(() => introShownToday());
+  const endIntro = useCallback(() => {
+    markIntroShown();
+    setIntroDone(true);
+  }, []);
   return (
     <>
       <AuthProvider>

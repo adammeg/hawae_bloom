@@ -322,7 +322,7 @@ export function MascotCompanion() {
 }
 
 /**
- * Short intro at launch: the mascot flies in and the lettering appears, then
+ * Short intro at the first launch of the day: the mascot flies in and the lettering appears, then
  * everything fades. About 2 seconds, skipped with a tap, shortened with "reduce motion".
  */
 export function MascotIntro({ onDone }: { onDone: () => void }) {
