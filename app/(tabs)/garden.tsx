@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GardenView } from "@/components/garden/garden-view";
 import { RARITY_COLORS, rarityLabel } from "@/components/garden/rarity";
+import { MascotCompanion } from "@/components/mascot";
 import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
 import { GARDEN_OBJECTS_BY_SLUG } from "@/shared/catalog";
 import { growthStage, ZONES, type GardenOperation, type Rotation } from "@/shared/garden/engine";
@@ -64,11 +65,16 @@ export default function GardenScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
-          <Text accessibilityRole="header" style={styles.title}>
-            {t("titleStart")}
-            <Text style={styles.accent}>{t("titleAccent")}</Text>
-          </Text>
+          <View style={styles.header}>
+            <View style={styles.headerCopy}>
+              <Eyebrow>{t("eyebrow")}</Eyebrow>
+              <Text accessibilityRole="header" style={styles.title}>
+                {t("titleStart")}
+                <Text style={styles.accent}>{t("titleAccent")}</Text>
+              </Text>
+            </View>
+            <MascotCompanion side="end" />
+          </View>
           <Text style={styles.subtitle}>{t("subtitle")}</Text>
 
           {bloom.status === "unavailable" ? (
@@ -374,6 +380,9 @@ function LinkCard({
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { padding: 20, paddingBottom: 40 },
+  // Above the page, for the flights of the mascot.
+  header: { zIndex: 10, flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  headerCopy: { flex: 1 },
   title: { marginTop: 8, color: colors.ink, fontSize: 29, lineHeight: 35, fontWeight: "900" },
   accent: { color: colors.roseDeep },
   subtitle: { marginTop: 8, marginBottom: 16, color: colors.inkSoft, fontSize: 14, lineHeight: 20 },

@@ -1,4 +1,4 @@
-import { router, usePathname, type Href } from "expo-router";
+import { router, type Href } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -21,10 +21,8 @@ import { tMascot as t } from "@/src/i18n/texts/mascot";
 
 const MASCOT = require("../assets/images/mascot.png");
 const LETTERING = require("../assets/images/logo-text.png");
-const WIDTH = 64;
-const HEIGHT = 50;
-/** Height of the tab bar (see app/(tabs)/_layout.tsx): the mascot perches on its top edge. */
-const TAB_BAR = 74 - 10;
+const WIDTH = 58;
+const HEIGHT = 45;
 const native = Platform.OS !== "web";
 
 function useReduceMotion(): boolean {
@@ -49,13 +47,13 @@ const ACTIONS: Action[] = ["fly", "hello", "spin", "garden", "fly", "breathe", "
 const CALM_ACTIONS: Action[] = ["hello", "garden", "breathe", "pause", "mission"];
 
 /**
- * The mascot, resting above the tab bar. A tap makes it fly around the
- * screen, spin, hop or say a kind word (never health advice). It respects
- * "reduce motion" (no flight then) and can be hidden in the profile.
+ * The mascot, resting in the header of the home and garden screens, where it
+ * covers nothing. A tap makes it fly around the screen, spin, hop or say a kind
+ * word (never health advice). It respects "reduce motion" (no flight then) and
+ * can be hidden in the settings. The header needs a zIndex, to fly over the page.
  */
-export function MascotCompanion() {
+export function MascotCompanion({ side }: { side: "start" | "end" }) {
   const { mascotVisible } = usePreferences();
-  const pathname = usePathname();
   const { settings } = useCycle();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -105,8 +103,9 @@ export function MascotCompanion() {
     [],
   );
 
-  // Not in the symptom journal: it would cover the alert level and the save button.
-  if (!mascotVisible || pathname === "/symptoms") return null;
+  if (!mascotVisible) return null;
+  // Flights use physical directions, which do not swap in Arabic.
+  const atRight = (side === "end") !== IS_RTL;
 
   function say(text: string, target?: Href) {
     if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
@@ -130,14 +129,14 @@ export function MascotCompanion() {
   }
 
   function fly(done: () => void) {
-    // Offsets from the resting place (bottom right): negative x goes left, negative y goes up.
-    const spanX = width - WIDTH - 32;
-    const spanY = height - insets.top - insets.bottom - TAB_BAR - HEIGHT - 40;
+    // Offsets from the resting place, at the top of the page: away from the edge, and down.
+    const spanX = (width - WIDTH - 40) * (atRight ? -1 : 1);
+    const spanY = height - insets.top - insets.bottom - HEIGHT - 170;
     const path = [
-      { x: -spanX * 0.85, y: -spanY * 0.3 },
-      { x: -spanX * 0.45, y: -spanY * 0.9 },
-      { x: -spanX * 0.08, y: -spanY * 0.6 },
-      { x: -spanX * 0.6, y: -spanY * 0.15 },
+      { x: spanX * 0.85, y: spanY * 0.3 },
+      { x: spanX * 0.45, y: spanY * 0.9 },
+      { x: spanX * 0.08, y: spanY * 0.6 },
+      { x: spanX * 0.6, y: spanY * 0.2 },
       { x: 0, y: 0 },
     ];
     let previous = { x: 0, y: 0 };
@@ -271,13 +270,12 @@ export function MascotCompanion() {
 
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] });
   const lift = Animated.add(
-    bob.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }),
-    hop.interpolate({ inputRange: [0, 1], outputRange: [0, -34] }),
+    bob.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }),
+    hop.interpolate({ inputRange: [0, 1], outputRange: [0, -16] }),
   );
-  const bottom = insets.bottom + TAB_BAR;
 
   return (
-    <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="box-none" style={styles.perch}>
       {bubble ? (
         <Pressable
           accessibilityRole={bubble.target ? "link" : "text"}
@@ -285,7 +283,7 @@ export function MascotCompanion() {
             setBubble(null);
             if (bubble.target) router.push(bubble.target);
           }}
-          style={[styles.bubble, { bottom: bottom + HEIGHT + 10 }]}
+          style={[styles.bubble, atRight ? styles.bubbleAtRight : styles.bubbleAtLeft]}
         >
           <Text accessibilityLiveRegion="polite" style={styles.bubbleText}>
             {bubble.text}
@@ -296,7 +294,6 @@ export function MascotCompanion() {
         style={[
           styles.mascot,
           {
-            bottom,
             transform: [
               { translateX: position.x },
               { translateY: Animated.add(position.y, lift) },
@@ -434,25 +431,24 @@ export function MascotIntro({ onDone }: { onDone: () => void }) {
   );
 }
 
-/**
- * The physical right edge. On a phone, left and right are swapped in Arabic,
- * but not the mascot's flight: it would fly out of the screen.
- */
+/** The physical edges: a phone swaps left and right in Arabic, the web preview does not. */
 const SWAPPED = IS_RTL && Platform.OS !== "web";
+const LEFT = SWAPPED ? "right" : "left";
 const RIGHT = SWAPPED ? "left" : "right";
-const BOTTOM_RIGHT = SWAPPED ? "borderBottomLeftRadius" : "borderBottomRightRadius";
+const TOP_LEFT = SWAPPED ? "borderTopRightRadius" : "borderTopLeftRadius";
+const TOP_RIGHT = SWAPPED ? "borderTopLeftRadius" : "borderTopRightRadius";
 
 const styles = StyleSheet.create({
-  mascot: { position: "absolute", [RIGHT]: 14, width: WIDTH, height: HEIGHT },
+  perch: { width: WIDTH, height: HEIGHT, zIndex: 20 },
+  mascot: { width: WIDTH, height: HEIGHT },
   image: { width: WIDTH, height: HEIGHT },
   bubble: {
     position: "absolute",
-    [RIGHT]: 14,
-    maxWidth: 250,
+    top: HEIGHT + 8,
+    width: 236,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 16,
-    [BOTTOM_RIGHT]: 4,
     backgroundColor: "#FFFBF7",
     borderWidth: 1,
     borderColor: "#F0CED5",
@@ -462,6 +458,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 4,
   },
+  bubbleAtLeft: { [LEFT]: 0, [TOP_LEFT]: 4 },
+  bubbleAtRight: { [RIGHT]: 0, [TOP_RIGHT]: 4 },
   bubbleText: { color: "#56364D", fontSize: 14, lineHeight: 20, fontWeight: "700" },
   intro: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 100, overflow: "hidden" },
   introPress: { flex: 1, alignItems: "center", justifyContent: "center" },

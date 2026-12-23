@@ -1,7 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Redirect, Tabs, type Href } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { MascotCompanion } from "@/components/mascot";
 import { LoadingView } from "@/components/ui";
 import { useAuth } from "@/src/state/auth-context";
 import { useCycle } from "@/src/state/cycle-context";
@@ -62,7 +61,6 @@ export default function TabsLayout() {
         <Tabs.Screen name="tips" options={{ href: null }} />
         <Tabs.Screen name="profile" options={{ href: null }} />
       </Tabs>
-      <MascotCompanion />
     </View>
   );
 }

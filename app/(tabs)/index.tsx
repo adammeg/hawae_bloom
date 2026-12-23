@@ -7,6 +7,7 @@ import { BloomHomeCard } from "@/components/bloom-home-card";
 import { HomeAnnouncements } from "@/components/home-announcements";
 import { RamadanHomeCard } from "@/components/ramadan-card";
 import { BrandMark } from "@/components/brand";
+import { MascotCompanion } from "@/components/mascot";
 import { TransitionCards } from "@/components/transition-cards";
 import { Card, DecorativeBackdrop, Page, SectionTitle } from "@/components/ui";
 import { tipsForMode } from "@/src/data/care-content";
@@ -20,12 +21,14 @@ import { tTransitions } from "@/src/i18n/texts/transitions";
 import { isReminderDueOn, localDateKey } from "@/src/lib/reminders";
 import { useCycle, type CycleSettings } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
+import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE, FLIP } from "@/src/i18n/core";
 import { tHome as t } from "@/src/i18n/texts/home";
 
 export default function HomeScreen() {
   const { settings } = useCycle();
+  const { mascotVisible } = usePreferences();
   const { data, toggleReminder } = usePatientData();
   const displayName = settings.firstName || t("you");
   const tips = tipsForMode(settings.careMode, settings.pregnancyTrimester);
@@ -46,7 +49,7 @@ export default function HomeScreen() {
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.topbar}>
-            <BrandMark compact />
+            {mascotVisible ? <MascotCompanion side="start" /> : <BrandMark compact />}
             <View style={styles.greeting}>
               <Text accessibilityRole="header" numberOfLines={1} style={styles.hello}>
                 {t("hello", { name: displayName })}
@@ -373,7 +376,8 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { paddingHorizontal: 20, paddingBottom: 34 },
-  topbar: { flexDirection: "row", alignItems: "center", gap: 11, paddingTop: 8 },
+  // Above the page, for the flights of the mascot.
+  topbar: { zIndex: 10, flexDirection: "row", alignItems: "center", gap: 11, paddingTop: 8 },
   greeting: { flex: 1 },
   hello: { color: colors.ink, fontSize: 21, lineHeight: 27, fontWeight: "900", letterSpacing: -0.4 },
   date: { marginTop: 1, color: colors.inkSoft, fontSize: 14 },

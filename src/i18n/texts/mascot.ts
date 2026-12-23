@@ -14,7 +14,7 @@ export const tMascot = defineTexts({
     breathe: "On respire ensemble ? Inspirez… puis expirez doucement.",
     skipIntro: "Passer l’introduction",
     settingTitle: "Mascotte",
-    settingText: "Afficher la mascotte sur les écrans principaux. Touchez-la pour la faire voler.",
+    settingText: "Afficher la mascotte sur l’accueil et le jardin. Touchez-la pour la faire voler.",
   },
   ar: {
     helloAnon: "مرحبًا! أنا أعتني بحديقتكِ.",
@@ -28,7 +28,7 @@ export const tMascot = defineTexts({
     breathe: "هل نتنفّس معًا؟ شهيق… ثم زفير بهدوء.",
     skipIntro: "تخطّي المقدّمة",
     settingTitle: "التميمة",
-    settingText: "إظهار التميمة على الشاشات الرئيسية. المسيها لتطير.",
+    settingText: "إظهار التميمة في الرئيسية والحديقة. المسيها لتطير.",
   },
   en: {
     helloAnon: "Hello! I'm looking after your garden.",
@@ -42,7 +42,7 @@ export const tMascot = defineTexts({
     breathe: "Shall we breathe together? Breathe in… then gently out.",
     skipIntro: "Skip the intro",
     settingTitle: "Mascot",
-    settingText: "Show the mascot on the main screens. Tap it to make it fly.",
+    settingText: "Show the mascot on the home and garden screens. Tap it to make it fly.",
   },
   aeb: {
     helloAnon: "عسلامة! أنا نعسّ على الجنينة متاعك.",
@@ -56,6 +56,6 @@ export const tMascot = defineTexts({
     breathe: "نتنفّسو مع بعضنا؟ شدّ نفس… وطلّقو بالشويّة.",
     skipIntro: "فوّت المقدّمة",
     settingTitle: "الماسكوت",
-    settingText: "ورّي الماسكوت في الشاشات الرئيسية. انقز عليها باش تطير.",
+    settingText: "ورّي الماسكوت في الرئيسية والجنينة. انقز عليها باش تطير.",
   },
 });
