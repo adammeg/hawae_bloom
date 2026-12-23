@@ -66,7 +66,7 @@ export const VACCINE_NAMES: Record<VaccineLanguage, Record<VaccineId, string>> =
     mr: "البوحمرون والحميرة",
     hepA: "بوصفّير أ",
     dtp: "تذكير الثلاثي",
-    school: "تذكير المدرسة (ثبّتي مع المستوصف شنوّة فيه)",
+    school: "تذكير المدرسة (ثبّت مع المستوصف شنوّة فيه)",
   },
 };
 

@@ -31,9 +31,9 @@ const TEXTS: Record<ResetLanguage, { subject: string; intro: string; valid: stri
   },
   aeb: {
     subject: "الكود متاعك في Hawae Bloom",
-    intro: "هاذا الكود باش تختاري كلمة سرّ جديدة:",
+    intro: "هاذا الكود باش تختار كلمة سرّ جديدة:",
     valid: `يصلح ${RESET_CODE_MINUTES} دقيقة. ما تعطيه لحتى حد: الفريق متاعنا عمرو ما يطلبو منّك.`,
-    ignore: "ما طلبتي شي؟ ما تعملي شي، كلمة السرّ متاعك ما تبدّلتش.",
+    ignore: "ما طلبت شي؟ ما تعمل شي، كلمة السرّ متاعك ما تبدّلتش.",
   },
 };
 
