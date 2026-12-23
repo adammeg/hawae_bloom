@@ -276,13 +276,6 @@ export default function ProfileScreen() {
             />
             <View style={styles.divider} />
             <ProfileLink
-              icon="shield-checkmark-outline"
-              label={t("consent")}
-              hint={t("consentHint")}
-              onPress={() => router.push("/consent" as Href)}
-            />
-            <View style={styles.divider} />
-            <ProfileLink
               icon="settings-outline"
               label={t("settings")}
               hint={t("settingsHint")}

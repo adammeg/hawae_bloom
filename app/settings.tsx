@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Redirect, router } from "expo-router";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Card, DecorativeBackdrop, Eyebrow, LoadingView, Page } from "@/components/ui";
+import { Card, DecorativeBackdrop, DemoNotice, Eyebrow, LoadingView, Page } from "@/components/ui";
 import { useAuth } from "@/src/state/auth-context";
 import { EMERGENCY_COUNTRIES, EMERGENCY_NUMBERS } from "@/src/data/emergency-numbers";
 import { exportFollowUpPdf } from "@/src/lib/pdf-export";
@@ -203,6 +203,11 @@ export default function SettingsScreen() {
           <NewsletterSetting labelStyle={styles.sectionLabel} />
           <PracticeContact labelStyle={styles.sectionLabel} />
           <Text style={styles.sectionLabel}>{t("myData")}</Text>
+          <View style={styles.onlyHere}>
+            <DemoNotice icon="phone-portrait-outline" title={t("onlyHere")}>
+              {t("onlyHereText")}
+            </DemoNotice>
+          </View>
           <Pressable accessibilityRole="button" onPress={() => void exportFollowUpPdf(settings, data)}>
             <Card style={styles.menuCard}>
               <View style={styles.menuIcon}>
@@ -221,6 +226,7 @@ export default function SettingsScreen() {
   );
 }
 const styles = StyleSheet.create({
+  onlyHere: { marginBottom: 10 },
   detailsCard: { marginTop: 9 },
   disabledCard: { opacity: 0.5 },
   detailsText: { marginTop: 3, color: colors.inkSoft, fontSize: 12, lineHeight: 17 },

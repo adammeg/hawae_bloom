@@ -11,7 +11,7 @@
   - favicon web.
 - ✅ **Écran de démarrage** : le logo sur fond crème (clair) ou vert nuit (sombre), puis une courte introduction animée de la mascotte, que l'on peut passer d'un toucher.
 - ✅ **Verrouillage** par code à 4 chiffres et Face ID ou empreinte (`expo-local-authentication`, texte d'autorisation Face ID en français). Le contenu est masqué dans le sélecteur d'apps.
-- ✅ **Manifeste de confidentialité iOS** (`ios.privacyManifests`) : aucun pistage ; prénom, e-mail et contenu du jardin collectés pour le fonctionnement de l'app ; raisons d'accès aux API système déclarées.
+- ✅ **Manifeste de confidentialité iOS** (`ios.privacyManifests`) : aucun pistage ; prénom, e-mail, contenu du jardin et étapes de vie partagées (santé, informations sensibles) déclarés ; raisons d'accès aux API système déclarées.
 - ✅ **Suppression du compte** dans l'app (Profil), sur le téléphone et sur le serveur : exigence Apple 5.1.1(v) et Google.
 - ✅ **Pages publiques** prêtes à héberger (`site/`, régénérées par `server/node_modules/.bin/tsx scripts/build-legal-pages.ts`) :
   - `privacy.html` : la politique de confidentialité ;
@@ -55,14 +55,15 @@
 - **Confidentialité de l'app :**
   - données collectées : coordonnées (e-mail, prénom) et contenu utilisateur (jardin, missions), liées à l'identité, pour le fonctionnement de l'app ;
   - aucun pistage ;
-  - données de santé non collectées : elles restent sur le téléphone.
+  - **santé et informations sensibles : à déclarer comme collectées**, liées à l'identité, pour le fonctionnement et la personnalisation. Ce sont les étapes de vie (par exemple « grossesse » ou « fertilité »), les sujets à éviter et la tranche d'âge, envoyés au serveur seulement si la patiente active la personnalisation ;
+  - les dates, symptômes, mesures et journaux ne quittent pas le téléphone.
 - **Classification d'âge :** informations médicales, et thèmes de sexualité à titre éducatif (rubrique Intimité). Il faut répondre honnêtement ; le résultat attendu est 17+.
 - **Chiffrement (export) :**
   - l'app chiffre ses données avec SQLCipher ; répondez que l'app utilise du chiffrement, par des algorithmes standards, pour protéger les données de l'utilisatrice ;
   - selon la réponse, Apple peut demander un document ;
   - pour la France, une déclaration ANSSI peut être exigée.
 - **Notes pour la revue :**
-  - la messagerie et la prise de rendez-vous sont des démonstrations signalées dans l'app ;
+  - l'agenda des rendez-vous est personnel : il ne réserve rien ;
   - le compte se crée dans l'app ;
   - indiquez un compte de test côté serveur ;
   - précisez que l'app ne remplace pas un avis médical.
@@ -73,7 +74,7 @@
   - e-mail, prénom et activité dans l'app (jardin, missions) sont collectés et chiffrés en transit ;
   - rien n'est partagé avec des tiers ;
   - la suppression est possible dans l'app et par la page `delete-account.html` ;
-  - les données de santé ne sont pas collectées : elles restent sur l'appareil.
+  - **informations de santé : à déclarer comme collectées, facultatives**, pour la personnalisation (étapes de vie choisies). Les dates, symptômes, mesures et journaux restent sur l'appareil.
 - **Formulaire « Applications de santé »** : suivi du cycle, grossesse, PMA, ménopause, symptômes, mesures, rappels.
 - **Public cible :** 18 ans et plus. L'onglet Adolescence existe, mais un public mineur déclencherait les règles « Familles ».
 - **Classification du contenu (IARC) :** répondre au questionnaire (informations médicales, sexualité éducative).

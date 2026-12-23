@@ -42,7 +42,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
       "Vos données de santé (cycle, grossesse, symptômes, mesures, journaux, rappels, documents) restent uniquement sur ce téléphone, dans une base de données chiffrée dont la clé est protégée par le système (trousseau iOS ou Keystore Android). Elles ne sont envoyées à aucun serveur, ni à HawaeMD, ni à votre équipe de soins.",
       "Le jardin Bloom est enregistré sur un serveur HawaeMD pour ne pas être perdu : votre compte (prénom, adresse e-mail, mot de passe chiffré), votre jardin, vos missions et vos récompenses, et les étapes de vie que vous avez choisi de partager. Aucune date, aucun symptôme ni aucune mesure n’y est envoyé. Les statistiques d’usage sont agrégées et anonymisées, sans service d’analyse tiers.",
       "Les notifications de rappel n’affichent aucun détail de santé sur l’écran verrouillé, sauf si vous l’activez dans les réglages.",
-      "Les sauvegardes de votre téléphone (iCloud, Google) peuvent contenir ces données sous forme chiffrée.",
+      "Les sauvegardes de votre téléphone (iCloud, Google) peuvent contenir ces données sous forme chiffrée. Ne comptez pas dessus : si vous perdez ce téléphone ou en changez, vos données de santé peuvent être perdues définitivement.",
     ],
   },
   {

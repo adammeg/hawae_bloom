@@ -77,14 +77,19 @@ export function ActionButton({
   );
 }
 
-/**
- * Persistent notice for features that are simulated until the HawaeMD API is
- * connected. A simulated feature must never look like a real one.
- */
-export function DemoNotice({ title, children }: { title: string; children: ReactNode }) {
+/** Persistent notice: text still in medical review, or something she must know before relying on a screen. */
+export function DemoNotice({
+  title,
+  children,
+  icon = "construct-outline",
+}: {
+  title: string;
+  children: ReactNode;
+  icon?: ComponentProps<typeof Ionicons>["name"];
+}) {
   return (
     <View accessibilityRole="alert" style={styles.demo}>
-      <Ionicons name="construct-outline" size={20} color="#7A4E00" />
+      <Ionicons name={icon} size={20} color="#7A4E00" />
       <View style={styles.demoCopy}>
         <Text style={styles.demoTitle}>{title}</Text>
         <Text style={styles.demoText}>{children}</Text>

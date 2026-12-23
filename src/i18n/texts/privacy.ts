@@ -176,7 +176,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "تبقى بياناتكِ الصحية (الدورة، الحمل، الأعراض، القياسات، السجلّات، التذكيرات، الوثائق) على هذا الهاتف فقط، في قاعدة بيانات مشفّرة يحمي النظام مفتاحها (سلسلة مفاتيح iOS أو Keystore أندرويد). لا تُرسل إلى أي خادم، لا إلى HawaeMD ولا إلى فريق رعايتكِ.",
         "تُحفظ حديقة بلوم على خادم HawaeMD كي لا تضيع: حسابكِ (الاسم، البريد الإلكتروني، كلمة المرور المشفّرة)، حديقتكِ، مهامكِ ومكافآتكِ، ومراحل الحياة التي اخترتِ مشاركتها. لا يُرسل إليه أي تاريخ أو عرض أو قياس. إحصاءات الاستعمال مجمّعة ومجهولة الهوية، دون أي خدمة تحليل خارجية.",
         "لا تعرض إشعارات التذكير أي تفصيل صحي على شاشة القفل، إلا إذا فعّلتِ ذلك في الإعدادات.",
-        "قد تحتوي النسخ الاحتياطية لهاتفكِ (iCloud، Google) على هذه البيانات بشكل مشفّر.",
+        "قد تحتوي النسخ الاحتياطية لهاتفكِ (iCloud، Google) على هذه البيانات بشكل مشفّر. لا تعتمدي عليها: إن فقدتِ هذا الهاتف أو غيّرتِه فقد تضيع بياناتكِ الصحية نهائيًا.",
       ],
     },
     {
@@ -235,7 +235,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "Your health data (cycle, pregnancy, symptoms, measurements, journals, reminders, documents) stays only on this phone, in an encrypted database whose key is protected by the system (iOS keychain or Android Keystore). It is sent to no server, neither to HawaeMD nor to your care team.",
         "The Bloom garden is stored on a HawaeMD server so it is never lost: your account (first name, email address, encrypted password), your garden, missions and rewards, and the life stages you chose to share. No dates, symptoms or measurements are sent to it. Usage statistics are aggregated and anonymised, with no third-party analytics service.",
         "Reminder notifications show no health details on the lock screen, unless you turn this on in settings.",
-        "Your phone's backups (iCloud, Google) may contain this data in encrypted form.",
+        "Your phone's backups (iCloud, Google) may contain this data in encrypted form. Do not rely on them: if you lose or change this phone, your health data may be lost for good.",
       ],
     },
     {
@@ -296,7 +296,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "المعلومات الصحّية متاعك (الدورة، الحمل، الأعراض، القياسات، الكرارس، التذكيرات، الوثائق) يبقاو كان في التليفون هذا، في قاعدة مشفّرة والمفتاح متاعها يحميه السيستام (trousseau iOS ولّا Keystore أندرويد). ما يتبعثو لحتى سيرفور، لا لـ HawaeMD ولا لفريق العلاج متاعك.",
         "جنينة بلوم تتسجّل على سيرفور HawaeMD باش ما تضيعش: الكونت متاعك (الاسم، الإيمايل، كلمة السرّ المشفّرة)، الجنينة، المهمات والهدايا، ومراحل الحياة اللي اخترت تشاركهم. حتى تاريخ، عرض ولا قياس ما يتبعث. إحصائيات الاستعمال مجمّعة ومن غير أسامي، من غير حتى خدمة تحليل خارجية.",
         "إشعارات التذكير ما تورّي حتى تفصيل صحّي في الشاشة المسكّرة، كان كي تشعّليها في الإعدادات.",
-        "النسخ الاحتياطية متاع التليفون (iCloud، Google) ينجّمو يكون فيهم المعلومات هذي مشفّرة.",
+        "النسخ الاحتياطية متاع التليفون (iCloud، Google) ينجّمو يكون فيهم المعلومات هذي مشفّرة. ما تعوّلش عليهم: كان يضيع التليفون هذا ولّا تبدّلو، معلومات صحتك تنجّم تضيع للأبد.",
       ],
     },
     {

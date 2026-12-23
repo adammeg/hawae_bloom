@@ -1,4 +1,9 @@
-import { appointmentTiming, pastAppointments, upcomingAppointments } from "@/src/lib/appointments";
+import {
+  appointmentTiming,
+  parseAppointmentDate,
+  pastAppointments,
+  upcomingAppointments,
+} from "@/src/lib/appointments";
 import type { Appointment } from "@/src/types/patient";
 
 const now = new Date("2026-05-10T10:00:00.000Z");
@@ -37,5 +42,18 @@ describe("appointment lists", () => {
 
   it("lists past and cancelled appointments most recent first", () => {
     expect(pastAppointments(list, now).map((item) => item.id)).toEqual(["cancelled", "old"]);
+  });
+});
+
+describe("parseAppointmentDate", () => {
+  const today = new Date(2026, 4, 10, 10, 0);
+  it("reads the date and time she typed", () => {
+    const result = parseAppointmentDate("12/05/2026", " 9h30 ", today);
+    expect(result).toEqual({ startsAt: new Date(2026, 4, 12, 9, 30).toISOString() });
+  });
+  it("explains what is wrong", () => {
+    expect(parseAppointmentDate("31/02/2027", "09:30", today)).toEqual({ error: "errorDate" });
+    expect(parseAppointmentDate("12/05/2026", "25:00", today)).toEqual({ error: "errorTime" });
+    expect(parseAppointmentDate("10/05/2026", "09:59", today)).toEqual({ error: "errorPast" });
   });
 });

@@ -47,7 +47,10 @@ export function appointmentNotificationContent(
   showDetails: boolean,
 ): { title: string; body: string } {
   return showDetails
-    ? { title: t("appointmentTomorrow"), body: `${appointment.doctorName} · ${appointment.clinic}` }
+    ? {
+        title: t("appointmentTomorrow"),
+        body: [appointment.doctorName, appointment.clinic].filter(Boolean).join(" · "),
+      }
     : { title: "HawaeMD", body: t("appointmentHidden") };
 }
 

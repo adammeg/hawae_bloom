@@ -6,12 +6,10 @@ import { localDateKey } from "@/src/lib/reminders";
 import { clearWriteFailure, reportWriteFailure } from "@/src/lib/storage-status";
 import type {
   Appointment,
-  ChatMessage,
   DailyReminder,
   Measurement,
   PatientAttachment,
   PatientData,
-  SharingConsent,
   SymptomEntry,
 } from "@/src/types/patient";
 
@@ -31,9 +29,7 @@ type PatientDataContextValue = {
   deleteReminder: (id: string) => void;
   addSymptom: (entry: Omit<SymptomEntry, "id" | "createdAt">) => void;
   addMeasurement: (entry: Omit<Measurement, "id" | "measuredAt">) => void;
-  sendMessage: (body: string) => void;
   addAttachment: (attachment: Omit<PatientAttachment, "id" | "addedAt">) => void;
-  updateConsent: (patch: Partial<Omit<SharingConsent, "updatedAt">>) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setNotificationDetails: (enabled: boolean) => void;
   /** Forgets every stored notification id (after all notifications were cancelled). */
@@ -148,18 +144,6 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const sendMessage = useCallback((body: string) => {
-    const trimmed = body.trim();
-    if (!trimmed) return;
-    const message: ChatMessage = {
-      id: newId("message"),
-      body: trimmed,
-      sentAt: new Date().toISOString(),
-      sender: "patient",
-    };
-    setData((current) => ({ ...current, messages: [...current.messages, message] }));
-  }, []);
-
   const addAttachment = useCallback((attachment: Omit<PatientAttachment, "id" | "addedAt">) => {
     setData((current) => ({
       ...current,
@@ -167,13 +151,6 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
         { ...attachment, id: newId("attachment"), addedAt: new Date().toISOString() },
         ...current.attachments,
       ],
-    }));
-  }, []);
-
-  const updateConsent = useCallback((patch: Partial<Omit<SharingConsent, "updatedAt">>) => {
-    setData((current) => ({
-      ...current,
-      consent: { ...current.consent, ...patch, updatedAt: new Date().toISOString() },
     }));
   }, []);
 
@@ -213,9 +190,7 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
       deleteReminder,
       addSymptom,
       addMeasurement,
-      sendMessage,
       addAttachment,
-      updateConsent,
       setNotificationsEnabled,
       setNotificationDetails,
       clearNotificationIds,
@@ -237,9 +212,7 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
       deleteReminder,
       addSymptom,
       addMeasurement,
-      sendMessage,
       addAttachment,
-      updateConsent,
       setNotificationsEnabled,
       resetPatientData,
     ],

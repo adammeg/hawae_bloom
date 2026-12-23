@@ -253,6 +253,10 @@ export default function WelcomeScreen() {
               <Ionicons name="shield-checkmark-outline" size={16} color={colors.teal} />
               <Text style={styles.privacyText}>{t("footer")}</Text>
             </View>
+            <View style={styles.privacy}>
+              <Ionicons name="phone-portrait-outline" size={16} color={colors.teal} />
+              <Text style={styles.privacyText}>{t("onlyHere")}</Text>
+            </View>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>

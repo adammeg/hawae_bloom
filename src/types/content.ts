@@ -1,16 +1,3 @@
-export type Doctor = {
-  id: string;
-  name: string;
-  specialty: "Gynécologie" | "Obstétrique" | "Fertilité";
-  city: string;
-  clinic: string;
-  rating: number;
-  nextAvailability: string;
-  languages: string[];
-  initials: string;
-  accent: string;
-};
-
 export type CareMode = "cycle" | "pregnancy" | "pma";
 
 export type CareTip = {

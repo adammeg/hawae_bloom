@@ -109,7 +109,7 @@ export default function HomeScreen() {
                         hour: "2-digit",
                         minute: "2-digit",
                       }).format(new Date(nextAppointment.startsAt))}{" "}
-                      · {nextAppointment.clinic}
+                      {nextAppointment.clinic ? `· ${nextAppointment.clinic}` : ""}
                     </Text>
                   </View>
                   <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.teal} />
@@ -203,15 +203,6 @@ export default function HomeScreen() {
             <View style={styles.quickGrid}>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => router.push("/(tabs)/doctors")}
-                style={styles.quickCard}
-              >
-                <IconBadge name="medkit-outline" />
-                <Text style={styles.quickTitle}>{t("findSpecialist")}</Text>
-                <Text style={styles.quickText}>{t("findSpecialistText")}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
                 onPress={() => router.push("/(tabs)/tips")}
                 style={styles.quickCard}
               >
@@ -219,8 +210,6 @@ export default function HomeScreen() {
                 <Text style={styles.quickTitle}>{t("verifiedTips")}</Text>
                 <Text style={styles.quickText}>{t("verifiedTipsText", { mode: modeContent.label.toLowerCase() })}</Text>
               </Pressable>
-            </View>
-            <View style={[styles.quickGrid, styles.quickGridSecond]}>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => router.push("/journeys" as Href)}
@@ -229,15 +218,6 @@ export default function HomeScreen() {
                 <IconBadge name="git-branch-outline" tone="rose" />
                 <Text style={styles.quickTitle}>{t("journeys")}</Text>
                 <Text style={styles.quickText}>{t("journeysText")}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push("/(tabs)/messages")}
-                style={styles.quickCard}
-              >
-                <IconBadge name="chatbubble-outline" />
-                <Text style={styles.quickTitle}>{t("messaging")}</Text>
-                <Text style={styles.quickText}>{t("messagingText")}</Text>
               </Pressable>
             </View>
           </View>
@@ -424,7 +404,6 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
 }
 
 const styles = StyleSheet.create({
-  quickGridSecond: { marginTop: 11 },
   safe: { flex: 1 },
   content: { paddingHorizontal: 20, paddingBottom: 34 },
   topbar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 8 },

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { parseFrenchDate } from "@/src/lib/reminders";
 import type { Appointment } from "@/src/types/patient";
 
 export type AppointmentTiming = "upcoming" | "past" | "cancelled";
@@ -24,6 +25,21 @@ export function pastAppointments(appointments: Appointment[], now: Date): Appoin
   return appointments
     .filter((item) => appointmentTiming(item, now) !== "upcoming")
     .sort((a, b) => b.startsAt.localeCompare(a.startsAt));
+}
+
+/** The date and time she typed (dd/mm/yyyy, hh:mm), in the future. */
+export function parseAppointmentDate(
+  dateText: string,
+  timeText: string,
+  now: Date,
+): { startsAt: string } | { error: "errorDate" | "errorTime" | "errorPast" } {
+  const date = parseFrenchDate(dateText);
+  if (!date) return { error: "errorDate" };
+  const time = /^([01]?\d|2[0-3])[:hH]([0-5]\d)$/.exec(timeText.trim());
+  if (!time) return { error: "errorTime" };
+  date.setHours(Number(time[1]), Number(time[2]), 0, 0);
+  if (date.getTime() <= now.getTime()) return { error: "errorPast" };
+  return { startsAt: date.toISOString() };
 }
 
 /** Current time, refreshed every minute, so screens never read the clock during render. */

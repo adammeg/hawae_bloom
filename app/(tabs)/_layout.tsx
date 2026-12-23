@@ -15,10 +15,8 @@ const icons = {
   cycle: ["calendar-outline", "calendar"],
   symptoms: ["pulse-outline", "pulse"],
   appointments: ["time-outline", "time"],
-  messages: ["chatbubble-outline", "chatbubble"],
   garden: ["leaf-outline", "leaf"],
   "sexual-health": ["female-outline", "female"],
-  doctors: ["medkit-outline", "medkit"],
   tips: ["sparkles-outline", "sparkles"],
   profile: ["person-outline", "person"],
 } as const;
@@ -60,10 +58,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="symptoms" options={{ title: tTabs("journal") }} />
         <Tabs.Screen name="garden" options={{ title: tTabs("garden") }} />
         <Tabs.Screen name="appointments" options={{ title: tTabs("appointments") }} />
-        {/* The (demonstration) messaging stays reachable from the home screen and the profile. */}
-        <Tabs.Screen name="messages" options={{ href: null }} />
         <Tabs.Screen name="sexual-health" options={{ title: tTabs("sexology") }} />
-        <Tabs.Screen name="doctors" options={{ href: null }} />
         <Tabs.Screen name="tips" options={{ href: null }} />
         <Tabs.Screen name="profile" options={{ href: null }} />
       </Tabs>

@@ -1,42 +1,23 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Card, DecorativeBackdrop, DemoNotice, Eyebrow, Page } from "@/components/ui";
-import { appointmentTiming, pastAppointments, upcomingAppointments, useNow } from "@/src/lib/appointments";
+import { PrimaryButton } from "@/components/journey-ui";
+import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
+import {
+  appointmentTiming,
+  parseAppointmentDate,
+  pastAppointments,
+  upcomingAppointments,
+  useNow,
+} from "@/src/lib/appointments";
 import { cancelScheduledNotification, scheduleAppointmentReminder } from "@/src/lib/notifications";
 import { usePatientData } from "@/src/state/patient-data-context";
 import type { Appointment } from "@/src/types/patient";
 import { colors } from "@/src/theme/colors";
-import { DATE_LOCALE, FLIP } from "@/src/i18n/core";
+import { DATE_LOCALE } from "@/src/i18n/core";
+import { tJourneys } from "@/src/i18n/texts/journeys";
 import { tAppointments as t } from "@/src/i18n/texts/appointments";
-
-const AVAILABLE_SLOTS = [
-  { days: 7, hour: 9, minute: 30, doctorName: "Dr Lina Haddad", specialty: t("gynecology"), clinic: "Centre HawaeMD" },
-  {
-    days: 9,
-    hour: 14,
-    minute: 0,
-    doctorName: "Dr Sarah Benali",
-    specialty: t("obgyn"),
-    clinic: "Cabinet HawaeMD",
-  },
-  {
-    days: 12,
-    hour: 11,
-    minute: 15,
-    doctorName: "Dr Myriam El Amrani",
-    specialty: t("reproductive"),
-    clinic: "Centre Fertilité HawaeMD",
-  },
-] as const;
-
-function slotDate(now: Date, days: number, hour: number, minute: number): Date {
-  const date = new Date(now);
-  date.setDate(date.getDate() + days);
-  date.setHours(hour, minute, 0, 0);
-  return date;
-}
 
 function formatDate(value: string | Date): string {
   return new Intl.DateTimeFormat(DATE_LOCALE, {
@@ -50,27 +31,45 @@ function formatDate(value: string | Date): string {
 
 export default function AppointmentsScreen() {
   const { data, addAppointment, updateAppointment, cancelAppointment } = usePatientData();
-  const [booking, setBooking] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [who, setWho] = useState("");
+  const [place, setPlace] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState("");
   const now = useNow();
   const upcoming = upcomingAppointments(data.appointments, now);
   const history = pastAppointments(data.appointments, now);
 
-  function book(slot: (typeof AVAILABLE_SLOTS)[number]) {
-    const startsAt = slotDate(new Date(), slot.days, slot.hour, slot.minute).toISOString();
+  function save() {
+    setSaved("");
+    if (!who.trim()) return setError(t("errorWho"));
+    const parsed = parseAppointmentDate(date, time, new Date());
+    if ("error" in parsed) return setError(t(parsed.error));
+    setError("");
     const created = addAppointment({
-      doctorName: slot.doctorName,
-      specialty: slot.specialty,
-      clinic: slot.clinic,
-      startsAt,
+      doctorName: who.trim(),
+      specialty: "",
+      clinic: place.trim(),
+      startsAt: parsed.startsAt,
     });
+    setSaved(t("added"));
     if (data.notificationsEnabled) {
       // Store the notification id on the appointment so cancelling it also cancels its reminder.
-      void scheduleAppointmentReminder(created, data.notificationDetails).then((notificationId) => {
-        if (notificationId) updateAppointment(created.id, { notificationId });
-      });
+      void scheduleAppointmentReminder(created, data.notificationDetails)
+        .then((notificationId) => {
+          if (!notificationId) return;
+          updateAppointment(created.id, { notificationId });
+          setSaved(t("addedReminder"));
+        })
+        .catch(() => undefined);
     }
-    setBooking(false);
-    Alert.alert(t("addedTitle"), `${slot.doctorName}\n${formatDate(startsAt)}\n\n${t("addedDemo")}`);
+    setWho("");
+    setPlace("");
+    setDate("");
+    setTime("");
+    setOpen(false);
   }
 
   function confirmCancellation(appointment: Appointment) {
@@ -85,11 +84,22 @@ export default function AppointmentsScreen() {
     ]);
   }
 
+  const fields = [
+    { key: "who", value: who, onChange: setWho, placeholder: t("whoEx"), numeric: false },
+    { key: "place", value: place, onChange: setPlace, placeholder: "", numeric: false },
+    { key: "date", value: date, onChange: setDate, placeholder: tJourneys("datePlaceholder"), numeric: true },
+    { key: "time", value: time, onChange: setTime, placeholder: "09:30", numeric: true },
+  ] as const;
+
   return (
     <Page>
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe} edges={["top"]}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.headingRow}>
             <View>
               <Eyebrow>{t("eyebrow")}</Eyebrow>
@@ -100,42 +110,45 @@ export default function AppointmentsScreen() {
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={booking ? t("closeSlots") : t("addAppointment")}
-              onPress={() => setBooking((value) => !value)}
+              accessibilityLabel={open ? t("closeForm") : t("addAppointment")}
+              onPress={() => setOpen((value) => !value)}
               style={styles.addButton}
             >
-              <Ionicons name={booking ? "close" : "add"} size={23} color={colors.paper} />
+              <Ionicons name={open ? "close" : "add"} size={23} color={colors.paper} />
             </Pressable>
           </View>
 
-          <View style={styles.demoNotice}>
-            <DemoNotice title={t("demoTitle")}>{t("demoText")}</DemoNotice>
-          </View>
+          <Text style={styles.note}>{t("note")}</Text>
+          {saved ? (
+            <Text accessibilityLiveRegion="polite" style={styles.saved}>
+              {saved}
+            </Text>
+          ) : null}
 
-          {booking ? (
-            <View style={styles.bookingPanel}>
-              <Text style={styles.panelTitle}>{t("chooseSlot")}</Text>
-              <Text style={styles.panelHint}>{t("slotsHint")}</Text>
-              {AVAILABLE_SLOTS.map((slot) => (
-                <Pressable
-                  accessibilityRole="button"
-                  key={`${slot.doctorName}-${slot.days}`}
-                  onPress={() => book(slot)}
-                  style={styles.slot}
-                >
-                  <View style={styles.slotIcon}>
-                    <Ionicons name="calendar-outline" size={19} color={colors.roseDeep} />
-                  </View>
-                  <View style={styles.slotCopy}>
-                    <Text style={styles.slotDoctor}>{slot.doctorName}</Text>
-                    <Text style={styles.slotMeta}>
-                      {slot.specialty} · {formatDate(slotDate(now, slot.days, slot.hour, slot.minute))}
-                    </Text>
-                  </View>
-                  <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.teal} />
-                </Pressable>
+          {open ? (
+            <Card style={styles.form}>
+              {fields.map((field) => (
+                <View key={field.key}>
+                  <Text style={styles.fieldLabel}>{t(field.key)}</Text>
+                  <TextInput
+                    accessibilityLabel={t(field.key)}
+                    value={field.value}
+                    onChangeText={field.onChange}
+                    placeholder={field.placeholder}
+                    placeholderTextColor={colors.muted}
+                    keyboardType={field.numeric ? "numbers-and-punctuation" : "default"}
+                    maxLength={field.numeric ? 10 : 120}
+                    style={styles.input}
+                  />
+                </View>
               ))}
-            </View>
+              {error ? (
+                <Text accessibilityRole="alert" style={styles.error}>
+                  {error}
+                </Text>
+              ) : null}
+              <PrimaryButton label={t("save")} onPress={save} />
+            </Card>
           ) : null}
 
           <Text style={styles.sectionLabel}>{t("upcoming")}</Text>
@@ -153,9 +166,8 @@ export default function AppointmentsScreen() {
                   </View>
                   <View style={styles.appointmentCopy}>
                     <Text style={styles.doctor}>{appointment.doctorName}</Text>
-                    <Text style={styles.specialty}>{appointment.specialty}</Text>
                     <Text style={styles.meta}>
-                      {formatDate(appointment.startsAt)} · {appointment.clinic}
+                      {[formatDate(appointment.startsAt), appointment.clinic].filter(Boolean).join(" · ")}
                     </Text>
                   </View>
                   <Pressable
@@ -216,29 +228,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  bookingPanel: { marginTop: 20, padding: 15, borderRadius: 23, backgroundColor: colors.tealDeep },
-  panelTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "900" },
-  panelHint: { marginTop: 4, marginBottom: 10, color: "#E3EFED", fontSize: 13, lineHeight: 18 },
-  demoNotice: { marginTop: 18 },
-  slot: {
-    marginTop: 8,
-    padding: 11,
-    borderRadius: 15,
-    backgroundColor: colors.paper,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  slotIcon: {
-    width: 39,
-    height: 39,
+  note: { marginTop: 14, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
+  saved: { marginTop: 12, color: colors.teal, fontSize: 14, fontWeight: "900" },
+  form: { marginTop: 16 },
+  fieldLabel: { marginTop: 10, marginBottom: 6, color: colors.ink, fontSize: 13, fontWeight: "900" },
+  input: {
+    minHeight: 48,
     borderRadius: 13,
-    backgroundColor: colors.roseSoft,
-    alignItems: "center",
-    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.cream,
+    paddingHorizontal: 12,
+    color: colors.ink,
+    fontSize: 15,
   },
-  slotCopy: { flex: 1, marginLeft: 10 },
-  slotDoctor: { color: colors.ink, fontSize: 14, fontWeight: "900" },
-  slotMeta: { marginTop: 3, color: colors.muted, fontSize: 12, lineHeight: 17 },
+  error: { marginTop: 10, color: colors.danger, fontSize: 14, fontWeight: "800" },
   sectionLabel: {
     marginTop: 24,
     marginBottom: 9,
@@ -261,7 +265,6 @@ const styles = StyleSheet.create({
   dateMonth: { color: colors.roseDeep, fontSize: 11, fontWeight: "900" },
   appointmentCopy: { flex: 1, marginLeft: 11 },
   doctor: { color: colors.ink, fontSize: 13, fontWeight: "900" },
-  specialty: { marginTop: 2, color: colors.teal, fontSize: 12, fontWeight: "800" },
   meta: { marginTop: 4, color: colors.muted, fontSize: 12, lineHeight: 17 },
   cancel: {
     width: 35,

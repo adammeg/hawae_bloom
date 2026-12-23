@@ -3,6 +3,9 @@ import { defineTexts } from "../core";
 /** Settings screen. */
 export const tSettings = defineTexts({
   fr: {
+    onlyHere: "Ces données sont seulement sur ce téléphone",
+    onlyHereText:
+      "Si vous le perdez ou en changez, vous risquez de tout perdre : personne ne peut les récupérer. Gardez un PDF à jour (mesures, symptômes, rendez-vous) et notez à part vos dates importantes.",
     themeLight: "Clair",
     themeDark: "Sombre",
     themeSystem: "Système",
@@ -36,6 +39,9 @@ export const tSettings = defineTexts({
     exportPdfText: "Mesures, symptômes et rendez-vous à venir.",
   },
   ar: {
+    onlyHere: "هذه البيانات على هذا الهاتف فقط",
+    onlyHereText:
+      "إن فقدتِه أو غيّرتِه فقد تخسرين كل شيء: لا يستطيع أحد استرجاعها. احتفظي بنسخة PDF محدّثة (القياسات والأعراض والمواعيد) ودوّني تواريخكِ المهمة في مكان آخر.",
     themeLight: "فاتح",
     themeDark: "داكن",
     themeSystem: "النظام",
@@ -67,6 +73,9 @@ export const tSettings = defineTexts({
     exportPdfText: "القياسات والأعراض والمواعيد القادمة.",
   },
   en: {
+    onlyHere: "This data is only on this phone",
+    onlyHereText:
+      "If you lose or change it, you may lose everything: nobody can recover it. Keep an up-to-date PDF (measurements, symptoms, appointments) and write your important dates elsewhere.",
     themeLight: "Light",
     themeDark: "Dark",
     themeSystem: "System",
@@ -99,6 +108,9 @@ export const tSettings = defineTexts({
     exportPdfText: "Measurements, symptoms and upcoming appointments.",
   },
   aeb: {
+    onlyHere: "المعلومات هذي في التليفون هذا برك",
+    onlyHereText:
+      "كان يضيع ولّا تبدّلو، تنجّم تخسر كل شي: حتى حد ما ينجّم يرجّعهم. خلّي عندك PDF جديد (القياسات، الأعراض والمواعيد) واكتب التواريخ المهمة في بلاصة أخرى.",
     themeLight: "فاتح",
     themeDark: "غامق",
     themeSystem: "كيف التليفون",

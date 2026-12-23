@@ -3,6 +3,7 @@ import { defineTexts } from "../core";
 /** First-launch onboarding. */
 export const tWelcome = defineTexts({
   fr: {
+    onlyHere: "Vos données de santé restent sur ce téléphone : si vous en changez, elles peuvent être perdues.",
     today: "Aujourd’hui",
     threeDaysAgo: "Il y a 3 jours",
     sevenDaysAgo: "Il y a 7 jours",
@@ -42,6 +43,7 @@ export const tWelcome = defineTexts({
     footer: "Conseils généraux · votre équipe médicale reste votre référence.",
   },
   ar: {
+    onlyHere: "تبقى بياناتكِ الصحية على هذا الهاتف: إن غيّرتِه فقد تضيع.",
     today: "اليوم",
     threeDaysAgo: "منذ 3 أيام",
     sevenDaysAgo: "منذ 7 أيام",
@@ -78,6 +80,7 @@ export const tWelcome = defineTexts({
     footer: "نصائح عامة · يبقى فريقكِ الطبي مرجعكِ.",
   },
   en: {
+    onlyHere: "Your health data stays on this phone: if you change phones, it may be lost.",
     today: "Today",
     threeDaysAgo: "3 days ago",
     sevenDaysAgo: "7 days ago",
@@ -115,6 +118,7 @@ export const tWelcome = defineTexts({
     footer: "General advice · your medical team remains your reference.",
   },
   aeb: {
+    onlyHere: "معلومات صحتك تقعد في التليفون هذا: كان تبدّلو، تنجّم تضيع.",
     today: "اليوم",
     threeDaysAgo: "عندها 3 أيّام",
     sevenDaysAgo: "عندها 7 أيّام",
