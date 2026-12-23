@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   big: { marginTop: 12, color: colors.ink, fontSize: 18, fontWeight: "900" },
   subtitle: { color: colors.ink, fontSize: 14, fontWeight: "900" },
   history: { marginTop: 14 },
-  small: { marginTop: 6, color: colors.muted, fontSize: 12, lineHeight: 18 },
+  small: { marginTop: 6, color: colors.muted, fontSize: 13, lineHeight: 18 },
   call: {
     marginTop: 10,
     minHeight: 46,

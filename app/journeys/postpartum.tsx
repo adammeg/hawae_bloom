@@ -212,9 +212,9 @@ const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 40 },
   top: { marginTop: 14 },
   text: { color: colors.inkSoft, fontSize: 14, lineHeight: 21 },
-  small: { marginTop: 6, color: colors.muted, fontSize: 12, lineHeight: 17 },
+  small: { marginTop: 6, color: colors.muted, fontSize: 13, lineHeight: 18 },
   hero: { marginTop: 14, backgroundColor: colors.tealDeep },
-  heroLabel: { color: "#D7E8E5", fontSize: 12, fontWeight: "900", letterSpacing: 0.8 },
+  heroLabel: { color: "#D7E8E5", fontSize: 13, fontWeight: "900", letterSpacing: 0.8 },
   heroValue: { marginTop: 4, color: "#FFFFFF", fontSize: 24, fontWeight: "900" },
   heroText: { marginTop: 6, color: "#E3EFED", fontSize: 14, lineHeight: 20 },
   input: {

@@ -195,7 +195,7 @@ export function PrimaryButton({
 
 const styles = StyleSheet.create({
   block: { marginTop: 14 },
-  label: { marginBottom: 8, color: colors.muted, fontSize: 12, fontWeight: "900", letterSpacing: 0.6 },
+  label: { marginBottom: 8, color: colors.muted, fontSize: 13, fontWeight: "900", letterSpacing: 0.6 },
   scale: { flexDirection: "row", gap: 6 },
   step: {
     flex: 1,
@@ -211,10 +211,10 @@ const styles = StyleSheet.create({
   stepText: { color: colors.ink, fontSize: 15, fontWeight: "900" },
   stepTextActive: { color: colors.paper },
   scaleLegend: { marginTop: 4, flexDirection: "row", justifyContent: "space-between" },
-  legend: { color: colors.muted, fontSize: 12 },
+  legend: { color: colors.muted, fontSize: 13 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   chip: {
-    minHeight: 40,
+    minHeight: 44,
     paddingHorizontal: 12,
     borderRadius: 12,
     borderWidth: 1,
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.teal, borderColor: colors.teal },
   chipText: { color: colors.inkSoft, fontSize: 13, fontWeight: "800" },
   chipTextActive: { color: colors.paper },
-  check: { marginTop: 10, minHeight: 40, flexDirection: "row", alignItems: "center", gap: 10 },
+  check: { marginTop: 6, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10 },
   box: {
     width: 24,
     height: 24,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   call: {
     marginTop: 10,
     alignSelf: "flex-start",
-    minHeight: 42,
+    minHeight: 44,
     paddingHorizontal: 12,
     borderRadius: 12,
     backgroundColor: "#FFFFFF",

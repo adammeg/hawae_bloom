@@ -164,5 +164,5 @@ const styles = StyleSheet.create({
   referencesTitle: { marginTop: 18, color: colors.ink, fontSize: 15, fontWeight: "900" },
   reference: { marginTop: 8, flexDirection: "row", gap: 8, alignItems: "flex-start" },
   referenceText: { flex: 1, color: colors.teal, fontSize: 13, lineHeight: 19, textDecorationLine: "underline" },
-  meta: { marginTop: 16, color: colors.muted, fontSize: 12, lineHeight: 17 },
+  meta: { marginTop: 16, color: colors.muted, fontSize: 13, lineHeight: 18 },
 });

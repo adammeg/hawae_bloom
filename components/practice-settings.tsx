@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center" },
   copy: { flex: 1, marginEnd: 12 },
   title: { color: colors.ink, fontSize: 14, fontWeight: "900" },
-  text: { marginTop: 5, color: colors.inkSoft, fontSize: 12, lineHeight: 18 },
+  text: { marginTop: 5, color: colors.inkSoft, fontSize: 13, lineHeight: 18 },
   link: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 10 },
   linkText: { flex: 1, color: colors.teal, fontSize: 14, fontWeight: "800" },
 });

@@ -73,8 +73,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "#FFF6DE",
     color: "#5C3B00",
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 13,
+    lineHeight: 18,
   },
   retry: {
     marginTop: 22,

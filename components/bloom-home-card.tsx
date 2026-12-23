@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, fontSize: 15, fontWeight: "900" },
   text: { color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
   strong: { color: colors.ink, fontWeight: "900" },
-  label: { color: colors.muted, fontSize: 11, fontWeight: "900", letterSpacing: 0.8 },
+  label: { color: colors.muted, fontSize: 12, fontWeight: "900", letterSpacing: 0.8 },
   progress: { marginTop: 8 },
   mission: {
     marginTop: 12,

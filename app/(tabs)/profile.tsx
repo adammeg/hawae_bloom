@@ -291,7 +291,7 @@ export default function ProfileScreen() {
             <View style={styles.privacyCopy}>
               <Text style={styles.privacyTitle}>{t("localStorage")}</Text>
               <Text style={styles.privacyText}>{t("localStorageText")}</Text>
-              <Pressable accessibilityRole="link" onPress={() => router.push("/privacy" as Href)} hitSlop={6}>
+              <Pressable accessibilityRole="link" onPress={() => router.push("/privacy" as Href)} hitSlop={12}>
                 <Text style={styles.privacyLink}>{t("readPolicy")}</Text>
               </Pressable>
             </View>
@@ -481,8 +481,8 @@ const styles = StyleSheet.create({
   content: { padding: 20, paddingBottom: 36 },
   topbar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   back: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: 14,
     backgroundColor: colors.paper,
     borderWidth: 1,
@@ -503,11 +503,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   avatarText: { color: colors.roseDeep, fontSize: 22, fontWeight: "900" },
-  identityCopy: { flex: 1, marginLeft: 13 },
-  inputLabel: { color: colors.muted, fontSize: 12, fontWeight: "900", letterSpacing: 1 },
+  identityCopy: { flex: 1, marginStart: 13 },
+  inputLabel: { color: colors.muted, fontSize: 13, fontWeight: "900", letterSpacing: 1 },
   nameInput: {
-    marginTop: 2,
-    paddingVertical: 3,
+    minHeight: 44,
     color: colors.ink,
     fontSize: 19,
     fontWeight: "900",
@@ -523,7 +522,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
     marginBottom: 9,
     color: colors.muted,
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "900",
     letterSpacing: 1.2,
   },
@@ -538,9 +537,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  profileLinkCopy: { flex: 1, marginLeft: 10 },
+  profileLinkCopy: { flex: 1, marginStart: 10 },
   profileLinkTitle: { color: colors.ink, fontSize: 14, fontWeight: "900" },
-  profileLinkHint: { marginTop: 3, color: colors.muted, fontSize: 12 },
+  profileLinkHint: { marginTop: 3, color: colors.muted, fontSize: 13 },
   stepperRow: { minHeight: 76, flexDirection: "row", alignItems: "center" },
   settingIcon: {
     width: 39,
@@ -550,9 +549,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  settingCopy: { flex: 1, marginLeft: 10 },
-  settingTitle: { color: colors.ink, fontSize: 12, fontWeight: "900" },
-  settingHint: { marginTop: 3, color: colors.muted, fontSize: 12 },
+  settingCopy: { flex: 1, marginStart: 10 },
+  settingTitle: { color: colors.ink, fontSize: 13, fontWeight: "900" },
+  settingHint: { marginTop: 3, color: colors.muted, fontSize: 13 },
   divider: { height: 1, backgroundColor: colors.border },
   stepper: {
     flexDirection: "row",
@@ -564,7 +563,7 @@ const styles = StyleSheet.create({
   stepButton: { width: 32, height: 42, alignItems: "center", justifyContent: "center" },
   stepValue: { minWidth: 39, alignItems: "center" },
   stepNumber: { color: colors.teal, fontSize: 14, fontWeight: "900" },
-  stepUnit: { color: colors.muted, fontSize: 10, fontWeight: "700" },
+  stepUnit: { color: colors.muted, fontSize: 12, fontWeight: "700" },
   dateRow: { minHeight: 76, flexDirection: "row", alignItems: "center" },
   dateValue: { color: colors.roseDeep, fontSize: 14, fontWeight: "900" },
   privacyCard: { flexDirection: "row", alignItems: "flex-start", backgroundColor: colors.tealMist, shadowOpacity: 0 },
@@ -576,8 +575,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  privacyCopy: { flex: 1, marginLeft: 11 },
-  privacyTitle: { color: colors.tealDeep, fontSize: 12, fontWeight: "900" },
+  privacyCopy: { flex: 1, marginStart: 11 },
+  privacyTitle: { color: colors.tealDeep, fontSize: 13, fontWeight: "900" },
   privacyText: { marginTop: 4, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
   resetButton: {
     marginTop: 18,
@@ -591,7 +590,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  resetText: { color: colors.danger, fontSize: 12, fontWeight: "900" },
+  resetText: { color: colors.danger, fontSize: 13, fontWeight: "900" },
   logoutButton: {
     marginTop: 10,
     minHeight: 46,
@@ -604,6 +603,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  logoutText: { color: colors.teal, fontSize: 12, fontWeight: "900" },
-  version: { marginTop: 19, textAlign: "center", color: colors.muted, fontSize: 12 },
+  logoutText: { color: colors.teal, fontSize: 13, fontWeight: "900" },
+  version: { marginTop: 19, textAlign: "center", color: colors.muted, fontSize: 13 },
 });

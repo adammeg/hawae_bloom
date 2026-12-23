@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   itemLocked: { backgroundColor: colors.cream },
-  rarity: { fontSize: 11, fontWeight: "900", textTransform: "uppercase" },
+  rarity: { fontSize: 12, fontWeight: "900", textTransform: "uppercase" },
   itemName: { color: colors.ink, fontSize: 14, fontWeight: "900" },
-  itemDescription: { color: colors.inkSoft, fontSize: 12, lineHeight: 17 },
+  itemDescription: { color: colors.inkSoft, fontSize: 13, lineHeight: 18 },
 });

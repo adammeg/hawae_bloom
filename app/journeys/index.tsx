@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: colors.tealMist,
     color: colors.teal,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: "900",
   },
   link: { marginTop: 20, color: colors.teal, fontSize: 14, fontWeight: "800", textDecorationLine: "underline" },

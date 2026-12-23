@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     ...shadows.card,
   },
-  eyebrow: { textAlign: "center", color: colors.roseDeep, fontSize: 12, fontWeight: "900", letterSpacing: 1.1 },
+  eyebrow: { textAlign: "center", color: colors.roseDeep, fontSize: 13, fontWeight: "900", letterSpacing: 1.1 },
   title: {
     marginTop: 9,
     textAlign: "center",
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
   },
   titleAccent: { color: colors.roseDeep },
   subtitle: { marginTop: 9, textAlign: "center", color: colors.inkSoft, fontSize: 14, lineHeight: 20 },
-  label: { marginTop: 22, color: colors.ink, fontSize: 12, fontWeight: "900", letterSpacing: 0.8 },
+  label: { marginTop: 22, color: colors.ink, fontSize: 13, fontWeight: "900", letterSpacing: 0.8 },
   inputWrap: {
     marginTop: 7,
     height: 51,
@@ -386,9 +386,9 @@ const styles = StyleSheet.create({
   },
   radioActive: { borderColor: colors.roseDeep },
   radioCenter: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.roseDeep },
-  dateCopy: { flex: 1, marginLeft: 10 },
-  dateLabel: { color: colors.ink, fontSize: 12, fontWeight: "900" },
-  dateValue: { marginTop: 2, color: colors.muted, fontSize: 12 },
+  dateCopy: { flex: 1, marginStart: 10 },
+  dateLabel: { color: colors.ink, fontSize: 13, fontWeight: "900" },
+  dateValue: { marginTop: 2, color: colors.muted, fontSize: 13 },
   privacy: { marginTop: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  privacyText: { color: colors.muted, fontSize: 12, fontWeight: "700" },
+  privacyText: { color: colors.muted, fontSize: 13, fontWeight: "700" },
 });

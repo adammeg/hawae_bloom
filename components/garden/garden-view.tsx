@@ -189,7 +189,7 @@ function Control({
 }
 
 const styles = StyleSheet.create({
-  ambience: { marginTop: 8, color: colors.muted, fontSize: 12 },
+  ambience: { marginTop: 8, color: colors.muted, fontSize: 13 },
   stage: {
     height: 340,
     borderRadius: 24,
@@ -226,5 +226,5 @@ const styles = StyleSheet.create({
   toggleActive: { backgroundColor: colors.teal, borderColor: colors.teal },
   toggleText: { color: colors.teal, fontSize: 13, fontWeight: "900" },
   toggleTextActive: { color: colors.paper },
-  note: { marginTop: 8, color: colors.muted, fontSize: 12, lineHeight: 17 },
+  note: { marginTop: 8, color: colors.muted, fontSize: 13, lineHeight: 18 },
 });

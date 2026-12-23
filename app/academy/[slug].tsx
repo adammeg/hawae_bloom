@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     alignSelf: "flex-start",
     paddingHorizontal: 14,
-    minHeight: 40,
+    minHeight: 44,
     borderRadius: 12,
     backgroundColor: colors.teal,
     justifyContent: "center",

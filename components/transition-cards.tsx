@@ -222,6 +222,6 @@ const styles = StyleSheet.create({
   card: { marginTop: 16, borderWidth: 1, borderColor: colors.roseSoft },
   title: { color: colors.ink, fontSize: 18, fontWeight: "900" },
   text: { marginTop: 8, color: colors.inkSoft, fontSize: 15, lineHeight: 22 },
-  small: { marginTop: 10, color: colors.muted, fontSize: 12, lineHeight: 17 },
+  small: { marginTop: 10, color: colors.muted, fontSize: 13, lineHeight: 18 },
   actions: { marginTop: 14, gap: 10 },
 });

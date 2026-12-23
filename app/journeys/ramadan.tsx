@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   section: { marginBottom: 10 },
   subtitle: { marginBottom: 6, color: colors.ink, fontSize: 15, fontWeight: "900" },
   text: { color: colors.inkSoft, fontSize: 14, lineHeight: 21 },
-  small: { marginTop: 10, color: colors.muted, fontSize: 12, lineHeight: 18 },
+  small: { marginTop: 10, color: colors.muted, fontSize: 13, lineHeight: 18 },
   warning: { gap: 6 },
   call: {
     marginTop: 8,

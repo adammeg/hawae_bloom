@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionTitle: { color: colors.ink, fontSize: 18, fontWeight: "900", letterSpacing: -0.35 },
-  sectionAction: { color: colors.teal, fontSize: 12, fontWeight: "800" },
+  sectionAction: { color: colors.teal, fontSize: 13, fontWeight: "800" },
   card: {
     backgroundColor: colors.paper,
     borderRadius: 22,

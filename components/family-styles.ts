@@ -8,7 +8,7 @@ export const familyStyles = StyleSheet.create({
   text: { marginTop: 6, color: colors.inkSoft, fontSize: 14, lineHeight: 21 },
   subtitle: { marginTop: 10, color: colors.ink, fontSize: 15, fontWeight: "900" },
   warn: { marginTop: 10, color: colors.danger, fontSize: 14, fontWeight: "800", lineHeight: 21 },
-  small: { marginTop: 8, color: colors.muted, fontSize: 12, lineHeight: 18 },
+  small: { marginTop: 8, color: colors.muted, fontSize: 13, lineHeight: 18 },
   big: { color: colors.ink, fontSize: 17, fontWeight: "900" },
   input: {
     marginTop: 8,

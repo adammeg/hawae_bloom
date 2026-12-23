@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   phase: { padding: 14 },
   phaseTitle: { color: colors.teal, fontSize: 15, fontWeight: "900", marginBottom: 4 },
   text: { marginTop: 2, color: colors.inkSoft, fontSize: 14, lineHeight: 21 },
-  small: { marginTop: 8, color: colors.muted, fontSize: 12, lineHeight: 17 },
+  small: { marginTop: 8, color: colors.muted, fontSize: 13, lineHeight: 18 },
   saved: { marginTop: 8, color: colors.teal, fontSize: 13, fontWeight: "800" },
   error: { marginTop: 8, color: colors.danger, fontSize: 13, fontWeight: "700" },
 });

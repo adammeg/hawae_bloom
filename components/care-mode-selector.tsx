@@ -67,10 +67,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   iconSelected: { backgroundColor: colors.roseDeep },
-  copy: { flex: 1, marginLeft: 11 },
-  title: { color: colors.ink, fontSize: 12, fontWeight: "900" },
+  copy: { flex: 1, marginStart: 11 },
+  title: { color: colors.ink, fontSize: 13, fontWeight: "900" },
   titleSelected: { color: colors.roseDeep },
-  description: { marginTop: 3, color: colors.muted, fontSize: 12, lineHeight: 17 },
+  description: { marginTop: 3, color: colors.muted, fontSize: 13, lineHeight: 18 },
   radio: {
     width: 20,
     height: 20,

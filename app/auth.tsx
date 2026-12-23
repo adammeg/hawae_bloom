@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 6,
   },
-  secureText: { color: colors.teal, fontSize: 12, fontWeight: "900", letterSpacing: 0.7 },
+  secureText: { color: colors.teal, fontSize: 13, fontWeight: "900", letterSpacing: 0.7 },
   heroIcon: {
     alignSelf: "center",
     width: 76,
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     ...shadows.card,
   },
-  eyebrow: { textAlign: "center", color: colors.roseDeep, fontSize: 12, fontWeight: "900", letterSpacing: 1.2 },
+  eyebrow: { textAlign: "center", color: colors.roseDeep, fontSize: 13, fontWeight: "900", letterSpacing: 1.2 },
   title: {
     marginTop: 8,
     textAlign: "center",
@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: colors.cream,
   },
-  switchButton: { flex: 1, minHeight: 38, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+  switchButton: { flex: 1, minHeight: 44, borderRadius: 11, alignItems: "center", justifyContent: "center" },
   switchButtonActive: {
     backgroundColor: colors.paper,
     borderWidth: 1,
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
   switchText: { color: colors.muted, fontSize: 14, fontWeight: "800" },
   switchTextActive: { color: colors.teal },
   fieldBlock: { marginTop: 14 },
-  label: { marginBottom: 6, color: colors.ink, fontSize: 12, fontWeight: "900", letterSpacing: 0.8 },
+  label: { marginBottom: 6, color: colors.ink, fontSize: 13, fontWeight: "900", letterSpacing: 0.8 },
   inputWrap: {
     height: 51,
     borderRadius: 15,
@@ -497,5 +497,5 @@ const styles = StyleSheet.create({
   consentText: { flex: 1, color: colors.ink, fontSize: 13, lineHeight: 19 },
   consentLink: { color: colors.teal, fontWeight: "900", textDecorationLine: "underline" },
   privacyRow: { marginTop: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  privacyText: { color: colors.muted, fontSize: 12, fontWeight: "700" },
+  privacyText: { color: colors.muted, fontSize: 13, fontWeight: "700" },
 });

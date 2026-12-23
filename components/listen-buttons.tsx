@@ -103,5 +103,5 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   label: { color: colors.teal, fontSize: 14, fontWeight: "900" },
-  note: { marginTop: 8, color: colors.muted, fontSize: 12, lineHeight: 18 },
+  note: { marginTop: 8, color: colors.muted, fontSize: 13, lineHeight: 18 },
 });
