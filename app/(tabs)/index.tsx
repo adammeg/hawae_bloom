@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, type Href } from "expo-router";
+import type { ComponentProps } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BloomHomeCard } from "@/components/bloom-home-card";
@@ -7,8 +8,8 @@ import { HomeAnnouncements } from "@/components/home-announcements";
 import { RamadanHomeCard } from "@/components/ramadan-card";
 import { BrandMark } from "@/components/brand";
 import { TransitionCards } from "@/components/transition-cards";
-import { ActionButton, Card, DecorativeBackdrop, Eyebrow, IconBadge, Page, SectionTitle } from "@/components/ui";
-import { CARE_MODE_CONTENT, tipsForMode } from "@/src/data/care-content";
+import { Card, DecorativeBackdrop, Page, SectionTitle } from "@/components/ui";
+import { tipsForMode } from "@/src/data/care-content";
 import { daysBetween, formatShortDate, fromIsoDate, getNextPeriodStart } from "@/src/lib/dates";
 import { upcomingAppointments, useNow } from "@/src/lib/appointments";
 import { pregnancyProgress } from "@/src/lib/care-timeline";
@@ -27,11 +28,6 @@ export default function HomeScreen() {
   const { settings } = useCycle();
   const { data, toggleReminder } = usePatientData();
   const displayName = settings.firstName || t("you");
-  const modeContent = CARE_MODE_CONTENT[settings.careMode];
-  // The title is split after its first comma (Latin "," or Arabic "،") to accent the second half.
-  const commaIndex = modeContent.title.search(/[,،]/);
-  const titleStart = commaIndex >= 0 ? modeContent.title.slice(0, commaIndex + 1) : modeContent.title;
-  const titleEnd = commaIndex >= 0 ? modeContent.title.slice(commaIndex + 1).trim() : "";
   const tips = tipsForMode(settings.careMode, settings.pregnancyTrimester);
   const featuredTip = tips.find((tip) => tip.featured) ?? tips[0];
   const now = useNow();
@@ -40,7 +36,6 @@ export default function HomeScreen() {
   const todayReminders = data.reminders
     .filter((item) => isReminderDueOn(item))
     .sort((a, b) => a.time.localeCompare(b.time));
-  const remainingReminders = todayReminders.filter((item) => item.lastCompletedDate !== todayKey).length;
   const dayLabel = new Intl.DateTimeFormat(DATE_LOCALE, { weekday: "long", day: "numeric", month: "long" }).format(
     new Date(),
   );
@@ -51,7 +46,13 @@ export default function HomeScreen() {
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.topbar}>
-            <BrandMark />
+            <BrandMark compact />
+            <View style={styles.greeting}>
+              <Text accessibilityRole="header" numberOfLines={1} style={styles.hello}>
+                {t("hello", { name: displayName })}
+              </Text>
+              <Text style={styles.date}>{dayLabel.charAt(0).toUpperCase() + dayLabel.slice(1)}</Text>
+            </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t("openProfile")}
@@ -62,185 +63,151 @@ export default function HomeScreen() {
             </Pressable>
           </View>
 
-          <View style={styles.welcome}>
-            <Eyebrow>{t("hello", { name: displayName.toUpperCase() })}</Eyebrow>
-            <Text style={styles.title}>
-              {titleStart}
-              {`\n`}
-              <Text style={styles.titleRose}>{titleEnd}</Text>
-            </Text>
-            <Text style={styles.subtitle}>{modeContent.subtitle}</Text>
+          <ModeHero settings={settings} />
+          <TransitionCards />
+
+          <View style={styles.quickRow}>
+            <QuickAction
+              icon="pulse-outline"
+              label={t("quickSymptom")}
+              onPress={() => router.push("/(tabs)/symptoms")}
+            />
+            <QuickAction icon="alarm-outline" label={t("quickReminders")} onPress={() => router.push("/reminders")} />
+            <QuickAction
+              icon="git-branch-outline"
+              label={t("quickJourneys")}
+              onPress={() => router.push("/journeys" as Href)}
+            />
           </View>
 
           <HomeAnnouncements />
 
-          <View style={styles.dayBanner}>
-            <View style={styles.dayIcon}>
-              <Ionicons name="sunny-outline" size={21} color={colors.gold} />
-            </View>
-            <View style={styles.dayCopy}>
-              <Text style={styles.dayEyebrow}>{t("yourDay")}</Text>
-              <Text style={styles.dayTitle}>{dayLabel.charAt(0).toUpperCase() + dayLabel.slice(1)}</Text>
-            </View>
-            <Text style={styles.dayCount}>{t("reminders", { count: remainingReminders })}</Text>
-          </View>
-
-          <ModeHero settings={settings} />
-          <TransitionCards />
-          <RamadanHomeCard />
-
-          <BloomHomeCard />
-
-          <View style={styles.section}>
-            <SectionTitle title={t("nextAppointment")} />
-            {nextAppointment ? (
-              <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/appointments")}>
-                <Card style={styles.nextAppointment}>
-                  <View style={styles.appointmentIcon}>
-                    <Ionicons name="calendar-outline" size={21} color={colors.roseDeep} />
-                  </View>
-                  <View style={styles.appointmentCopy}>
-                    <Text style={styles.appointmentDoctor}>{nextAppointment.doctorName}</Text>
-                    <Text style={styles.appointmentMeta}>
-                      {new Intl.DateTimeFormat(DATE_LOCALE, {
-                        weekday: "short",
-                        day: "numeric",
-                        month: "short",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      }).format(new Date(nextAppointment.startsAt))}{" "}
-                      {nextAppointment.clinic ? `· ${nextAppointment.clinic}` : ""}
-                    </Text>
-                  </View>
-                  <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.teal} />
-                </Card>
-              </Pressable>
-            ) : (
-              <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/appointments")}>
-                <Card style={styles.emptyAppointment}>
-                  <Text style={styles.emptyAppointmentText}>{t("noAppointment")}</Text>
-                </Card>
-              </Pressable>
-            )}
-          </View>
-
           <View style={styles.section}>
             <View style={styles.sectionHeading}>
-              <SectionTitle title={t("todayReminders")} />
-              <Pressable accessibilityRole="button" onPress={() => router.push("/reminders")}>
-                <Text style={styles.manageReminders}>{t("manage")}</Text>
+              <SectionTitle title={t("today")} />
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={() => router.push("/reminders")}
+                style={styles.manage}
+              >
+                <Text style={styles.manageText}>{t("manage")}</Text>
               </Pressable>
             </View>
-            <Card style={styles.remindersCard}>
-              {todayReminders.map((reminder, index) => {
+            <Card style={styles.todayCard}>
+              {todayReminders.map((reminder) => {
                 const completed = reminder.lastCompletedDate === todayKey;
                 return (
-                  <View key={reminder.id}>
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() => toggleReminder(reminder.id)}
-                      style={styles.reminderRow}
-                    >
-                      <View style={[styles.reminderCheck, completed && styles.reminderCheckDone]}>
-                        {completed ? <Ionicons name="checkmark" size={15} color={colors.paper} /> : null}
-                      </View>
-                      <View style={styles.reminderCopy}>
-                        <Text style={[styles.reminderTitle, completed && styles.reminderTitleDone]}>
-                          {reminder.title}
-                        </Text>
-                        <Text style={styles.reminderTime}>{reminder.time}</Text>
-                      </View>
-                    </Pressable>
-                    {index < todayReminders.length - 1 ? <View style={styles.reminderDivider} /> : null}
-                  </View>
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    aria-checked={completed}
+                    key={reminder.id}
+                    onPress={() => toggleReminder(reminder.id)}
+                    style={[styles.todayRow, styles.todayDivided]}
+                  >
+                    <Ionicons
+                      name={completed ? "checkmark-circle" : "ellipse-outline"}
+                      size={25}
+                      color={completed ? colors.teal : colors.muted}
+                    />
+                    <Text style={[styles.todayTitle, completed && styles.todayDone]}>{reminder.title}</Text>
+                    <Text style={styles.todayTime}>{reminder.time}</Text>
+                  </Pressable>
                 );
               })}
               {!todayReminders.length ? (
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => router.push("/reminders")}
-                  style={styles.emptyReminder}
+                  style={[styles.todayRow, styles.todayDivided]}
                 >
-                  <Ionicons name="add-circle-outline" size={19} color={colors.teal} />
-                  <Text style={styles.emptyReminderText}>{t("scheduleReminder")}</Text>
+                  <Ionicons name="add-circle-outline" size={25} color={colors.teal} />
+                  <Text style={[styles.todayTitle, styles.todayLink]}>{t("scheduleReminder")}</Text>
                 </Pressable>
               ) : null}
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/(tabs)/appointments")}
+                style={styles.todayRow}
+              >
+                <Ionicons name="calendar-outline" size={25} color={colors.roseDeep} />
+                {nextAppointment ? (
+                  <View style={styles.todayCopy}>
+                    <Text style={styles.todayTitle}>{nextAppointment.doctorName}</Text>
+                    <Text style={styles.todayMeta}>
+                      {new Intl.DateTimeFormat(DATE_LOCALE, {
+                        weekday: "short",
+                        day: "numeric",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      }).format(new Date(nextAppointment.startsAt))}
+                      {nextAppointment.clinic ? ` · ${nextAppointment.clinic}` : ""}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text style={[styles.todayTitle, styles.todayLink]}>{t("noAppointment")}</Text>
+                )}
+                <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.muted} />
+              </Pressable>
             </Card>
           </View>
+
+          <RamadanHomeCard />
+          <BloomHomeCard />
 
           {featuredTip ? (
             <View style={styles.section}>
               <SectionTitle title={t("tipOfDay")} />
-              <Card style={styles.tipCard}>
-                <IconBadge
-                  name={
-                    settings.careMode === "pma"
-                      ? "flask-outline"
-                      : settings.careMode === "pregnancy"
-                        ? "heart-outline"
-                        : "leaf-outline"
-                  }
-                  tone="rose"
-                />
-                <View style={styles.tipBody}>
-                  <Text style={styles.tipCategory}>{featuredTip.category}</Text>
-                  <Text style={styles.tipTitle}>{featuredTip.title}</Text>
-                  <Text style={styles.tipSummary}>{featuredTip.summary}</Text>
-                </View>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.push("/(tabs)/tips")}
-                  style={styles.roundArrow}
-                >
-                  <Ionicons name="arrow-forward" style={FLIP} size={17} color={colors.teal} />
-                </Pressable>
-              </Card>
+              <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/tips")}>
+                <Card style={styles.tipCard}>
+                  <View style={styles.tipBody}>
+                    <Text style={styles.tipCategory}>{featuredTip.category}</Text>
+                    <Text style={styles.tipTitle}>{featuredTip.title}</Text>
+                    <Text style={styles.tipSummary}>{featuredTip.summary}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" style={FLIP} size={18} color={colors.muted} />
+                </Card>
+              </Pressable>
             </View>
           ) : null}
 
-          <View style={styles.section}>
-            <SectionTitle title={t("essentials")} />
-            <View style={styles.quickGrid}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push("/(tabs)/tips")}
-                style={styles.quickCard}
-              >
-                <IconBadge name="sparkles-outline" tone="gold" />
-                <Text style={styles.quickTitle}>{t("verifiedTips")}</Text>
-                <Text style={styles.quickText}>{t("verifiedTipsText", { mode: modeContent.label.toLowerCase() })}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => router.push("/journeys" as Href)}
-                style={styles.quickCard}
-              >
-                <IconBadge name="git-branch-outline" tone="rose" />
-                <Text style={styles.quickTitle}>{t("journeys")}</Text>
-                <Text style={styles.quickText}>{t("journeysText")}</Text>
-              </Pressable>
-            </View>
-          </View>
-
-          <Card style={styles.reassurance}>
-            <Ionicons name="medical-outline" size={23} color={colors.teal} />
-            <View style={styles.reassuranceCopy}>
-              <Text style={styles.reassuranceTitle}>{t("reassuranceTitle")}</Text>
-              <Text style={styles.reassuranceText}>{t("reassuranceText")}</Text>
-            </View>
-          </Card>
-
-          <View style={styles.lastAction}>
-            <ActionButton
-              label={t("changeMode")}
-              icon="options-outline"
-              secondary
-              onPress={() => router.push("/(tabs)/profile")}
-            />
-          </View>
+          <Text style={styles.reassurance}>
+            <Text style={styles.reassuranceTitle}>{t("reassuranceTitle")}. </Text>
+            {t("reassuranceText")}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/(tabs)/profile")}
+            style={styles.changeMode}
+          >
+            <Ionicons name="options-outline" size={18} color={colors.teal} />
+            <Text style={styles.manageText}>{t("changeMode")}</Text>
+          </Pressable>
         </ScrollView>
       </SafeAreaView>
     </Page>
+  );
+}
+
+function QuickAction({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: ComponentProps<typeof Ionicons>["name"];
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.quick, pressed && styles.quickPressed]}
+    >
+      <Ionicons name={icon} size={24} color={colors.teal} />
+      <Text style={styles.quickText}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -406,11 +373,14 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { paddingHorizontal: 20, paddingBottom: 34 },
-  topbar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 8 },
+  topbar: { flexDirection: "row", alignItems: "center", gap: 11, paddingTop: 8 },
+  greeting: { flex: 1 },
+  hello: { color: colors.ink, fontSize: 21, lineHeight: 27, fontWeight: "900", letterSpacing: -0.4 },
+  date: { marginTop: 1, color: colors.inkSoft, fontSize: 14 },
   avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 15,
+    width: 46,
+    height: 46,
+    borderRadius: 16,
     backgroundColor: colors.roseSoft,
     alignItems: "center",
     justifyContent: "center",
@@ -418,45 +388,34 @@ const styles = StyleSheet.create({
     borderColor: colors.blush,
   },
   avatarText: { color: colors.roseDeep, fontSize: 17, fontWeight: "900" },
-  welcome: { marginTop: 30 },
-  title: { marginTop: 8, color: colors.ink, fontSize: 30, lineHeight: 36, fontWeight: "900", letterSpacing: -1 },
-  titleRose: { color: colors.roseDeep },
-  subtitle: { marginTop: 10, color: colors.inkSoft, fontSize: 13, lineHeight: 20 },
-  dayBanner: {
-    marginTop: 18,
-    padding: 12,
-    borderRadius: 17,
-    backgroundColor: colors.paper,
+  quickRow: { marginTop: 14, flexDirection: "row", gap: 9 },
+  quick: {
+    flex: 1,
+    minHeight: 84,
+    paddingHorizontal: 6,
+    paddingVertical: 11,
+    borderRadius: 19,
     borderWidth: 1,
     borderColor: colors.border,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  dayIcon: {
-    width: 39,
-    height: 39,
-    borderRadius: 13,
-    backgroundColor: "#F7F0DE",
+    backgroundColor: colors.paper,
     alignItems: "center",
     justifyContent: "center",
+    gap: 7,
   },
-  dayCopy: { flex: 1, marginLeft: 10 },
-  dayEyebrow: { color: colors.muted, fontSize: 11, fontWeight: "900", letterSpacing: 0.8 },
-  dayTitle: { marginTop: 3, color: colors.ink, fontSize: 14, fontWeight: "900" },
-  dayCount: { color: colors.roseDeep, fontSize: 12, fontWeight: "900" },
+  quickPressed: { backgroundColor: colors.tealMist },
+  quickText: { color: colors.ink, fontSize: 13, lineHeight: 17, fontWeight: "800", textAlign: "center" },
   modeHero: {
-    marginTop: 24,
-    minHeight: 180,
-    borderRadius: 28,
+    marginTop: 17,
+    borderRadius: 26,
     backgroundColor: colors.tealDeep,
     padding: 19,
     flexDirection: "row",
     alignItems: "center",
   },
   modeIcon: {
-    width: 106,
-    height: 106,
-    borderRadius: 53,
+    width: 102,
+    height: 102,
+    borderRadius: 51,
     backgroundColor: colors.paper,
     alignItems: "center",
     justifyContent: "center",
@@ -464,9 +423,9 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.12)",
   },
   cycleCircle: {
-    width: 106,
-    height: 106,
-    borderRadius: 53,
+    width: 102,
+    height: 102,
+    borderRadius: 51,
     backgroundColor: colors.paper,
     alignItems: "center",
     justifyContent: "center",
@@ -474,50 +433,27 @@ const styles = StyleSheet.create({
   cycleSmall: { color: colors.muted, fontSize: 10, fontWeight: "900", letterSpacing: 0.2, textAlign: "center" },
   cycleDay: { color: colors.roseDeep, fontSize: 35, lineHeight: 39, fontWeight: "900" },
   cycleMeta: { color: colors.inkSoft, fontSize: 12, fontWeight: "700" },
-  modeCopy: { flex: 1, paddingLeft: 16 },
+  modeCopy: { flex: 1, paddingStart: 16 },
   modeLabel: { color: "#BBD2CF", fontSize: 12, fontWeight: "900", letterSpacing: 0.6, lineHeight: 17 },
   modeTitle: { marginTop: 5, color: "#FFFFFF", fontSize: 20, lineHeight: 24, fontWeight: "900" },
   modeText: { marginTop: 6, color: "#D7E8E5", fontSize: 13, lineHeight: 19 },
-  modeLink: { marginTop: 12, flexDirection: "row", alignItems: "center", gap: 6 },
-  modeLinkText: { color: "#A8E0DA", fontSize: 13, fontWeight: "900" },
-  section: { marginTop: 27 },
+  modeLink: { marginTop: 4, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6 },
+  modeLinkText: { color: "#A8E0DA", fontSize: 14, fontWeight: "900" },
+  section: { marginTop: 24 },
   sectionHeading: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" },
-  manageReminders: { marginTop: 3, color: colors.teal, fontSize: 14, fontWeight: "900" },
-  nextAppointment: { flexDirection: "row", alignItems: "center", shadowOpacity: 0.04 },
-  appointmentIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: colors.roseSoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  appointmentCopy: { flex: 1, marginLeft: 11 },
-  appointmentDoctor: { color: colors.ink, fontSize: 12, fontWeight: "900" },
-  appointmentMeta: { marginTop: 4, color: colors.muted, fontSize: 12, lineHeight: 17 },
-  emptyAppointment: { alignItems: "center", backgroundColor: colors.tealMist, shadowOpacity: 0 },
-  emptyAppointmentText: { color: colors.teal, fontSize: 13, fontWeight: "900" },
-  remindersCard: { paddingVertical: 5, shadowOpacity: 0.035 },
-  reminderRow: { minHeight: 56, flexDirection: "row", alignItems: "center" },
-  reminderCheck: {
-    width: 23,
-    height: 23,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: colors.teal,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  reminderCheckDone: { backgroundColor: colors.teal },
-  reminderCopy: { flex: 1, marginLeft: 10 },
-  reminderTitle: { color: colors.ink, fontSize: 13, fontWeight: "800" },
-  reminderTitleDone: { color: colors.muted, textDecorationLine: "line-through" },
-  reminderTime: { marginTop: 3, color: colors.muted, fontSize: 12 },
-  reminderDivider: { height: 1, backgroundColor: colors.border },
-  emptyReminder: { minHeight: 54, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
-  emptyReminderText: { color: colors.teal, fontSize: 13, fontWeight: "900" },
+  manage: { minHeight: 30, justifyContent: "center" },
+  manageText: { color: colors.teal, fontSize: 14, fontWeight: "900" },
+  todayCard: { paddingVertical: 4, shadowOpacity: 0.035 },
+  todayRow: { minHeight: 56, paddingVertical: 8, flexDirection: "row", alignItems: "center", gap: 12 },
+  todayDivided: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  todayCopy: { flex: 1 },
+  todayTitle: { flexGrow: 1, flexShrink: 1, color: colors.ink, fontSize: 15, lineHeight: 20, fontWeight: "700" },
+  todayDone: { color: colors.muted, textDecorationLine: "line-through" },
+  todayLink: { color: colors.teal },
+  todayTime: { color: colors.inkSoft, fontSize: 14, fontWeight: "700" },
+  todayMeta: { marginTop: 2, color: colors.inkSoft, fontSize: 13, lineHeight: 18 },
   tipCard: { flexDirection: "row", alignItems: "center", padding: 14 },
-  tipBody: { flex: 1, paddingHorizontal: 12 },
+  tipBody: { flex: 1, paddingEnd: 12 },
   tipCategory: {
     color: colors.roseDeep,
     fontSize: 12,
@@ -525,37 +461,16 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 0.55,
   },
-  tipTitle: { marginTop: 4, color: colors.ink, fontSize: 14, fontWeight: "900" },
+  tipTitle: { marginTop: 4, color: colors.ink, fontSize: 15, fontWeight: "900" },
   tipSummary: { marginTop: 4, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
-  roundArrow: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
-    backgroundColor: colors.tealMist,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  quickGrid: { flexDirection: "row", gap: 11 },
-  quickCard: {
-    flex: 1,
-    backgroundColor: colors.paper,
-    borderRadius: 21,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 15,
-    minHeight: 158,
-  },
-  quickTitle: { marginTop: 15, color: colors.ink, fontSize: 13, fontWeight: "900", lineHeight: 18 },
-  quickText: { marginTop: 5, color: colors.muted, fontSize: 13, lineHeight: 19 },
-  reassurance: {
-    marginTop: 24,
+  reassurance: { marginTop: 26, color: colors.inkSoft, fontSize: 13, lineHeight: 19, textAlign: "center" },
+  reassuranceTitle: { color: colors.teal, fontWeight: "900" },
+  changeMode: {
+    marginTop: 6,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.tealMist,
-    shadowOpacity: 0,
+    justifyContent: "center",
+    gap: 8,
   },
-  reassuranceCopy: { flex: 1, marginLeft: 12 },
-  reassuranceTitle: { color: colors.teal, fontSize: 12, fontWeight: "900" },
-  reassuranceText: { marginTop: 3, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
-  lastAction: { marginTop: 15 },
 });
