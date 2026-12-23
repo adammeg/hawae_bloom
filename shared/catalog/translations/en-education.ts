@@ -319,7 +319,7 @@ export const EN_EDUCATION: Record<string, ContentTranslation> = {
       },
       {
         heading: "Vaccines during pregnancy",
-        body: "Some vaccines protect both mother and baby: flu during the season, whooping cough in the second or third trimester, and the tetanus vaccine of the national programme depending on your previous vaccinations. Ask your doctor, your midwife or the basic health centre what is recommended for you.",
+        body: "Some vaccines protect both mother and baby: flu during the season, and dTCa, a single vaccine against diphtheria, tetanus and whooping cough. In Tunisia, the Ministry of Health recommends one dose of dTCa from 28 weeks of amenorrhoea, preferably before 32 weeks, in every pregnancy, even if your last booster was less than 10 years ago. Ask your doctor, your midwife or the basic health centre what is recommended for you.",
       },
     ],
   },

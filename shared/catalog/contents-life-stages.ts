@@ -52,7 +52,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
   }),
   draft({
     slug: "prenatal-exams",
-    version: 6,
+    version: 7,
     jurisdictions: ["TN", "INT"],
     title: "Les examens prénataux",
     category: "pregnancy",
@@ -78,7 +78,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
       },
       {
         heading: "Les vaccins pendant la grossesse",
-        body: "Certains vaccins protègent la mère et le bébé : la grippe pendant la saison, la coqueluche au deuxième ou au troisième trimestre, et le vaccin antitétanique du programme national selon vos vaccinations antérieures. Demandez à votre médecin, à votre sage-femme ou au centre de santé de base ce qui est recommandé pour vous.",
+        body: "Certains vaccins protègent la mère et le bébé : la grippe pendant la saison, et le dTCa, un seul vaccin contre la diphtérie, le tétanos et la coqueluche. En Tunisie, le ministère de la Santé recommande une dose de dTCa à partir de 28 SA, de préférence avant 32 SA, à chaque grossesse, même si votre dernier rappel date de moins de 10 ans. Demandez à votre médecin, à votre sage-femme ou au centre de santé de base ce qui est recommandé pour vous.",
       },
     ],
     references: [
@@ -86,6 +86,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
       REF.hasPregnancyFollowUp,
       REF.niceAntenatal,
       REF.tnEssentialCare,
+      REF.tnPregnancyVaccine,
       REF.cngofGestationalDiabetes,
     ],
   }),

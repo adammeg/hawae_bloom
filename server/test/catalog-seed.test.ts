@@ -18,11 +18,11 @@ describe("catalogue seeding and content versions", () => {
     )[0]?.status;
 
   it("archives a pending older version once a newer catalogue version exists, never a published one", async () => {
-    // Version 6 of "prenatal-exams" is in the catalogue: simulate an old v2 still in review, and a published v1 elsewhere.
+    // Version 7 of "prenatal-exams" is in the catalogue: simulate an old v2 still in review, and a published v1 elsewhere.
     await t.db.query(
       `INSERT INTO education_contents (slug, version, title, category, target_population, summary, sections, references_list, jurisdictions, author, review_due_at, status)
        SELECT slug, 2, title, category, target_population, summary, sections, references_list, jurisdictions, author, review_due_at, $2
-       FROM education_contents WHERE slug = $1 AND version = 6 AND language = 'fr'`,
+       FROM education_contents WHERE slug = $1 AND version = 7 AND language = 'fr'`,
       ["prenatal-exams", "in_review"],
     );
     await t.db.query(
@@ -35,7 +35,7 @@ describe("catalogue seeding and content versions", () => {
     await seedCatalog(t.db);
 
     expect(await statusOf("prenatal-exams", 2)).toBe("archived");
-    expect(await statusOf("prenatal-exams", 6)).toBe("in_review");
+    expect(await statusOf("prenatal-exams", 7)).toBe("in_review");
     expect(await statusOf("cervical-screening", 1)).toBe("published");
     expect(await statusOf("cervical-screening", 2)).toBe("in_review");
   });

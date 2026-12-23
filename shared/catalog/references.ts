@@ -196,6 +196,12 @@ export const REF = {
     title: "Paniers des soins essentiels en santé (périnatalité)",
     url: "https://tunisia.unfpa.org/sites/default/files/pub-pdf/paniers%20des%20soins%20essentiels.pdf",
   },
+  /** Press report of the ministry's circular: the circular itself could not be read (23/12/2026). */
+  tnPregnancyVaccine: {
+    organisation: "La Presse de Tunisie, d'après une circulaire du ministère de la Santé",
+    title: "Femmes enceintes : le vaccin trivalent dTCa intégré au calendrier vaccinal (13/02/2026)",
+    url: "https://www.lapresse.tn/2026/02/13/femmes-enceintes-le-vaccin-trivalent-dtca-integre-au-calendrier-vaccinal/",
+  },
   tnMaternalStrategy: {
     organisation: "Ministère de la Santé (Tunisie) / UNFPA",
     title: "Stratégie nationale de santé maternelle et néonatale",
