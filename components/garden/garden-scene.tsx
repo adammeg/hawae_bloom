@@ -1,14 +1,18 @@
 /* eslint-disable react-hooks/immutability -- react-three-fiber moves the camera by mutating it inside useFrame (its documented pattern), outside React rendering. */
 /* eslint-disable react/no-unknown-property -- three.js props (position, args, attach…) are valid on react-three-fiber elements. */
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { OrthographicCamera } from "three";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { NeutralToneMapping, type OrthographicCamera } from "three";
 import { GARDEN_OBJECTS_BY_SLUG } from "@/shared/catalog";
-import { GRID_SIZE, growthStage, ZONES, zoneAt, type GardenState } from "@/shared/garden/engine";
+import { GRID_SIZE, growthStage, ZONES, zoneAt, type GardenItem, type GardenState } from "@/shared/garden/engine";
+import type { GardenObject } from "@/shared/types";
 import type { Ambience } from "./garden-ambience";
 import { Halos, Motes, Sky } from "./garden-effects";
-import { gardenGeometry, TERRAIN_MATERIAL, terrainGeometry } from "./garden-geometry";
+import { gardenGeometry } from "./garden-geometry";
+import { lighten } from "./garden-kit";
 import { GardenModel } from "./garden-models";
+import { Shadows } from "./garden-shadows";
+import { mistGeometry, TERRAIN_MATERIAL, terrainGeometry, type TerrainTile } from "./garden-terrain";
 
 /**
  * Scene content shared by the native and web canvases: terrain by zone,
@@ -31,6 +35,12 @@ export type SceneProps = {
   ambience: Ambience;
 };
 
+/** Size of an object at its current stage, from 0.45 to 1. */
+function growthScale(item: GardenItem, object: GardenObject, now: Date) {
+  if (object.growthStages <= 1) return 1;
+  return 0.45 + (0.55 * growthStage(item, object, now)) / (object.growthStages - 1);
+}
+
 const toWorld = (cell: number) => cell - (GRID_SIZE - 1) / 2;
 
 function CameraRig({ azimuth, zoom, reduceMotion }: { azimuth: number; zoom: number; reduceMotion: boolean }) {
@@ -51,10 +61,26 @@ function CameraRig({ azimuth, zoom, reduceMotion }: { azimuth: number; zoom: num
   return null;
 }
 
-function Terrain({ garden, placing, onSelectCell }: Pick<SceneProps, "garden" | "placing" | "onSelectCell">) {
+/** Keeps the palette of the catalogue: the default film look greys the pastels. */
+function TrueColors() {
+  const gl = useThree((state) => state.gl);
+  useLayoutEffect(() => {
+    gl.toneMapping = NeutralToneMapping;
+  }, [gl]);
+  return null;
+}
+
+function Terrain({
+  garden,
+  placing,
+  onSelectCell,
+  economy,
+  ambience,
+}: Pick<SceneProps, "garden" | "placing" | "onSelectCell" | "economy" | "ambience">) {
   const occupied = useMemo(() => new Set(garden.items.map((item) => `${item.x}:${item.z}`)), [garden.items]);
   const geometry = useMemo(() => {
-    const tiles: { x: number; z: number; color: string }[] = [];
+    const lightGround = lighten(garden.terrain.groundColor, 0.14);
+    const tiles: TerrainTile[] = [];
     for (let x = 0; x < GRID_SIZE; x += 1) {
       for (let z = 0; z < GRID_SIZE; z += 1) {
         const zone = zoneAt(x, z);
@@ -66,19 +92,34 @@ function Terrain({ garden, placing, onSelectCell }: Pick<SceneProps, "garden" | 
           placing && free
             ? "#F4D6DA"
             : !open
-              ? "#DDE2DE"
+              ? "#C9D6CC"
               : zone.id === "pond"
-                ? "#BFE2DC"
+                ? "#8CCFCB"
                 : path
                   ? garden.terrain.pathColor
                   : (x + z) % 2
                     ? garden.terrain.groundColor
-                    : "#B9D8B0";
-        tiles.push({ x: toWorld(x), z: toWorld(z), color });
+                    : lightGround;
+        const kind = !open ? "locked" : zone.id === "pond" ? "water" : path ? "path" : "grass";
+        tiles.push({ x: toWorld(x), z: toWorld(z), color, kind, free });
       }
     }
-    return terrainGeometry(tiles, { width: GRID_SIZE + 0.4, color: "#B9A58A" });
-  }, [garden.unlockedZones, garden.terrain, occupied, placing]);
+    return terrainGeometry(tiles, { width: GRID_SIZE + 0.3, color: "#A98563" }, economy);
+  }, [garden.unlockedZones, garden.terrain, occupied, placing, economy]);
+  const mist = useMemo(() => {
+    const locked = ZONES.filter((zone) => !garden.unlockedZones.includes(zone.id));
+    if (!locked.length) return null;
+    return mistGeometry(
+      locked.map((zone) => ({
+        x0: toWorld(zone.x0),
+        z0: toWorld(zone.z0),
+        x1: toWorld(zone.x1),
+        z1: toWorld(zone.z1),
+      })),
+      economy,
+    );
+  }, [garden.unlockedZones, economy]);
+  useEffect(() => () => mist?.dispose(), [mist]);
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   return (
@@ -97,16 +138,16 @@ function Terrain({ garden, placing, onSelectCell }: Pick<SceneProps, "garden" | 
           if (placing && free) onSelectCell(x, z);
         }}
       />
-      {ZONES.filter((zone) => !garden.unlockedZones.includes(zone.id)).map((zone) => {
-        const width = zone.x1 - zone.x0 + 1;
-        const depth = zone.z1 - zone.z0 + 1;
-        return (
-          <mesh key={zone.id} position={[toWorld(zone.x0) + (width - 1) / 2, 0.35, toWorld(zone.z0) + (depth - 1) / 2]}>
-            <boxGeometry args={[width, 0.7, depth]} />
-            <meshStandardMaterial color="#FAF1F3" transparent opacity={0.32} />
-          </mesh>
-        );
-      })}
+      {mist ? (
+        <mesh geometry={mist} raycast={() => null}>
+          <meshStandardMaterial
+            vertexColors
+            roughness={1}
+            emissive={ambience.hemisphere.sky}
+            emissiveIntensity={0.22}
+          />
+        </mesh>
+      ) : null}
     </group>
   );
 }
@@ -114,10 +155,17 @@ function Terrain({ garden, placing, onSelectCell }: Pick<SceneProps, "garden" | 
 export function GardenSceneContent(props: SceneProps) {
   const { garden, now, selectedItemId, onSelectItem, economy, ambience } = props;
   const animate = !props.reduceMotion && !economy;
+  // Progressive loading: terrain first, then objects in small batches.
+  const [visibleCount, setVisibleCount] = useState(0);
+  useEffect(() => {
+    if (visibleCount >= garden.items.length) return;
+    const timer = setTimeout(() => setVisibleCount((count) => count + 6), economy ? 60 : 30);
+    return () => clearTimeout(timer);
+  }, [visibleCount, garden.items.length, economy]);
   // Glowing and rare objects get a soft halo at dusk and at night.
   const halos = useMemo(() => {
     if (!ambience.halo) return [];
-    return garden.items.flatMap((item): [number, number, number][] => {
+    return garden.items.slice(0, visibleCount).flatMap((item): [number, number, number][] => {
       const object = GARDEN_OBJECTS_BY_SLUG.get(item.objectSlug);
       if (!object) return [];
       // Objects with their own light (lanterns, lamps, glowing plants) and the rarest ones.
@@ -131,18 +179,32 @@ export function GardenSceneContent(props: SceneProps) {
         ],
       ];
     });
-  }, [garden.items, ambience.halo]);
+  }, [garden.items, visibleCount, ambience.halo]);
   const detail = economy ? 6 : 12;
-  // Progressive loading: terrain first, then objects in small batches.
-  const [visibleCount, setVisibleCount] = useState(0);
-  useEffect(() => {
-    if (visibleCount >= garden.items.length) return;
-    const timer = setTimeout(() => setVisibleCount((count) => count + 6), economy ? 60 : 30);
-    return () => clearTimeout(timer);
-  }, [visibleCount, garden.items.length, economy]);
+
+  const shadows = useMemo(
+    () =>
+      garden.items.slice(0, visibleCount).flatMap((item) => {
+        const object = GARDEN_OBJECTS_BY_SLUG.get(item.objectSlug);
+        if (!object) return [];
+        const { geometry, fit } = gardenGeometry(object.shape, growthScale(item, object, now), detail);
+        return [
+          {
+            id: item.id,
+            geometry,
+            fit,
+            x: toWorld(item.x),
+            z: toWorld(item.z),
+            rotation: (item.rotation * Math.PI) / 180,
+          },
+        ];
+      }),
+    [garden.items, visibleCount, now, detail],
+  );
 
   return (
     <>
+      <TrueColors />
       <CameraRig azimuth={props.azimuth} zoom={props.zoom} reduceMotion={props.reduceMotion} />
       <Sky ambience={ambience} />
       <ambientLight intensity={ambience.ambient.intensity} color={ambience.ambient.color} />
@@ -151,15 +213,26 @@ export function GardenSceneContent(props: SceneProps) {
         intensity={ambience.sun.intensity}
         color={ambience.sun.color}
       />
+      <directionalLight
+        position={[-ambience.sun.position[0], 5, -ambience.sun.position[2]]}
+        intensity={ambience.fill.intensity}
+        color={ambience.fill.color}
+      />
       <hemisphereLight args={[ambience.hemisphere.sky, ambience.hemisphere.ground, ambience.hemisphere.intensity]} />
       <Motes ambience={ambience} extent={GRID_SIZE} animate={animate} economy={economy} />
       <Halos ambience={ambience} positions={halos} animate={animate} />
-      <Terrain garden={garden} placing={props.placing} onSelectCell={props.onSelectCell} />
+      <Terrain
+        garden={garden}
+        placing={props.placing}
+        onSelectCell={props.onSelectCell}
+        economy={economy}
+        ambience={ambience}
+      />
+      <Shadows items={shadows} ambience={ambience} economy={economy} />
       {garden.items.slice(0, visibleCount).map((item) => {
         const object = GARDEN_OBJECTS_BY_SLUG.get(item.objectSlug);
         if (!object) return null;
-        const stage = growthStage(item, object, now);
-        const growth = object.growthStages > 1 ? 0.45 + (0.55 * stage) / (object.growthStages - 1) : 1;
+        const growth = growthScale(item, object, now);
         const selected = item.id === selectedItemId;
         return (
           <group

@@ -8,7 +8,7 @@ export function GardenCanvas(props: SceneProps) {
       orthographic
       camera={{ position: [20, 16, 20], zoom: 30, near: 0.1, far: 200 }}
       dpr={props.economy ? 1 : [1, 2]}
-      gl={{ antialias: !props.economy, powerPreference: props.economy ? "low-power" : "default" }}
+      gl={{ stencil: true, antialias: !props.economy, powerPreference: props.economy ? "low-power" : "default" }}
       style={{ width: "100%", height: "100%" }}
     >
       <GardenSceneContent {...props} />

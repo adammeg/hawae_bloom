@@ -1,5 +1,8 @@
 import { ALL_GARDEN_OBJECTS, GARDEN_OBJECTS } from "@/shared/catalog";
-import { gardenGeometry, terrainGeometry } from "../garden-geometry";
+import { Vector3 } from "three";
+import { gardenGeometry } from "../garden-geometry";
+import { contactGeometry, shadowProjection } from "../garden-shadows";
+import { mistGeometry, terrainGeometry } from "../garden-terrain";
 
 describe("garden geometry", () => {
   // Retired objects too: gardens that own them still draw them.
@@ -39,14 +42,33 @@ describe("garden geometry", () => {
     }
   });
 
-  it("bakes the terrain into one geometry", () => {
-    const geometry = terrainGeometry(
-      [
-        { x: 0, z: 0, color: "#B9D8B0" },
-        { x: 1, z: 0, color: "#DDE2DE" },
-      ],
-      { width: 3, color: "#B9A58A" },
-    );
-    expect(geometry.getAttribute("position").count).toBe(3 * 36);
+  it("bakes the whole ground into one geometry, light enough for phones", () => {
+    const tiles = Array.from({ length: 144 }, (_, index) => ({
+      x: (index % 12) - 5.5,
+      z: Math.floor(index / 12) - 5.5,
+      color: "#B9D8B0",
+      free: true,
+    }));
+    const triangles = (simple: boolean) =>
+      terrainGeometry(tiles, { width: 12.3, color: "#A98563" }, simple).getAttribute("position").count / 3;
+    expect(triangles(false)).toBeLessThan(45_000);
+    expect(triangles(true)).toBeLessThan(3_000);
+  });
+
+  it("covers locked zones with mist", () => {
+    const mist = mistGeometry([{ x0: 0, z0: 0, x1: 2, z1: 5 }]);
+    expect(mist.getAttribute("position").count / 3).toBeGreaterThan(0);
+    expect(mist.getAttribute("color").itemSize).toBe(3);
+  });
+
+  it("casts shadows on the ground, away from the sun and never too long", () => {
+    const tip = new Vector3(0, 1, 0).applyMatrix4(shadowProjection([10, 5, 0]));
+    expect(tip.y).toBeCloseTo(0.012);
+    expect(tip.x).toBeCloseTo(-0.75);
+    const { geometry, fit } = gardenGeometry(GARDEN_OBJECTS[0].shape, 1, 12);
+    const spots = contactGeometry([{ id: "a", geometry, fit, x: 2, z: 3, rotation: 0 }]);
+    expect(spots.getAttribute("color").itemSize).toBe(4);
+    spots.computeBoundingSphere();
+    expect(spots.boundingSphere!.center.x).toBeCloseTo(2, 1);
   });
 });

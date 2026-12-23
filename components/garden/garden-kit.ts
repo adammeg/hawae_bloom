@@ -17,7 +17,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
  * Shared toolkit of the garden models (see `garden-geometry.ts` and the
  * fairy-tale catalogue in `garden-fairy.ts`).
  *
- * Garden models, "Tunisian garden in miniature ceramic": matte, faceted
+ * Garden models, "Tunisian garden in miniature ceramic": matte, rounded
  * shapes; Nabeul terracotta pots for the herbs; Sidi Bou Saïd white and blue
  * on the structures; recognisable plants (lavender spikes, olive trees,
  * hoopoe…).
@@ -49,7 +49,7 @@ export const PALETTE = {
 };
 
 /** Shared by every garden object: one material, colours carried by the geometry. */
-export const GARDEN_MATERIAL = new MeshStandardMaterial({ vertexColors: true, roughness: 0.82, flatShading: true });
+export const GARDEN_MATERIAL = new MeshStandardMaterial({ vertexColors: true, roughness: 0.72 });
 
 export class Builder {
   private parts: BufferGeometry[] = [];
@@ -79,7 +79,8 @@ export class Builder {
     const flat = geometry.index ? geometry.toNonIndexed() : geometry;
     if (flat !== geometry) geometry.dispose();
     flat.deleteAttribute("uv");
-    flat.deleteAttribute("normal");
+    // The shapes keep their own normals: round ones are smooth, boxes keep crisp edges.
+    if (!flat.getAttribute("normal")) flat.computeVertexNormals();
     const local = new Matrix4().compose(
       new Vector3(...at),
       new Quaternion().setFromEuler(new Euler(rot[0], rot[1], rot[2], "YXZ")),
@@ -99,12 +100,39 @@ export class Builder {
     return this;
   }
 
-  bake(): BufferGeometry {
+  bake({ ground = true }: { ground?: boolean } = {}): BufferGeometry {
     const merged = mergeGeometries(this.parts, false) ?? new BufferGeometry();
     for (const part of this.parts) part.dispose();
-    merged.computeVertexNormals();
+    if (merged.getAttribute("position")) shade(merged, ground);
     merged.computeBoundingSphere();
     return merged;
+  }
+}
+
+/**
+ * Relief painted in the vertex colours, free at display time: faces turned to
+ * the sky are lighter, undersides darker, and objects darken near the ground.
+ */
+function shade(geometry: BufferGeometry, ground: boolean) {
+  const position = geometry.getAttribute("position");
+  const normal = geometry.getAttribute("normal");
+  const color = geometry.getAttribute("color");
+  let top = 0.01;
+  if (ground) for (let index = 0; index < position.count; index += 1) top = Math.max(top, position.getY(index));
+  const reach = Math.min(0.45, top * 0.6);
+  for (let index = 0; index < position.count; index += 1) {
+    const up = normal.getY(index);
+    let light = up >= 0 ? 0.9 + up * 0.14 : 0.9 + up * 0.28;
+    if (ground) {
+      const height = Math.min(1, Math.max(0, position.getY(index) / reach));
+      light *= 0.75 + 0.25 * Math.sqrt(height);
+    }
+    color.setXYZ(
+      index,
+      Math.min(1, color.getX(index) * light),
+      Math.min(1, color.getY(index) * light),
+      Math.min(1, color.getZ(index) * light),
+    );
   }
 }
 
@@ -153,9 +181,9 @@ export function stem(b: Builder, height: number, color = PALETTE.stem, radius = 
   b.add(new CylinderGeometry(radius * 0.8, radius, height, 5), color, [0, height / 2, 0]);
 }
 
-/** A faceted foliage cluster. */
+/** A rounded foliage cluster. */
 export function cluster(b: Builder, radius: number, color: string, at: V3, squash = 0.85) {
-  b.add(new IcosahedronGeometry(radius, 0), color, at, [0, radius * 7, 0], [1, squash, 1]);
+  b.add(new IcosahedronGeometry(radius, b.seg(0, 1)), color, at, [0, radius * 7, 0], [1, squash, 1]);
 }
 
 /** Nabeul terracotta pot with soil; returns the soil height. */

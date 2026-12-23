@@ -4,7 +4,6 @@ import {
   ConeGeometry,
   CylinderGeometry,
   DodecahedronGeometry,
-  MeshStandardMaterial,
   OctahedronGeometry,
   SphereGeometry,
   TorusGeometry,
@@ -759,19 +758,4 @@ export function gardenGeometry(shape: ObjectShape, growth: number, detail: numbe
   const result = { geometry, glow, fit };
   cache.set(key, result);
   return result;
-}
-
-// ---------------------------------------------------------------- Terrain
-
-export const TERRAIN_MATERIAL = new MeshStandardMaterial({ vertexColors: true, roughness: 1 });
-
-/** Every tile and the base slab in one geometry (one draw call instead of ~150). */
-export function terrainGeometry(
-  tiles: { x: number; z: number; color: string }[],
-  base: { width: number; color: string },
-): BufferGeometry {
-  const b = new Builder(6);
-  b.add(new BoxGeometry(base.width, 0.4, base.width), base.color, [0, -0.3, 0]);
-  for (const tile of tiles) b.add(new BoxGeometry(0.98, 0.1, 0.98), tile.color, [tile.x, -0.05, tile.z]);
-  return b.bake();
 }

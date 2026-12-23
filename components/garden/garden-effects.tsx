@@ -62,6 +62,8 @@ export function Sky({ ambience }: { ambience: Ambience }) {
     for (let row = 0; row < height; row += 1) {
       const t = row / (height - 1); // 0 = bottom, 1 = top
       const color = t < 0.5 ? bottom.clone().lerp(middle, t * 2) : middle.clone().lerp(top, (t - 0.5) * 2);
+      // The texture holds display colours, while three.js mixes linear ones.
+      color.convertLinearToSRGB();
       data.set([color.r * 255, color.g * 255, color.b * 255, 255], row * 4);
     }
     const texture = new DataTexture(data, 1, height, RGBAFormat);
@@ -167,7 +169,7 @@ export function Halos({
   const material = useRef<PointsMaterial>(null);
   useFrame(({ clock, camera, gl }) => {
     if (!material.current || !ambience.halo) return;
-    material.current.size = pixelSize(1.1, camera.zoom, gl.getPixelRatio());
+    material.current.size = pixelSize(0.95, camera.zoom, gl.getPixelRatio());
     if (!animate) return;
     material.current.opacity = ambience.halo.opacity * (0.8 + Math.sin(clock.getElapsedTime() * 0.9) * 0.2);
   });
