@@ -17,6 +17,7 @@ import { useApiResource } from "@/src/lib/use-api";
 import { transitionToPostpartum } from "@/shared/life-stages";
 import { PREGNANCY_SITUATIONS, pregnancyLmpError, pregnancyProgress } from "@/src/lib/care-timeline";
 import { tTransitions } from "@/src/i18n/texts/transitions";
+import { tTools } from "@/src/i18n/texts/pregnancy-tools";
 import { deliveryLandmarkText } from "@/src/lib/delivery-landmark-text";
 import { addDays, formatFullDate, toIsoDate } from "@/src/lib/dates";
 import { upsertEntry } from "@/src/lib/journals";
@@ -302,6 +303,8 @@ export default function PregnancyJourneyScreen() {
               </Card>
             </>
           ) : null}
+
+          <PrimaryButton label={tTools("link")} onPress={() => router.push("/journeys/pregnancy-tools" as Href)} />
 
           <Label>{t("wellbeingJournal")}</Label>
           <Card>

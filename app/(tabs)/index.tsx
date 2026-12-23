@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BloomHomeCard } from "@/components/bloom-home-card";
 import { HomeAnnouncements } from "@/components/home-announcements";
+import { RamadanHomeCard } from "@/components/ramadan-card";
 import { BrandMark } from "@/components/brand";
 import { TransitionCards } from "@/components/transition-cards";
 import { ActionButton, Card, DecorativeBackdrop, Eyebrow, IconBadge, Page, SectionTitle } from "@/components/ui";
@@ -86,6 +87,7 @@ export default function HomeScreen() {
 
           <ModeHero settings={settings} />
           <TransitionCards />
+          <RamadanHomeCard />
 
           <BloomHomeCard />
 

@@ -201,6 +201,30 @@ export const REF = {
     title: "Stratégie nationale de santé maternelle et néonatale",
     url: "https://tunisia.unfpa.org/sites/default/files/pub-pdf/Rapport%20strate%CC%81gie%20SMNN-web.pdf",
   },
+  idfDarRamadan: {
+    organisation: "IDF-DAR",
+    title: "Diabetes and Ramadan: Practical guidelines 2021",
+    url: "https://doi.org/10.1016/j.diabres.2021.109185",
+    year: 2022,
+  },
+  ramadanPregnancyReview: {
+    organisation: "Int J Gynaecol Obstet",
+    title: "Impacts of Ramadan fasting during pregnancy on pregnancy and birth outcomes: an umbrella review",
+    url: "https://doi.org/10.1002/ijgo.16127",
+    year: 2025,
+  },
+  ramadanOffspring: {
+    organisation: "Hum Reprod Update",
+    title: "Ramadan during pregnancy and offspring health outcomes over the life course",
+    url: "https://doi.org/10.1093/humupd/dmae026",
+    year: 2024,
+  },
+  ramadanHumanMilk: {
+    organisation: "Children",
+    title: "Acute maternal fasting or fluid abstention and macronutrient composition of human milk",
+    url: "https://doi.org/10.3390/children7060060",
+    year: 2020,
+  },
   tnHpvVaccine: {
     organisation: "La Presse de Tunisie",
     title: "Lancement de la vaccination gratuite contre le cancer du col de l'utérus",

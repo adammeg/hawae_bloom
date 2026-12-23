@@ -1,3 +1,4 @@
+import { ListenButtons } from "@/components/listen-buttons";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
@@ -59,6 +60,7 @@ export function ContentReader({ content }: { content: EducationContent }) {
       {!reviewed ? <DemoNotice title={t("reviewNoticeTitle")}>{t("reviewNoticeText")}</DemoNotice> : null}
       <Text style={styles.contentTitle}>{content.title}</Text>
       <Text style={styles.summary}>{content.summary}</Text>
+      <ListenButtons slug={content.slug} content={content} />
       {content.sections.map((section) => (
         <View key={section.heading} style={styles.section}>
           <Text accessibilityRole="header" style={styles.heading}>

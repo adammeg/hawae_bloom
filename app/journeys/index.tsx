@@ -8,6 +8,8 @@ import { useCycle } from "@/src/state/cycle-context";
 import { colors } from "@/src/theme/colors";
 import { tJourneys as t } from "@/src/i18n/texts/journeys";
 import { FLIP } from "@/src/i18n/core";
+import { tRamadan } from "@/src/i18n/texts/ramadan";
+import { tFamily } from "@/src/i18n/texts/family";
 
 const JOURNEYS = [
   {
@@ -27,6 +29,30 @@ const JOURNEYS = [
     icon: "sunny-outline",
     title: t("hubMenopause"),
     text: t("hubMenopauseText"),
+  },
+  {
+    href: "/journeys/ramadan",
+    icon: "moon-outline",
+    title: tRamadan("hubTitle"),
+    text: tRamadan("hubText"),
+  },
+  {
+    href: "/journeys/baby",
+    icon: "happy-outline",
+    title: tFamily("babyTitle"),
+    text: tFamily("babyText"),
+  },
+  {
+    href: "/pill",
+    icon: "medical-outline",
+    title: tFamily("pillTitle"),
+    text: tFamily("pillText"),
+  },
+  {
+    href: "/journeys/partner",
+    icon: "people-outline",
+    title: tFamily("shareTitle"),
+    text: tFamily("shareText"),
   },
 ] as const;
 

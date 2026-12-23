@@ -44,7 +44,29 @@ export const menopauseEntrySchema = z.object({
   notes,
 });
 
+/** One session of felt movements: taps counted from a start time. */
+export const movementSessionSchema = z.object({
+  id: z.string(),
+  startedAt: z.number(),
+  count: z.number().int().min(0).max(1000),
+  /** Time of the tenth movement, noted without any verdict. */
+  tenthAt: z.number().optional(),
+  endedAt: z.number().optional(),
+});
+export const contractionSchema = z.object({ startedAt: z.number(), endedAt: z.number().optional() });
+
+export const feedSchema = z.object({ at: z.number(), kind: z.enum(["left", "right", "bottle", "diaper"]) });
+export const babySchema = z.object({
+  birthDate: isoDate.optional(),
+  feeds: z.array(feedSchema).default([]),
+  /** Visits of the vaccine calendar ticked by the mother. */
+  vaccinesDone: z.array(z.string()).default([]),
+});
+
 export const journalsSchema = z.object({
+  baby: babySchema.default({ feeds: [], vaccinesDone: [] }),
+  movements: z.array(movementSessionSchema).default([]),
+  contractions: z.array(contractionSchema).default([]),
   pregnancy: z.array(pregnancyEntrySchema),
   postpartum: z.array(postpartumEntrySchema),
   menopause: z.array(menopauseEntrySchema),
@@ -60,9 +82,15 @@ export type Journals = z.infer<typeof journalsSchema>;
 export type PregnancyEntry = z.infer<typeof pregnancyEntrySchema>;
 export type PostpartumEntry = z.infer<typeof postpartumEntrySchema>;
 export type MenopauseEntry = z.infer<typeof menopauseEntrySchema>;
+export type MovementSession = z.infer<typeof movementSessionSchema>;
+export type Contraction = z.infer<typeof contractionSchema>;
+export type Feed = z.infer<typeof feedSchema>;
 
 export function emptyJournals(): Journals {
   return {
+    baby: { feeds: [], vaccinesDone: [] },
+    movements: [],
+    contractions: [],
     pregnancy: [],
     postpartum: [],
     menopause: [],
