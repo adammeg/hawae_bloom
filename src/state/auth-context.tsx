@@ -6,6 +6,7 @@ import {
   login as loginWithService,
   logout as logoutWithService,
   register as registerWithService,
+  replacePassword as replacePasswordWithService,
   restoreSession,
   savePrivacyConsent,
   type AuthUser,
@@ -21,6 +22,8 @@ type AuthContextValue = {
   accountExists: boolean;
   signIn: (email: string, password: string) => Promise<AuthUser>;
   signUp: (input: RegisterInput) => Promise<void>;
+  /** After the code received by e-mail was accepted by the server. */
+  replacePassword: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
   /** The patient accepted the current version of the privacy policy. */
@@ -70,6 +73,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(created);
   }, []);
 
+  const replacePassword = useCallback(async (email: string, password: string) => {
+    setUser(await replacePasswordWithService(email, password));
+  }, []);
+
   const signOut = useCallback(async () => {
     await logoutWithService();
     setUser(null);
@@ -94,6 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       accountExists,
       signIn,
       signUp,
+      replacePassword,
       signOut,
       deleteAccount,
       privacyAccepted,
@@ -106,6 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       accountExists,
       signIn,
       signUp,
+      replacePassword,
       signOut,
       deleteAccount,
       privacyAccepted,

@@ -1,3 +1,4 @@
+import { checkResetCode, RESET_LANGUAGES, RESET_MAX_REQUESTS, sendResetCode } from "./password-reset";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import cors from "@fastify/cors";
@@ -110,7 +111,10 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
   const { db, config } = context;
   const app = Fastify({
     logger: config.production
-      ? { level: "info", redact: ["req.headers.authorization", "req.body.password", "req.body.refreshToken"] }
+      ? {
+          level: "info",
+          redact: ["req.headers.authorization", "req.body.password", "req.body.refreshToken", "req.body.code"],
+        }
       : false,
     bodyLimit: 64 * 1024,
     // Only the addresses added by our own proxies: a client cannot choose its IP and dodge the rate limits.
@@ -169,11 +173,18 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
 
   const refreshLimit = { config: { rateLimit: { max: config.refreshRateLimitPerMinute, timeWindow: "1 minute" } } };
 
+  /** An address in the audit log, without writing it in clear. */
+  const accountKey = (purpose: string, address: string) =>
+    createHash("sha256").update(`${config.analyticsSalt}:${purpose}:${address}`).digest("hex");
+
   /** Checks a password, with a limit of failures per account whatever the IP (known and unknown e-mails alike). */
   async function checkPassword(address: string, userId: string | null, passwordHash: string, candidate: string) {
-    const key = createHash("sha256").update(`${config.analyticsSalt}:login:${address}`).digest("hex");
+    const key = accountKey("login", address);
     const [failures] = await db.query<{ count: number }>(
-      "SELECT count(*)::int AS count FROM audit_log WHERE action = 'account.login_failed' AND target = $1 AND created_at > now() - interval '15 minutes'",
+      // Choosing a new password by e-mail clears the earlier failures.
+      `SELECT count(*)::int AS count FROM audit_log WHERE action = 'account.login_failed' AND target = $1
+          AND created_at > now() - interval '15 minutes'
+          AND created_at > COALESCE((SELECT max(created_at) FROM audit_log WHERE action = 'account.password_reset' AND target = $1), '-infinity')`,
       [key],
     );
     if ((failures?.count ?? 0) >= config.maxFailedLogins)
@@ -248,6 +259,48 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
     await audit(db, user.id, "account.login");
     const tokens = await issueTokens(db, config, { id: user.id, role: user.role });
     return { user: { id: user.id, email: body.email, firstName: user.first_name, role: user.role }, ...tokens };
+  });
+
+  app.post("/v1/auth/forgot-password", authLimit, async (request) => {
+    const body = parse(z.object({ email, language: z.enum(RESET_LANGUAGES).default("fr") }).strict(), request.body);
+    const { mailer } = context;
+    if (!mailer) throw new HttpError(503, "L'envoi d'e-mails n'est pas disponible pour le moment.");
+    const key = accountKey("reset", body.email);
+    const [requests] = await db.query<{ count: number }>(
+      "SELECT count(*)::int AS count FROM audit_log WHERE action = 'account.reset_requested' AND target = $1 AND created_at > now() - interval '1 hour'",
+      [key],
+    );
+    if ((requests?.count ?? 0) >= RESET_MAX_REQUESTS)
+      throw new HttpError(429, "Trop de demandes, réessayez dans une heure.");
+    await audit(db, null, "account.reset_requested", key);
+    // Not awaited: neither the answer nor its delay says whether the address has an account.
+    void sendResetCode(db, config, mailer, body.email, body.language).catch((error: unknown) =>
+      request.log.error(error),
+    );
+    return { ok: true };
+  });
+
+  app.post("/v1/auth/reset-password", authLimit, async (request) => {
+    const body = parse(z.object({ email, code: z.string().regex(/^\d{8}$/), password }).strict(), request.body);
+    // Outside the transaction below: a wrong attempt must stay counted.
+    const user = await checkResetCode(db, config, body.email, body.code);
+    if (!user) throw new HttpError(422, "Code incorrect ou expiré. Demandez-en un nouveau.");
+    const passwordHash = await hashPassword(body.password);
+    const tokens = await db.transaction(async (tx) => {
+      // The code is used once, even if two requests carry it at the same time.
+      const used = await tx.query("DELETE FROM password_resets WHERE user_id = $1 RETURNING user_id", [user.id]);
+      if (!used.length) throw new HttpError(422, "Code incorrect ou expiré. Demandez-en un nouveau.");
+      await tx.query("UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1", [user.id, passwordHash]);
+      await tx.query("UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL", [
+        user.id,
+      ]);
+      await audit(tx, user.id, "account.password_reset", accountKey("login", body.email));
+      return issueTokens(tx, config, { id: user.id, role: "patient" });
+    });
+    return {
+      user: { id: user.id, email: body.email, firstName: user.firstName, role: "patient" as const },
+      ...tokens,
+    };
   });
 
   app.post("/v1/auth/refresh", refreshLimit, async (request) => {
@@ -611,11 +664,13 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
 
   app.get("/v1/academy/:slug", { preHandler: auth }, async (request) => {
     const { slug } = parse(z.object({ slug: z.string().min(1).max(80) }), request.params);
-    const { lang } = parse(langQuery, request.query);
+    // "audio" is the app looking for a version to read aloud: not a second reading of the sheet.
+    const { audio, ...query } = request.query as Record<string, unknown>;
+    const { lang } = parse(langQuery, query);
     const content = (await loadCurrentContents(db, lang)).get(slug);
     if (!content || contentUsability(content, new Date(), config.missions))
       throw new HttpError(404, "Contenu indisponible");
-    await countMetric(db, "content_view", content.category);
+    if (!audio) await countMetric(db, "content_view", content.category);
     return { content };
   });
 

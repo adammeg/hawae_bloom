@@ -20,7 +20,7 @@ export type ServerConfig = {
   trustedProxyHops: number;
   /** Salt for the pseudonymous retention hashes. */
   analyticsSalt: string;
-  /** Newsletter: absent, nothing can be sent and the dashboard says so. */
+  /** Forgotten passwords and newsletter: absent, nothing can be sent and the app and dashboard say so. */
   mail?: { smtpUrl: string; from: string; publicUrl: string };
   missions: MissionEngineConfig;
   /** Random source for draws (seeds are stored for audit; tests inject a deterministic one). */

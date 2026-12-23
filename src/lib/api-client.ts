@@ -182,6 +182,24 @@ export async function linkServerAccount(input: {
   return body.user;
 }
 
+/** Asks for a code by e-mail. The answer is the same whether the address has an account or not. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  await api("/v1/auth/forgot-password", { method: "POST", body: { email, language: LANGUAGE }, auth: false });
+}
+
+/** Chooses a new password with the code. `keepSession`: stay signed in to the server on this phone. */
+export async function confirmPasswordReset(
+  input: { email: string; code: string; password: string },
+  keepSession: boolean,
+): Promise<void> {
+  const tokens = await api<{ accessToken: string; refreshToken: string }>("/v1/auth/reset-password", {
+    method: "POST",
+    body: input,
+    auth: false,
+  });
+  if (keepSession) await setSession(tokens);
+}
+
 export async function signOutServer(): Promise<void> {
   const refreshToken = await getLocalValue(REFRESH_TOKEN_KEY);
   if (refreshToken)

@@ -268,6 +268,16 @@ export default function AuthScreen() {
                     </View>
                   ) : null}
 
+                  {mode === "login" ? (
+                    <Pressable
+                      accessibilityRole="link"
+                      onPress={() => router.push("/forgot-password" as Href)}
+                      style={styles.forgotLink}
+                    >
+                      <Text style={styles.forgotText}>{t("forgotPassword")}</Text>
+                    </Pressable>
+                  ) : null}
+
                   {error ? (
                     <View style={styles.errorBox}>
                       <Ionicons name="alert-circle-outline" size={17} color={colors.danger} />
@@ -462,6 +472,8 @@ const styles = StyleSheet.create({
     gap: 9,
   },
   blockedText: { flex: 1, color: colors.ink, fontSize: 13, lineHeight: 19 },
+  forgotLink: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center" },
+  forgotText: { color: colors.teal, fontSize: 14, fontWeight: "800", textDecorationLine: "underline" },
   wipeLink: { marginTop: 16, alignSelf: "center", paddingVertical: 8, paddingHorizontal: 12 },
   wipeText: {
     color: colors.danger,

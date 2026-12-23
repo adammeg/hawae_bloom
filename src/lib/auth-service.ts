@@ -141,6 +141,29 @@ export async function login(emailInput: string, password: string): Promise<AuthU
   return user;
 }
 
+/** Whether this address is the account of this phone; null when the phone has no account. */
+export async function isPhoneAccount(email: string): Promise<boolean | null> {
+  const raw = await getLocalValue(ACCOUNT_KEY);
+  if (!raw) return null;
+  // An account that cannot be read protects data all the same: never "no account".
+  const account = parseUser(raw);
+  return account !== null && account.email === normalizeEmail(email);
+}
+
+/**
+ * New password for the account of this phone, once the server has checked the
+ * code sent to its address. The health data is kept: it belongs to the same person.
+ */
+export async function replacePassword(email: string, password: string): Promise<AuthUser> {
+  const raw = await getLocalValue(ACCOUNT_KEY);
+  const user = parseUser(raw);
+  if (!raw || !user || user.email !== normalizeEmail(email)) throw new Error(tCommon("wrongCredentials"));
+  // `user` only: a plain-text password left by version 0.1.0 disappears.
+  await setLocalValue(ACCOUNT_KEY, JSON.stringify({ ...user, ...(await createCredentials(password)) }));
+  await setLocalValue(SESSION_KEY, JSON.stringify(user));
+  return user;
+}
+
 export async function logout(): Promise<void> {
   await removeLocalValue(SESSION_KEY);
 }
