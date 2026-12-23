@@ -10,6 +10,7 @@ import type { Ambience } from "./garden-ambience";
 import { Halos, Motes, Sky } from "./garden-effects";
 import { gardenGeometry } from "./garden-geometry";
 import { lighten } from "./garden-kit";
+import { Alive, Ripples, Wind } from "./garden-life";
 import { GardenModel } from "./garden-models";
 import { Shadows } from "./garden-shadows";
 import { mistGeometry, TERRAIN_MATERIAL, terrainGeometry, type TerrainTile } from "./garden-terrain";
@@ -202,6 +203,28 @@ export function GardenSceneContent(props: SceneProps) {
     [garden.items, visibleCount, now, detail],
   );
 
+  // Water that ripples: a few free cells of the pond, then the ponds and lakes she placed.
+  const water = useMemo(() => {
+    const taken = new Set(garden.items.map((item) => `${item.x}:${item.z}`));
+    const cells = garden.unlockedZones.includes("pond")
+      ? [
+          [9, 4],
+          [11, 5],
+          [10, 7],
+          [9, 8],
+          [11, 3],
+        ]
+          .filter(([x, z]) => !taken.has(`${x}:${z}`))
+          .map(([x, z]) => ({ x: toWorld(x!), z: toWorld(z!), y: -0.05, size: 0.42 }))
+      : [];
+    const placed = garden.items.slice(0, visibleCount).flatMap((item) => {
+      const shape = GARDEN_OBJECTS_BY_SLUG.get(item.objectSlug)?.shape;
+      if (shape?.type !== "structure" || !["pond", "lily-pond", "lake"].includes(shape.model)) return [];
+      return [{ x: toWorld(item.x), z: toWorld(item.z), y: 0.09, size: 0.4 }];
+    });
+    return [...cells, ...placed].slice(0, 12);
+  }, [garden.items, garden.unlockedZones, visibleCount]);
+
   return (
     <>
       <TrueColors />
@@ -228,6 +251,8 @@ export function GardenSceneContent(props: SceneProps) {
         economy={economy}
         ambience={ambience}
       />
+      <Wind animate={animate} />
+      <Ripples spots={water} animate={animate} />
       <Shadows items={shadows} ambience={ambience} economy={economy} />
       {garden.items.slice(0, visibleCount).map((item) => {
         const object = GARDEN_OBJECTS_BY_SLUG.get(item.objectSlug);
@@ -245,7 +270,9 @@ export function GardenSceneContent(props: SceneProps) {
             }}
           >
             {/* Each model is scaled to stay readable and within about one cell (see `fit`). */}
-            <GardenModel shape={object.shape} growth={growth} detail={detail} glow={ambience.glow} />
+            <Alive shape={object.shape} phase={item.x * 1.7 + item.z} animate={animate}>
+              <GardenModel shape={object.shape} growth={growth} detail={detail} glow={ambience.glow} />
+            </Alive>
             {selected ? (
               <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[0.38, 0.46, 24]} />

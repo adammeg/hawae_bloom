@@ -193,7 +193,8 @@ export type ObjectShape =
       crownColor: string;
       trunkColor: string;
       height: number;
-      form?: "olive" | "fig" | "citrus" | "orange-blossom" | "weeping" | "cherry" | "magnolia" | "life" | "maple";
+      form?:
+        "olive" | "fig" | "citrus" | "orange-blossom" | "weeping" | "cherry" | "magnolia" | "life" | "maple" | "palm";
       fruitColor?: string;
       glow?: string;
     }
@@ -220,7 +221,7 @@ export type ObjectShape =
     }
   | {
       type: "animal";
-      species: "butterfly" | "bird" | "rabbit" | "ladybug";
+      species: "butterfly" | "bird" | "rabbit" | "ladybug" | "fairy" | "fennec" | "flamingo" | "tortoise" | "cat";
       color: string;
       form?: "tit" | "hoopoe" | "crystal";
       /** Flower garland (rabbit). */
@@ -248,7 +249,13 @@ export type ObjectShape =
         | "well"
         | "chimes"
         | "stone-path"
-        | "lamp";
+        | "lamp"
+        | "blue-door"
+        | "birdcage"
+        | "tea-table"
+        | "jar"
+        | "jasmine-vase"
+        | "swing";
       color: string;
       accent?: string;
     }

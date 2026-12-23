@@ -13,7 +13,8 @@ import { LEGACY_OBJECTS } from "./legacy-objects";
 
 /**
  * "Secret Garden" catalogue v2 (reference schema `hawae_bloom_secret_garden_schema_v2`):
- * 52 objects in a soft fairy-tale style. Every object can be won by everyone:
+ * 52 objects in a soft fairy-tale style, plus 12 of our own (the mascot and
+ * Tunisia). Every object can be won by everyone:
  * collections are decorative themes that only raise the odds of their items
  * for related missions, so the garden never reveals a life stage, a pregnancy
  * or any health information. Seasonal objects are only won during their
@@ -675,6 +676,124 @@ export const GARDEN_OBJECTS: GardenObject[] = [
     LAND,
     { type: "treasure", model: "star", color: "#E8C35A", accent: "#F4D6DA" },
     { collections: ["spring"], season: "spring" },
+  ),
+
+  // ------------------------------------------------------------ Added by Hawae Bloom: the mascot and Tunisia
+  item(
+    "animal_bloom_fairy",
+    "Petite fée Bloom",
+    "La mascotte de Hawae Bloom, qui volette au-dessus des fleurs.",
+    "animal",
+    "legendary",
+    EVERYWHERE,
+    { type: "animal", species: "fairy", color: "#FBE6D2" },
+  ),
+  item(
+    "animal_desert_fennec",
+    "Fennec des dunes",
+    "Un petit renard du désert aux très grandes oreilles.",
+    "animal",
+    "rare",
+    LAND,
+    { type: "animal", species: "fennec", color: "#E3B77C" },
+  ),
+  item(
+    "animal_rose_flamingo",
+    "Flamant rose",
+    "Un flamant élégant, comme ceux du lac de Tunis.",
+    "animal",
+    "rare",
+    EVERYWHERE,
+    { type: "animal", species: "flamingo", color: "#F29CA8" },
+  ),
+  item(
+    "animal_patient_tortoise",
+    "Tortue patiente",
+    "Une tortue tranquille qui porte une marguerite.",
+    "animal",
+    "common",
+    LAND,
+    { type: "animal", species: "tortoise", color: "#8C7A46" },
+  ),
+  item(
+    "animal_medina_cat",
+    "Chat de la médina",
+    "Un chat blanc et roux sur son coussin bleu.",
+    "animal",
+    "common",
+    LAND,
+    { type: "animal", species: "cat", color: "#F8F2E8" },
+  ),
+  item(
+    "tree_golden_date_palm",
+    "Palmier dattier",
+    "Un palmier généreux chargé de dattes dorées.",
+    "tree",
+    "rare",
+    TREES,
+    {
+      type: "tree",
+      form: "palm",
+      crown: "round",
+      crownColor: "#7FA85F",
+      trunkColor: "#A07C55",
+      height: 2.1,
+      fruitColor: "#D08A35",
+    },
+  ),
+  item(
+    "decor_blue_door",
+    "Porte bleue de Sidi Bou Saïd",
+    "Une porte cloutée bleue sous une cascade de bougainvillier.",
+    "structure",
+    "epic",
+    LAND,
+    { type: "structure", model: "blue-door", color: "#4C95DA", accent: "#D6478E" },
+  ),
+  item(
+    "decor_wire_birdcage",
+    "Cage de Sidi Bou Saïd",
+    "Une cage blanche et bleue où chante un canari.",
+    "decoration",
+    "rare",
+    SHELTERED,
+    { type: "structure", model: "birdcage", color: "#4C95DA" },
+  ),
+  item(
+    "decor_mint_tea",
+    "Thé à la menthe",
+    "Un plateau doré, une théière et trois verres de thé.",
+    "decoration",
+    "rare",
+    SHELTERED,
+    { type: "structure", model: "tea-table", color: "#1A9A9A" },
+  ),
+  item(
+    "decor_nabeul_jar",
+    "Jarre de Nabeul",
+    "Une jarre peinte à la main, avec un brin d’olivier.",
+    "decoration",
+    "common",
+    LAND,
+    { type: "structure", model: "jar", color: "#F3D27A", accent: "#3E8E6B" },
+  ),
+  item(
+    "decor_jasmine_machmoum",
+    "Machmoum de jasmin",
+    "De petits bouquets de jasmin noués de fil rouge.",
+    "decoration",
+    "common",
+    LAND,
+    { type: "structure", model: "jasmine-vase", color: "#4C95DA" },
+  ),
+  item(
+    "decor_flower_swing",
+    "Balançoire fleurie",
+    "Une balançoire de bois garnie de roses.",
+    "decoration",
+    "epic",
+    SHELTERED,
+    { type: "structure", model: "swing", color: "#B78A5E", accent: "#EE8FAE" },
   ),
 ];
 

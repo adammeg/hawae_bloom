@@ -51,6 +51,28 @@ export const PALETTE = {
 /** Shared by every garden object: one material, colours carried by the geometry. */
 export const GARDEN_MATERIAL = new MeshStandardMaterial({ vertexColors: true, roughness: 0.72 });
 
+/** Shared by every plant: moved by `Wind` (see garden-life.tsx). */
+export const WIND = { time: { value: 0 }, strength: { value: 0 } };
+
+/** Flowers, plants and trees: the same material, bending with the wind, more at the top than at the foot. */
+export const PLANT_MATERIAL = GARDEN_MATERIAL.clone();
+PLANT_MATERIAL.onBeforeCompile = (shader) => {
+  shader.uniforms.windTime = WIND.time;
+  shader.uniforms.windStrength = WIND.strength;
+  shader.vertexShader = shader.vertexShader
+    .replace("#include <common>", "#include <common>\nuniform float windTime;\nuniform float windStrength;")
+    .replace(
+      "#include <begin_vertex>",
+      `#include <begin_vertex>
+      vec3 windRoot = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+      float windBend = max(0.0, position.y - 0.12);
+      windBend = windBend * windBend / (0.6 + windBend) * windStrength;
+      transformed.x += windBend * 0.05 * sin(windTime * 1.3 + windRoot.x * 0.7 + windRoot.z * 0.4);
+      transformed.z += windBend * 0.03 * sin(windTime * 1.7 + windRoot.z * 0.8 + position.y * 1.5);`,
+    );
+};
+PLANT_MATERIAL.customProgramCacheKey = () => "garden-wind";
+
 export class Builder {
   private parts: BufferGeometry[] = [];
   private frames: Matrix4[] = [new Matrix4()];

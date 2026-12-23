@@ -26,8 +26,8 @@ const V2_COLLECTIONS: Record<string, string[]> = {
 const NOW = new Date("2026-12-19T10:00:00Z");
 
 describe("Secret Garden catalogue v2", () => {
-  it("holds the 52 objects of the reference schema, with unique identifiers", () => {
-    expect(GARDEN_OBJECTS).toHaveLength(52);
+  it("holds the 52 objects of the reference schema and our 12 additions, with unique identifiers", () => {
+    expect(GARDEN_OBJECTS).toHaveLength(52 + 12);
     expect(new Set(ALL_GARDEN_OBJECTS.map((object) => object.slug)).size).toBe(ALL_GARDEN_OBJECTS.length);
   });
 

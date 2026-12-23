@@ -11,6 +11,7 @@ import {
 import { createRng } from "@/shared/random";
 import type { ObjectShape } from "@/shared/types";
 import { buildTreasure, crownDetails, fairyPlant, fairyStructure, fairyTree, ladybug } from "./garden-fairy";
+import { datePalm, tunisianAnimal, tunisianStructure } from "./garden-tunisia";
 import { blade, Builder, cluster, darken, type Glow, lighten, PALETTE, pot, ring, stem, type V3 } from "./garden-kit";
 
 export { GARDEN_MATERIAL, type Glow } from "./garden-kit";
@@ -184,6 +185,10 @@ function buildTree(
   rng: () => number,
 ): Glow | null {
   if (shape.form === "life") return fairyTree(b, shape, growth, rng);
+  if (shape.form === "palm") {
+    datePalm(b, shape, growth, rng);
+    return null;
+  }
   const height = shape.height * (0.4 + 0.6 * growth);
   const mature = growth >= 0.75;
   const form =
@@ -411,6 +416,7 @@ function buildPlant(
 // ---------------------------------------------------------------- Animals
 
 function buildAnimal(b: Builder, shape: Extract<ObjectShape, { type: "animal" }>) {
+  if (tunisianAnimal(b, shape)) return;
   if (shape.species === "ladybug") {
     ladybug(b, shape);
     return;
@@ -419,14 +425,20 @@ function buildAnimal(b: Builder, shape: Extract<ObjectShape, { type: "animal" }>
     const crystal = shape.form === "crystal";
     // Resting on a small flower stem, wings open in a V.
     stem(b, 0.4, PALETTE.stem, 0.012);
-    b.add(new SphereGeometry(0.035, 6, 4), "#F4D6DA", [0, 0.4, 0], [0, 0, 0], [1, 0.5, 1]);
+    b.add(new SphereGeometry(0.035, b.seg(6, 12), b.seg(4, 8)), "#F4D6DA", [0, 0.4, 0], [0, 0, 0], [1, 0.5, 1]);
     b.frame([0, 0.45, 0], [0, 0, 0], () => {
       b.add(new CylinderGeometry(0.012, 0.01, 0.12, 5), PALETTE.ink, [0, 0, 0], [Math.PI / 2, 0, 0]);
       for (const side of [-1, 1]) {
         b.frame([0, 0, 0], [0, 0, side * 0.5], () => {
-          b.add(new SphereGeometry(1, 6, 4), shape.color, [side * 0.08, 0, 0.025], [0, 0, 0], [0.08, 0.008, 0.065]);
           b.add(
-            new SphereGeometry(1, 6, 4),
+            new SphereGeometry(1, b.seg(6, 12), b.seg(4, 8)),
+            shape.color,
+            [side * 0.08, 0, 0.025],
+            [0, 0, 0],
+            [0.08, 0.008, 0.065],
+          );
+          b.add(
+            new SphereGeometry(1, b.seg(6, 12), b.seg(4, 8)),
             lighten(shape.color, crystal ? 0.6 : 0.35),
             [side * 0.06, 0, -0.045],
             [0, 0, 0],
@@ -446,10 +458,24 @@ function buildAnimal(b: Builder, shape: Extract<ObjectShape, { type: "animal" }>
     b.add(new DodecahedronGeometry(0.12, 0), PALETTE.stoneDark, [0, 0.07, 0], [0, 0.4, 0], [1.2, 0.6, 1]);
     b.frame([0, 0.17, 0], [0, 0, 0], () => {
       const body = hoopoe ? "#D49A62" : shape.color;
-      b.add(new SphereGeometry(0.1, 7, 5), body, [0, 0.07, 0], [0, 0, 0], [0.85, 0.85, 1.25]);
-      if (!hoopoe) b.add(new SphereGeometry(0.075, 6, 4), "#E8C35A", [0, 0.05, 0.04], [0, 0, 0], [0.9, 0.9, 1]); // yellow belly
-      b.add(new SphereGeometry(0.065, 7, 5), body, [0, 0.16, 0.1]);
-      if (!hoopoe) b.add(new SphereGeometry(0.045, 6, 4), "#FFFFFF", [0, 0.15, 0.13], [0, 0, 0], [1.1, 0.8, 0.6]); // white cheek
+      b.add(new SphereGeometry(0.1, b.seg(7, 14), b.seg(5, 10)), body, [0, 0.07, 0], [0, 0, 0], [0.85, 0.85, 1.25]);
+      if (!hoopoe)
+        b.add(
+          new SphereGeometry(0.075, b.seg(6, 12), b.seg(4, 8)),
+          "#E8C35A",
+          [0, 0.05, 0.04],
+          [0, 0, 0],
+          [0.9, 0.9, 1],
+        ); // yellow belly
+      b.add(new SphereGeometry(0.065, b.seg(7, 14), b.seg(5, 10)), body, [0, 0.16, 0.1]);
+      if (!hoopoe)
+        b.add(
+          new SphereGeometry(0.045, b.seg(6, 12), b.seg(4, 8)),
+          "#FFFFFF",
+          [0, 0.15, 0.13],
+          [0, 0, 0],
+          [1.1, 0.8, 0.6],
+        ); // white cheek
       b.add(
         new ConeGeometry(0.018, hoopoe ? 0.15 : 0.05, 4),
         hoopoe ? PALETTE.ink : "#3E4A48",
@@ -463,6 +489,8 @@ function buildAnimal(b: Builder, shape: Extract<ObjectShape, { type: "animal" }>
         [-0.35, 0, 0],
       );
       for (const side of [-1, 1]) {
+        b.add(new SphereGeometry(0.012, b.seg(4, 8), b.seg(3, 6)), PALETTE.ink, [side * 0.045, 0.18, 0.142]);
+        b.add(new SphereGeometry(0.004, 4, 3), "#FFFFFF", [side * 0.047, 0.185, 0.152]);
         if (hoopoe) {
           for (let stripe = 0; stripe < 4; stripe += 1)
             b.add(new BoxGeometry(0.02, 0.07, 0.04), stripe % 2 ? "#FFFFFF" : PALETTE.ink, [
@@ -472,7 +500,7 @@ function buildAnimal(b: Builder, shape: Extract<ObjectShape, { type: "animal" }>
             ]);
         } else {
           b.add(
-            new SphereGeometry(1, 6, 4),
+            new SphereGeometry(1, b.seg(6, 12), b.seg(4, 8)),
             darken(shape.color, 0.15),
             [side * 0.075, 0.08, -0.02],
             [0, 0, 0],
@@ -493,20 +521,27 @@ function buildAnimal(b: Builder, shape: Extract<ObjectShape, { type: "animal" }>
     return;
   }
   // Rabbit.
-  b.add(new SphereGeometry(0.15, 7, 5), shape.color, [0, 0.14, 0], [0, 0, 0], [1, 0.85, 1.25]);
-  b.add(new SphereGeometry(0.095, 7, 5), shape.color, [0, 0.25, 0.15]);
-  b.add(new SphereGeometry(0.045, 5, 4), "#FFFFFF", [0, 0.17, -0.19]);
-  b.add(new SphereGeometry(0.015, 4, 3), "#E8A9B4", [0, 0.25, 0.24]);
+  b.add(new SphereGeometry(0.15, b.seg(7, 14), b.seg(5, 10)), shape.color, [0, 0.14, 0], [0, 0, 0], [1, 0.85, 1.25]);
+  b.add(new SphereGeometry(0.095, b.seg(7, 14), b.seg(5, 10)), shape.color, [0, 0.25, 0.15]);
+  b.add(new SphereGeometry(0.045, b.seg(5, 10), b.seg(4, 8)), "#FFFFFF", [0, 0.17, -0.19]);
+  b.add(new SphereGeometry(0.015, b.seg(4, 8), b.seg(3, 6)), "#E8A9B4", [0, 0.25, 0.24]);
   for (const side of [-1, 1]) {
-    b.add(new SphereGeometry(1, 6, 4), shape.color, [side * 0.04, 0.38, 0.13], [0, 0, side * 0.15], [0.03, 0.1, 0.02]);
     b.add(
-      new SphereGeometry(1, 5, 3),
+      new SphereGeometry(1, b.seg(6, 12), b.seg(4, 8)),
+      shape.color,
+      [side * 0.04, 0.38, 0.13],
+      [0, 0, side * 0.15],
+      [0.03, 0.1, 0.02],
+    );
+    b.add(
+      new SphereGeometry(1, b.seg(5, 10), b.seg(3, 6)),
       "#F4D6DA",
       [side * 0.04, 0.38, 0.145],
       [0, 0, side * 0.15],
       [0.016, 0.075, 0.01],
     );
-    b.add(new SphereGeometry(0.014, 4, 3), PALETTE.ink, [side * 0.05, 0.27, 0.23]);
+    b.add(new SphereGeometry(0.017, b.seg(4, 8), b.seg(3, 6)), PALETTE.ink, [side * 0.05, 0.27, 0.225]);
+    b.add(new SphereGeometry(0.006, 4, 3), "#FFFFFF", [side * 0.05 - 0.004, 0.277, 0.241]);
   }
   if (shape.garland)
     // A small crown of flowers between the ears.
@@ -523,6 +558,7 @@ function buildAnimal(b: Builder, shape: Extract<ObjectShape, { type: "animal" }>
 // ---------------------------------------------------------------- Structures
 
 function buildStructure(b: Builder, shape: Extract<ObjectShape, { type: "structure" }>): Glow | null {
+  if (tunisianStructure(b, shape)) return null;
   const round = b.seg(8, 16);
   switch (shape.model) {
     case "bench": {
