@@ -1,3 +1,4 @@
+import { SYMPTOM_TEXTS } from "@/src/i18n/texts/symptoms-data";
 import { buildFollowUpHtml, escapeHtml, periodLines, pregnancyLines } from "@/src/lib/pdf-export";
 import { defaultCycleSettings, defaultPatientData } from "@/src/lib/persisted-state";
 
@@ -84,4 +85,22 @@ describe("dates in the report", () => {
     expect(html).toContain("<h2>Règles et cycles</h2>");
     expect(html).not.toContain("<h2>Grossesse</h2>");
   });
+});
+
+it("names in French, for the doctor, the symptoms noted in derja", () => {
+  const data = defaultPatientData();
+  data.symptoms.push({
+    id: "s",
+    createdAt: "2026-12-01T08:00:00.000Z",
+    symptom: SYMPTOM_TEXTS.aeb.fever![0],
+    associatedSymptoms: [SYMPTOM_TEXTS.aeb.headache![0]],
+    associatedSeverities: [6],
+    severity: 7,
+    notes: "",
+    alertLevel: "contact",
+  });
+  const html = buildFollowUpHtml(defaultCycleSettings(), data);
+  expect(html).toContain("Fièvre ≥ 38 °C");
+  expect(html).not.toContain(SYMPTOM_TEXTS.aeb.fever![0]);
+  expect(html).not.toContain(SYMPTOM_TEXTS.aeb.headache![0]);
 });

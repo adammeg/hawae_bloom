@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
+import { IS_RTL } from "@/src/i18n/core";
 import { tMascot as t } from "@/src/i18n/texts/mascot";
 
 const MASCOT = require("../assets/images/mascot.png");
@@ -431,17 +432,25 @@ export function MascotIntro({ onDone }: { onDone: () => void }) {
   );
 }
 
+/**
+ * The physical right edge. On a phone, left and right are swapped in Arabic,
+ * but not the mascot's flight: it would fly out of the screen.
+ */
+const SWAPPED = IS_RTL && Platform.OS !== "web";
+const RIGHT = SWAPPED ? "left" : "right";
+const BOTTOM_RIGHT = SWAPPED ? "borderBottomLeftRadius" : "borderBottomRightRadius";
+
 const styles = StyleSheet.create({
-  mascot: { position: "absolute", right: 14, width: WIDTH, height: HEIGHT },
+  mascot: { position: "absolute", [RIGHT]: 14, width: WIDTH, height: HEIGHT },
   image: { width: WIDTH, height: HEIGHT },
   bubble: {
     position: "absolute",
-    right: 14,
+    [RIGHT]: 14,
     maxWidth: 250,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 16,
-    borderBottomRightRadius: 4,
+    [BOTTOM_RIGHT]: 4,
     backgroundColor: "#FFFBF7",
     borderWidth: 1,
     borderColor: "#F0CED5",
@@ -452,7 +461,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   bubbleText: { color: "#56364D", fontSize: 14, lineHeight: 20, fontWeight: "700" },
-  intro: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 100 },
+  intro: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 100, overflow: "hidden" },
   introPress: { flex: 1, alignItems: "center", justifyContent: "center" },
   introDisc: {
     width: 260,

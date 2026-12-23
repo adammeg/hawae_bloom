@@ -5,6 +5,7 @@ import { upcomingAppointments } from "@/src/lib/appointments";
 import { deliveryLandmark, pregnancyProgress, type PregnancySituation } from "@/src/lib/care-timeline";
 import { cycleStats } from "@/src/lib/cycle-history";
 import { fromIsoDate } from "@/src/lib/dates";
+import { frenchSymptomLabel } from "@/src/data/symptoms";
 import { formatGlucose } from "@/src/lib/measurement-alerts";
 import type { CycleSettings } from "@/src/state/cycle-context";
 import { associatedSymptomLabels } from "@/src/lib/symptom-entry";
@@ -126,7 +127,7 @@ export function buildFollowUpHtml(settings: CycleSettings, data: PatientData): s
     .slice(0, 20)
     .map(
       (item) =>
-        `<li><strong>${escapeHtml(item.symptom)}</strong> · ${item.severity}/10 · ${new Date(item.createdAt).toLocaleDateString("fr-FR")}${item.associatedSymptoms?.length ? ` · Associé à : ${escapeHtml(associatedSymptomLabels(item).join(", "))}` : ""}${item.notes ? ` — ${escapeHtml(item.notes)}` : ""}</li>`,
+        `<li><strong>${escapeHtml(frenchSymptomLabel(item.symptom))}</strong> · ${item.severity}/10 · ${new Date(item.createdAt).toLocaleDateString("fr-FR")}${item.associatedSymptoms?.length ? ` · Associé à : ${escapeHtml(associatedSymptomLabels({ ...item, associatedSymptoms: item.associatedSymptoms.map(frenchSymptomLabel) }).join(", "))}` : ""}${item.notes ? ` — ${escapeHtml(item.notes)}` : ""}</li>`,
     )
     .join("");
   const appointments = upcomingAppointments(data.appointments, new Date())

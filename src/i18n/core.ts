@@ -26,8 +26,9 @@ export const LANGUAGES: Record<Language, { name: string; nativeName: string; rtl
  * Languages the patient may choose. A language is listed only once every
  * screen is translated: a half-translated interface (French text in a
  * right-to-left layout) is worse than none. French is always available.
+ * Derja was opened by the medical lead on 23/12/2026.
  */
-export const SELECTABLE_LANGUAGES: Language[] = ["fr"];
+export const SELECTABLE_LANGUAGES: Language[] = ["fr", "aeb"];
 
 /** In development every language can be previewed, to check translations in progress. */
 export const AVAILABLE_LANGUAGES: Language[] = __DEV__ ? ["fr", "ar", "en", "aeb"] : SELECTABLE_LANGUAGES;

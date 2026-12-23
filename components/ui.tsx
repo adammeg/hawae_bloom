@@ -13,7 +13,7 @@ export function Page({ children, style }: { children: ReactNode; style?: StylePr
 
 export function DecorativeBackdrop() {
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="none" style={styles.backdrop}>
       <View style={styles.roseOrb} />
       <View style={styles.tealOrb} />
     </View>
@@ -123,6 +123,8 @@ const styles = StyleSheet.create({
   demoText: { marginTop: 3, color: "#5C3B00", fontSize: 13, lineHeight: 19 },
   page: { flex: 1, backgroundColor: colors.cream },
   pageDark: { backgroundColor: "#102526" },
+  // Clipped: a circle going past the left edge would let the page slide sideways in Arabic.
+  backdrop: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, overflow: "hidden" },
   roseOrb: {
     position: "absolute",
     width: 260,

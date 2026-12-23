@@ -1,6 +1,7 @@
+import { reloadAppAsync } from "expo";
 import { getLocales } from "expo-localization";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Appearance, DevSettings, Platform, useColorScheme } from "react-native";
+import { Appearance, Platform, useColorScheme } from "react-native";
 import {
   defaultEmergencyCountry,
   EMERGENCY_NUMBERS,
@@ -8,7 +9,7 @@ import {
   type EmergencyCountry,
   type EmergencyNumbers,
 } from "@/src/data/emergency-numbers";
-import { getLocalValue, setLocalValue } from "@/src/lib/local-storage";
+import { getLocalValue, removeLocalValue, setLocalValue } from "@/src/lib/local-storage";
 import { clearWriteFailure, reportWriteFailure } from "@/src/lib/storage-status";
 import { applyDirection, LANGUAGE, IS_RTL, storedLanguage, type Language } from "@/src/i18n/core";
 import { PREFERENCES_STORAGE_KEY, type ThemeMode } from "@/src/theme/colors";
@@ -39,6 +40,34 @@ type PreferencesContextValue = {
   mascotVisible: boolean;
   setMascotVisible: (visible: boolean) => void;
 };
+
+const DIRECTION_RESTART_KEY = "hawae-direction-restart-v1";
+
+/** Restarts the JavaScript of the app, in release builds too. False when it could not. */
+async function restartApp(): Promise<boolean> {
+  try {
+    await reloadAppAsync("language or theme change");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The phone only lays screens out from right to left after a restart: without
+ * it, the first launch in derja would show Arabic text in a left-to-right
+ * layout. One attempt only, so that a phone refusing the change never loops.
+ */
+async function restartForDirection(): Promise<void> {
+  if (!applyDirection()) {
+    if (Platform.OS !== "web") await removeLocalValue(DIRECTION_RESTART_KEY);
+    return;
+  }
+  const direction = IS_RTL ? "rtl" : "ltr";
+  if ((await getLocalValue(DIRECTION_RESTART_KEY)) === direction) return;
+  await setLocalValue(DIRECTION_RESTART_KEY, direction);
+  await restartApp();
+}
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
@@ -81,7 +110,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // Reading direction of the startup language (right-to-left for Arabic and derja).
-    if (applyDirection() && __DEV__) DevSettings.reload();
+    void restartForDirection().catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -100,13 +129,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         window.location.reload();
         return "applied";
       }
-      if (__DEV__) {
-        DevSettings.reload();
-        return "applied";
-      }
-      // DevSettings.reload() does nothing in release builds and the stylesheets
-      // are built at launch: the new theme is applied at the next start.
-      return "next-launch";
+      // Stylesheets are built at launch.
+      return (await restartApp()) ? "applied" : "next-launch";
     },
     [theme, emergencyCountry, languageChoice, mascotVisible],
   );
@@ -123,11 +147,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         window.location.reload();
         return "applied";
       }
-      if (__DEV__) {
-        DevSettings.reload();
-        return "applied";
-      }
-      return "next-launch";
+      return (await restartApp()) ? "applied" : "next-launch";
     },
     [languageChoice, theme, emergencyCountry, mascotVisible],
   );

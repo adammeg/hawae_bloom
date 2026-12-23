@@ -685,6 +685,17 @@ function localized(symptom: SymptomDefinition): SymptomDefinition {
   return entry ? { ...symptom, label: entry[0], guidance: entry[1] } : symptom;
 }
 
+/**
+ * French name of a symptom saved in any language: entries keep the words shown
+ * that day, but the report for the doctor is in French.
+ */
+export function frenchSymptomLabel(label: string): string {
+  for (const texts of Object.values(SYMPTOM_TEXTS))
+    for (const [id, entry] of Object.entries(texts))
+      if (entry[0] === label) return SYMPTOM_CATALOG.find((symptom) => symptom.id === id)?.label ?? label;
+  return label;
+}
+
 /** Category name in the interface language. */
 export function symptomCategoryLabel(category: SymptomCategory): string {
   return t(`cat_${category}`);

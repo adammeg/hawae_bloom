@@ -20,7 +20,10 @@ describe("interface language", () => {
   });
 
   it("only offers complete languages in production", () => {
-    expect(SELECTABLE_LANGUAGES).toContain("fr");
+    expect(SELECTABLE_LANGUAGES).toEqual(["fr", "aeb"]);
+    expect(phoneLanguage([{ languageCode: "ar", regionCode: "TN" }], SELECTABLE_LANGUAGES)).toBe("aeb");
+    // Arabic of another country: not offered, French rather than derja.
+    expect(phoneLanguage([{ languageCode: "ar", regionCode: "EG" }], SELECTABLE_LANGUAGES)).toBe("fr");
   });
 
   it("fills placeholders", () => {
