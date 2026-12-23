@@ -5,7 +5,7 @@ export const tSettings = defineTexts({
   fr: {
     onlyHere: "Ces données sont seulement sur ce téléphone",
     onlyHereText:
-      "Si vous le perdez ou en changez, vous risquez de tout perdre : personne ne peut les récupérer. Gardez un PDF à jour (mesures, symptômes, rendez-vous) et notez à part vos dates importantes.",
+      "Si vous le perdez ou en changez, vous risquez de tout perdre : personne ne peut les récupérer. Gardez un PDF à jour (règles, grossesse, mesures, symptômes récents, rendez-vous). Les journaux et les documents joints n’y figurent pas.",
     themeLight: "Clair",
     themeDark: "Sombre",
     themeSystem: "Système",
@@ -36,12 +36,12 @@ export const tSettings = defineTexts({
     lockScreenLabel: "Afficher le détail des rappels sur l’écran verrouillé",
     myData: "MES DONNÉES",
     exportPdf: "Exporter mon suivi en PDF",
-    exportPdfText: "Mesures, symptômes et rendez-vous à venir.",
+    exportPdfText: "Règles, grossesse, mesures, symptômes et rendez-vous à venir.",
   },
   ar: {
     onlyHere: "هذه البيانات على هذا الهاتف فقط",
     onlyHereText:
-      "إن فقدتِه أو غيّرتِه فقد تخسرين كل شيء: لا يستطيع أحد استرجاعها. احتفظي بنسخة PDF محدّثة (القياسات والأعراض والمواعيد) ودوّني تواريخكِ المهمة في مكان آخر.",
+      "إن فقدتِه أو غيّرتِه فقد تخسرين كل شيء: لا يستطيع أحد استرجاعها. احتفظي بنسخة PDF محدّثة (الحيض والحمل والقياسات والأعراض الأخيرة والمواعيد). لا يتضمّن السجلّات ولا الوثائق المرفقة.",
     themeLight: "فاتح",
     themeDark: "داكن",
     themeSystem: "النظام",
@@ -70,12 +70,12 @@ export const tSettings = defineTexts({
     lockScreenLabel: "عرض تفاصيل التذكيرات على شاشة القفل",
     myData: "بياناتي",
     exportPdf: "تصدير متابعتي بصيغة PDF",
-    exportPdfText: "القياسات والأعراض والمواعيد القادمة.",
+    exportPdfText: "الحيض والحمل والقياسات والأعراض والمواعيد القادمة.",
   },
   en: {
     onlyHere: "This data is only on this phone",
     onlyHereText:
-      "If you lose or change it, you may lose everything: nobody can recover it. Keep an up-to-date PDF (measurements, symptoms, appointments) and write your important dates elsewhere.",
+      "If you lose or change it, you may lose everything: nobody can recover it. Keep an up-to-date PDF (periods, pregnancy, measurements, recent symptoms, appointments). Journals and attached documents are not in it.",
     themeLight: "Light",
     themeDark: "Dark",
     themeSystem: "System",
@@ -105,12 +105,12 @@ export const tSettings = defineTexts({
     lockScreenLabel: "Show reminder details on the lock screen",
     myData: "MY DATA",
     exportPdf: "Export my follow-up as PDF",
-    exportPdfText: "Measurements, symptoms and upcoming appointments.",
+    exportPdfText: "Periods, pregnancy, measurements, symptoms and upcoming appointments.",
   },
   aeb: {
     onlyHere: "المعلومات هذي في التليفون هذا برك",
     onlyHereText:
-      "كان يضيع ولّا تبدّلو، تنجّم تخسر كل شي: حتى حد ما ينجّم يرجّعهم. خلّي عندك PDF جديد (القياسات، الأعراض والمواعيد) واكتب التواريخ المهمة في بلاصة أخرى.",
+      "كان يضيع ولّا تبدّلو، تنجّم تخسر كل شي: حتى حد ما ينجّم يرجّعهم. خلّي عندك PDF جديد (الدورة، الحمل، القياسات، آخر الأعراض والمواعيد). الجورنالات والوثائق ما همش فيه.",
     themeLight: "فاتح",
     themeDark: "غامق",
     themeSystem: "كيف التليفون",
@@ -139,6 +139,6 @@ export const tSettings = defineTexts({
     lockScreenLabel: "ورّي تفاصيل التذكيرات في الشاشة المسكّرة",
     myData: "المعلومات متاعي",
     exportPdf: "صدّر المتابعة متاعي PDF",
-    exportPdfText: "القياسات، الأعراض والمواعيد الجايين.",
+    exportPdfText: "الدورة، الحمل، القياسات، الأعراض والمواعيد الجايين.",
   },
 });

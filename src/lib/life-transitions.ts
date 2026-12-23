@@ -13,7 +13,7 @@ import type { LifeStage } from "@/shared/types";
  * is pure and only reads what the patient entered herself.
  */
 
-/** Days of delay after which the home screen asks about a late period. 🧑‍⚕️ Threshold to be validated. */
+/** Days of delay after which the home screen asks about a late period. Validated by the medical lead on 23/12/2026. */
 export const LATE_PERIOD_PROMPT_DAYS = 7;
 /** Days before the late-period question comes back after "Not now". */
 export const LATE_PERIOD_SNOOZE_DAYS = 7;

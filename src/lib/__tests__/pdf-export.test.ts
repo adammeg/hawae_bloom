@@ -1,4 +1,4 @@
-import { buildFollowUpHtml, escapeHtml } from "@/src/lib/pdf-export";
+import { buildFollowUpHtml, escapeHtml, periodLines, pregnancyLines } from "@/src/lib/pdf-export";
 import { defaultCycleSettings, defaultPatientData } from "@/src/lib/persisted-state";
 
 jest.mock("expo-print", () => ({}));
@@ -32,5 +32,56 @@ describe("follow-up report", () => {
     expect(html).toContain("0,95 g/L");
     expect(html).toContain("Maux de tête &lt;b&gt;");
     expect(html).toContain("Mode : Grossesse");
+  });
+});
+
+describe("dates in the report", () => {
+  const today = new Date(2026, 11, 23, 10);
+  const pregnant = {
+    ...defaultCycleSettings(),
+    careMode: "pregnancy" as const,
+    pregnancyLastPeriodStart: "2026-06-01",
+  };
+
+  it("gives the recorded periods and the average cycle", () => {
+    const lines = periodLines({
+      ...defaultCycleSettings(),
+      periodHistory: ["2026-10-03", "2026-12-01", "2026-11-01"],
+    }).join("\n");
+    expect(lines).toContain("Dernières règles notées : 1 décembre 2026");
+    expect(lines).toContain("Durée moyenne des cycles : 30 jours (2 derniers cycles, écart de 1 j)");
+    expect(lines).toContain("1 novembre 2026 ; 3 octobre 2026");
+  });
+
+  it("never presents default values as periods she entered", () => {
+    expect(periodLines({ ...defaultCycleSettings(), periodHistory: [] })).toEqual(["Aucune date de règles notée"]);
+  });
+
+  it("gives the gestational age, the dating and the term", () => {
+    const lines = pregnancyLines(pregnant, today).join("\n");
+    expect(lines).toContain("Âge gestationnel : 29 SA + 2 j au 23 décembre 2026");
+    expect(lines).toContain("Premier jour des dernières règles : 1 juin 2026");
+    expect(lines).toContain("Terme (41 SA) : 15 mars 2027");
+  });
+
+  it("does not show a derived date as the last period", () => {
+    const lines = pregnancyLines({ ...pregnant, pregnancyDatingSource: "clinician" }, today).join("\n");
+    expect(lines).toContain("terme donné par l’équipe de soins");
+    expect(lines).not.toContain("Premier jour des dernières règles");
+  });
+
+  it("adds the landmark of a situation, and flags an impossible dating", () => {
+    const twins = pregnancyLines({ ...pregnant, pregnancySituation: "twins_dc" }, today).join("\n");
+    expect(twins).toContain("gémellaire bichoriale");
+    expect(twins).toContain("37 SA à 38 SA + 6 j");
+    const old = pregnancyLines({ ...pregnant, pregnancyLastPeriodStart: "2026-01-01" }, today).join("\n");
+    expect(old).toContain("Datation à vérifier");
+    expect(old).not.toContain("Âge gestationnel");
+  });
+
+  it("keeps the pregnancy section out of a cycle report", () => {
+    const html = buildFollowUpHtml(defaultCycleSettings(), defaultPatientData());
+    expect(html).toContain("<h2>Règles et cycles</h2>");
+    expect(html).not.toContain("<h2>Grossesse</h2>");
   });
 });
