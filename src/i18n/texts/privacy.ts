@@ -158,6 +158,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "اسمكِ وبريدكِ الإلكتروني وكلمة مرور (مسجّلة مشفّرة، وليس أبدًا بشكل واضح).",
         "بيانات صحية تدخلينها: تواريخ الحيض، الحمل، مسار الإنجاب المساعد، الأعراض، القياسات (الوزن، الضغط، السكر، التحاليل الهرمونية)، سجلّات الحمل وما بعد الولادة والإياس، تذكيرات الأدوية والفحوص، المواعيد، الملاحظات والوثائق المرفقة.",
         "لحديقة بلوم: حديقتكِ ومهامكِ ومكافآتكِ، وفقط إذا فعّلتِ ذلك، مراحل الحياة التي تختارينها (مثلًا «الحمل») لتكييف المهام.",
+        "إذا استعملتِ دفتر الرضيع أو أدوات الحمل: تاريخ ولادة طفلكِ ورضعاته وحفاضاته ولقاحاته، والحركات التي تشعرين بها والانقباضات. تبقى على هذا الهاتف فقط، مثل بياناتكِ الصحية الأخرى.",
       ],
     },
     {
@@ -166,6 +167,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "فقط لتمكينكِ من متابعة صحتكِ: الرزنامة، المعالم، علامات الخطر، التذكيرات وتصدير متابعتكِ. لا تُباع بياناتكِ أبدًا ولا تُستعمل لأغراض إشهارية.",
         "إذا فعّلتِ النشرة الإخبارية من الإعدادات، يُستعمل بريدكِ الإلكتروني أيضًا لإرسالها إليكِ، عبر مزوّد خدمة بريد إلكتروني. لا تُستعمل أي بيانات صحية. يمكنكِ التوقّف في أي وقت، من الإعدادات أو من الرابط الموجود في كل رسالة.",
         "البيانات الصحية بيانات حسّاسة: لا تُعالج إلا بموافقتكِ الصريحة، التي يمكنكِ سحبها في أي وقت بحذف حسابكِ.",
+        "إذا نسيتِ كلمة المرور، يُستعمل بريدكِ الإلكتروني لإرسال رمز إليكِ، عبر مزوّد خدمة بريد إلكتروني.",
       ],
     },
     {
@@ -181,6 +183,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "المشاركة مع فريق رعايتكِ",
       paragraphs: [
         "المشاركة مع فريق رعاية غير متاحة بعد. عند توفّرها، لن تتم إلا بموافقتكِ، بيانًا ببيان، وستُحدَّث هذه السياسة قبل أي إرسال.",
+        "يمكنكِ أن ترسلي بنفسكِ رسالة إلى شريككِ: أنتِ تختارين محتواها وتطبيق الإرسال والشخص. بعد إرسالها، لا يعود لـ Hawae Bloom تحكّم فيها.",
       ],
     },
     {
@@ -214,6 +217,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "Your first name, email address and a password (stored encrypted, never in plain text).",
         "Health data you enter: period dates, pregnancy, fertility treatment, symptoms, measurements (weight, blood pressure, glucose, hormone tests), pregnancy, postpartum and menopause journals, medicine and test reminders, appointments, notes and attached documents.",
         "For the Bloom garden: your garden, missions and rewards and, only if you turn it on, the life stages you choose (for example “pregnancy”) to adapt missions.",
+        "If you use the baby book or the pregnancy tools: your child's date of birth, feeds, nappies and vaccines, the movements you feel and your contractions. Like your other health data, they stay only on this phone.",
       ],
     },
     {
@@ -222,6 +226,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "Only to let you follow your health: calendar, landmarks, warning signs, reminders and exporting your follow-up. Your data is never sold or used for advertising.",
         "If you turn on the newsletter in the settings, your email address is also used to send it to you, through an email delivery provider. No health data is used. You can stop at any time, in the settings or with the link in every email.",
         "Health data is sensitive data: it is processed only with your explicit consent, which you can withdraw at any time by deleting your account.",
+        "If you forget your password, your email address is used to send you a code, through an email delivery provider.",
       ],
     },
     {
@@ -237,6 +242,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "Sharing with your care team",
       paragraphs: [
         "Sharing with a care team is not available yet. When it is, it will only happen with your agreement, item by item, and this policy will be updated before anything is sent.",
+        "You can send a message to your partner yourself: you choose its content, the app used and the person. Once sent, the message is no longer under Hawae Bloom's control.",
       ],
     },
     {
@@ -272,6 +278,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "اسمك، الإيمايل وكلمة سرّ (مسجّلة مشفّرة، عمرها ما تبان).",
         "معلومات صحّية تكتبهم إنتي: تواريخ العادة، الحمل، مسار الإنجاب، الأعراض، القياسات (الميزان، الضغط، السكّر، التحاليل الهرمونية)، كرارس الحمل وبعد الولادة وانقطاع العادة، تذكيرات الدواء والتحاليل، المواعيد، الملاحظات والوثائق.",
         "لجنينة بلوم: الجنينة، المهمات والهدايا متاعك، وكان تشعّليها برك، مراحل الحياة اللي تختاريهم (مثلًا «الحمل») باش نظبطو المهمات.",
+        "كان تستعملي كرني الصغير ولا أدوات الحمل: تاريخ ولادة صغيرك، الرضعات، الكوش والتلاقح، الحركات اللي تحسّي بيها والتقلّصات. كيف معلوماتك الصحّية الأخرى، تقعد في التليفون هذا برك.",
       ],
     },
     {
@@ -280,6 +287,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "كان باش تتبّعي صحّتك: الروزنامة، المعالم، علامات الخطر، التذكيرات وتصدير المتابعة متاعك. المعلومات متاعك عمرها ما تتباع ولا تتستعمل للإشهار.",
         "كان تفعّل النيوزليتر من الإعدادات، عنوان الإيمايل متاعك يتستعمل زادة باش نبعثوهالك، عن طريق مزوّد خدمة إيمايل. حتى معلومة صحّية ما تتستعمل. تنجّم توقّفها وقت اللي تحب، من الإعدادات ولّا من الرابط اللي في كل إيمايل.",
         "المعلومات الصحّية حسّاسة: ما تتعالجش كان بموافقتك الواضحة، وتنجّمي تنحّيها وقتلي تحب كي تفسخي الكونت متاعك.",
+        "كان نسيتي كلمة السرّ، الإيمايل متاعك يتستعمل باش نبعثولك كود، عن طريق شركة تبعث الإيمايلات.",
       ],
     },
     {
@@ -295,6 +303,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "المشاركة مع فريق العلاج",
       paragraphs: [
         "المشاركة مع فريق علاج مازالت موش متوفّرة. كي تولّي متوفّرة، ما تصيرش كان بموافقتك، معلومة بمعلومة، والسياسة هذي تتحدّث قبل ما يتبعث أي شي.",
+        "تنجّمي تبعثي وحدك ميساج لراجلك: إنتي تختاري شنوّة فيه، والتطبيقة والشخص. كي يتبعث، Hawae Bloom ما عادش يتحكّم فيه.",
       ],
     },
     {

@@ -80,6 +80,6 @@
 
 ## 4. Hors code, à trancher avant le lancement public
 
-- ⬜ **Qualification réglementaire.** Le journal des symptômes oriente vers les urgences : selon les marchés et la présentation, cela peut relever du dispositif médical logiciel (classe IIa en Europe).
+- ⬜ **Statut réglementaire.** Décision du 23/12/2026 : lancement en Tunisie d'abord, avec les alertes. Avant la sortie publique, obtenir la réponse écrite de l'ANMPS. Dans App Store Connect et la Play Console, ne cocher que la Tunisie ; aucun pays de l'Union européenne avant l'avis d'un spécialiste.
 - ⬜ **Relecture médicale** des fiches et des traductions dans le panneau admin, puis ouverture des langues (`SELECTABLE_LANGUAGES` dans `src/i18n/core.ts`).
 - ⬜ **Fiches des stores** : textes prêts dans `docs/store-listing.md`.

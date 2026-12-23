@@ -41,7 +41,7 @@ Vérifications passées : typage TypeScript, ESLint, Prettier, tests Jest de l'a
 1. **Enregistrer l'approbation médicale.** Les 53 fiches, dont le guide de grossesse, ont été relues par la gynécologue du projet (19/12/2026). L'approbation reste à tracer dans le circuit de relecture (relectrice nommée, date) : tant qu'elle ne l'est pas, les fiches restent au statut `in_review` et invisibles en production.
 2. **Hébergement de l'API** : choisir l'hébergeur (déclaration INPDP faite le 19/12/2026, selon l'équipe).
 3. **Tests sur appareils** Android et iOS, dont un téléphone d'entrée de gamme pour la 3D.
-4. **Réinitialisation du mot de passe.** Il n'existe pas de service d'e-mail. Une utilisatrice qui efface son téléphone via « mot de passe oublié » garde un compte Bloom orphelin sur le serveur. Il faut un parcours de réinitialisation ou de suppression côté serveur.
+4. **Service d'e-mail.** La réinitialisation du mot de passe est prête (code à 8 chiffres par e-mail, valable 15 minutes, comptes patientes seulement). Elle ne fonctionne qu'une fois `SMTP_URL`, `MAIL_FROM` et `PUBLIC_URL` renseignés sur le serveur.
 
 ### Avant d'ouvrir les langues aux patientes
 
