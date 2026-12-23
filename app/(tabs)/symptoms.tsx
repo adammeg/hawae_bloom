@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
@@ -13,7 +13,7 @@ import {
   SYMPTOM_SOURCES,
   type SymptomCategory,
 } from "@/src/data/symptoms";
-import { associatedSymptomLabels } from "@/src/lib/symptom-entry";
+import { associatedSymptomLabels, entrySigns } from "@/src/lib/symptom-entry";
 import { useCycle } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { usePreferences } from "@/src/state/preferences-context";
@@ -30,40 +30,34 @@ export default function SymptomsScreen() {
   const symptoms = useMemo(() => symptomsForSettings(settings), [settings]);
   const categories = useMemo(() => Array.from(new Set(symptoms.map((item) => item.category))), [symptoms]);
   const [category, setCategory] = useState<SymptomCategory | "Tous">("Tous");
-  const [selectedId, setSelectedId] = useState(symptoms[0]?.id ?? "");
-  const [associatedIds, setAssociatedIds] = useState<string[]>([]);
-  // One intensity per sign, asked for each of them: nothing is assumed.
+  // Nothing is chosen for her: neither a sign, nor its intensity, nor its duration.
+  const [chosenIds, setChosenIds] = useState<string[]>([]);
   const [severities, setSeverities] = useState<Record<string, number>>({});
   const [showMissing, setShowMissing] = useState(false);
-  const [duration, setDuration] = useState(DURATIONS[0]!);
+  const [duration, setDuration] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
-  const selected = symptoms.find((item) => item.id === selectedId) ?? symptoms[0]!;
-  const visibleSymptoms = category === "Tous" ? symptoms : symptoms.filter((item) => item.category === category);
-  const selectedSymptoms = [
-    selected,
-    ...symptoms.filter((item) => associatedIds.includes(item.id) && item.id !== selected.id),
-  ];
-  const rated = selectedSymptoms.map((symptom) => ({ symptom, severity: severities[symptom.id] }));
-  const missing = rated.some((item) => item.severity === undefined);
+  const [saved, setSaved] = useState(false);
+  // The advice is open by default as soon as a contact is advised; she can open or fold it.
+  const [adviceOpen, setAdviceOpen] = useState<boolean | null>(null);
+  const scroller = useRef<ScrollView>(null);
+  const offsets = useRef({ card: 0, list: 0, rows: {} as Record<string, number> });
+
+  const chosen = chosenIds.flatMap((id) => symptoms.find((item) => item.id === id) ?? []);
+  // A chosen sign stays visible whatever the filter, so that none is forgotten.
+  const visibleSymptoms = symptoms.filter(
+    (item) => category === "Tous" || item.category === category || chosenIds.includes(item.id),
+  );
+  const rated = chosen.map((symptom) => ({ symptom, severity: severities[symptom.id] }));
   const assessment = combinedSymptomAssessment(rated);
-  const guidance = (assessment.lead ?? selected).guidance;
   const phase = symptomContext(settings);
-  const previewLevel = assessment.level;
+  const level = assessment.level;
+  const showAdvice = adviceOpen ?? level !== "none";
   const context = careContextLabel(settings);
 
-  function chooseCategory(next: SymptomCategory | "Tous") {
-    setCategory(next);
-    const first = next === "Tous" ? symptoms[0] : symptoms.find((item) => item.category === next);
-    if (first) setSelectedId(first.id);
-  }
-
-  function choosePrimary(id: string) {
-    setSelectedId(id);
-    setAssociatedIds((current) => current.filter((item) => item !== id));
-  }
-
-  function toggleAssociated(id: string) {
-    setAssociatedIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+  function toggle(id: string) {
+    setSaved(false);
+    setChosenIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+    setSeverities(({ [id]: _removed, ...others }) => others);
   }
 
   function alertUrgent() {
@@ -84,31 +78,33 @@ export default function SymptomsScreen() {
   }
 
   function save() {
-    const { level, reasons } = assessment;
-    const severity = severities[selected.id];
-    if (missing || severity === undefined) {
-      // Never delay an emergency for a form that is not complete.
+    const signs = entrySigns(rated, assessment.lead);
+    if (!signs) {
       setShowMissing(true);
+      const first = rated.find((item) => item.severity === undefined);
+      const { card, list, rows } = offsets.current;
+      if (first) scroller.current?.scrollTo({ y: Math.max(0, card + list + (rows[first.symptom.id] ?? 0) - 12) });
+      // Never delay an emergency for a form that is not complete.
       if (level === "urgent") alertUrgent();
       return;
     }
-    const associated = rated.slice(1);
     addSymptom({
-      symptom: selected.label,
-      associatedSymptoms: associated.map((item) => item.symptom.label),
-      associatedSeverities: associated.map((item) => item.severity!),
-      alertReasons: reasons,
-      severity,
-      duration,
+      ...signs,
+      alertReasons: assessment.reasons,
+      duration: duration ?? undefined,
       notes: notes.trim(),
       careContext: context,
-      guidance,
+      guidance: assessment.lead?.guidance,
       alertLevel: level,
     });
     setNotes("");
-    setAssociatedIds([]);
+    setDuration(null);
+    setChosenIds([]);
     setSeverities({});
     setShowMissing(false);
+    setAdviceOpen(null);
+    setSaved(true);
+    scroller.current?.scrollTo({ y: 0 });
     if (level === "urgent") alertUrgent();
     else if (level === "contact") Alert.alert(t("contactTitle"), t("contactText"));
   }
@@ -118,6 +114,7 @@ export default function SymptomsScreen() {
       <DecorativeBackdrop />
       <SafeAreaView style={styles.safe} edges={["top"]}>
         <ScrollView
+          ref={scroller}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -127,7 +124,6 @@ export default function SymptomsScreen() {
             {t("titleStart")}
             <Text style={styles.accent}>{t("titleAccent")}</Text>
           </Text>
-          <Text style={styles.subtitle}>{t("subtitle")}</Text>
 
           <View style={styles.contextBanner}>
             <View style={styles.contextIcon}>
@@ -144,7 +140,6 @@ export default function SymptomsScreen() {
               />
             </View>
             <View style={styles.contextCopy}>
-              <Text style={styles.contextLabel}>{t("activeContext")}</Text>
               <Text style={styles.contextTitle}>{context}</Text>
               <Text style={styles.contextText}>
                 {settings.careMode === "pregnancy"
@@ -160,15 +155,35 @@ export default function SymptomsScreen() {
             </View>
           </View>
 
-          <Card style={styles.formCard}>
-            <Text style={styles.label}>{t("category")}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
+          {saved ? (
+            <View accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.saved}>
+              <Ionicons name="checkmark-circle" size={20} color={colors.teal} />
+              <Text style={styles.savedText}>{t("saved")}</Text>
+            </View>
+          ) : null}
+
+          <View
+            onLayout={(event) => {
+              offsets.current.card = event.nativeEvent.layout.y;
+            }}
+          >
+            <Text accessibilityRole="header" style={styles.question}>
+              {t("whatFeel")}
+            </Text>
+            <Text style={styles.hint}>{t("pickAll")}</Text>
+            <ScrollView
+              horizontal
+              accessibilityLabel={t("category")}
+              showsHorizontalScrollIndicator={false}
+              style={styles.categories}
+              contentContainerStyle={styles.categoryRow}
+            >
               {(["Tous", ...categories] as const).map((item) => (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityState={{ selected: Boolean(category === item) }}
+                  accessibilityState={{ selected: category === item }}
                   key={item}
-                  onPress={() => chooseCategory(item)}
+                  onPress={() => setCategory(item)}
                   style={[styles.categoryButton, category === item && styles.categoryActive]}
                 >
                   <Text style={[styles.categoryText, category === item && styles.categoryTextActive]}>
@@ -178,157 +193,102 @@ export default function SymptomsScreen() {
               ))}
             </ScrollView>
 
-            <Text style={[styles.label, styles.symptomLabel]}>{t("whatFeel")}</Text>
-            <View style={styles.chips}>
-              {visibleSymptoms.map((symptom) => (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: Boolean(selected.id === symptom.id) }}
-                  key={symptom.id}
-                  onPress={() => choosePrimary(symptom.id)}
-                  style={[styles.chip, selected.id === symptom.id && styles.chipActive]}
-                >
-                  <Text style={[styles.chipText, selected.id === symptom.id && styles.chipTextActive]}>
-                    {symptom.label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={[styles.label, styles.associatedLabel]}>{t("associated")}</Text>
-            <View style={styles.chips}>
-              {symptoms
-                .filter((item) => item.id !== selected.id)
-                .map((symptom) => {
-                  const active = associatedIds.includes(symptom.id);
-                  return (
+            <View
+              onLayout={(event) => {
+                offsets.current.list = event.nativeEvent.layout.y;
+              }}
+              style={styles.signs}
+            >
+              {visibleSymptoms.map((symptom) => {
+                const active = chosenIds.includes(symptom.id);
+                const severity = severities[symptom.id];
+                const unrated = active && severity === undefined;
+                const urgent = severity !== undefined && symptomAlertLevel(symptom, severity) === "urgent";
+                return (
+                  <View
+                    key={symptom.id}
+                    onLayout={(event) => {
+                      offsets.current.rows[symptom.id] = event.nativeEvent.layout.y;
+                    }}
+                    style={[styles.sign, active && styles.signActive, showMissing && unrated && styles.signMissing]}
+                  >
                     <Pressable
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: Boolean(active) }}
-                      key={symptom.id}
-                      onPress={() => toggleAssociated(symptom.id)}
-                      style={[styles.associatedChip, active && styles.associatedChipActive]}
+                      accessibilityRole="checkbox"
+                      aria-checked={active}
+                      onPress={() => toggle(symptom.id)}
+                      style={styles.signRow}
                     >
                       <Ionicons
-                        name={active ? "checkmark-circle" : "add-circle-outline"}
-                        size={14}
-                        color={active ? colors.paper : colors.teal}
+                        name={active ? "checkmark-circle" : "ellipse-outline"}
+                        size={24}
+                        color={active ? colors.teal : colors.muted}
                       />
-                      <Text style={[styles.associatedText, active && styles.associatedTextActive]}>
-                        {symptom.label}
-                      </Text>
+                      <Text style={[styles.signText, active && styles.signTextActive]}>{symptom.label}</Text>
+                      {severity !== undefined ? <Text style={styles.signSeverity}>{severity}/10</Text> : null}
                     </Pressable>
-                  );
-                })}
+                    {active ? (
+                      <View style={styles.rating}>
+                        <Text style={[styles.ratingLabel, showMissing && unrated && styles.ratingMissing]}>
+                          {t("intensity")}
+                          {unrated ? ` · ${t("intensityMissing")}` : ""}
+                        </Text>
+                        <View style={styles.scale}>
+                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => {
+                            const filled = severity !== undefined && value <= severity;
+                            return (
+                              <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel={`${symptom.label} · ${t("intensityLabel", { value })}`}
+                                accessibilityState={{ selected: value === severity }}
+                                key={value}
+                                onPress={() => setSeverities((current) => ({ ...current, [symptom.id]: value }))}
+                                style={[
+                                  styles.scaleItem,
+                                  filled && styles.scaleItemActive,
+                                  urgent && filled && styles.scaleItemDanger,
+                                ]}
+                              >
+                                <Text style={[styles.scaleText, filled && styles.scaleTextActive]}>{value}</Text>
+                              </Pressable>
+                            );
+                          })}
+                        </View>
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })}
             </View>
+          </View>
 
-            <View
-              style={[
-                styles.guidance,
-                previewLevel === "urgent" && styles.guidanceUrgent,
-                previewLevel === "contact" && styles.guidanceContact,
-              ]}
-            >
-              <Ionicons
-                name={
-                  previewLevel === "urgent"
-                    ? "warning"
-                    : previewLevel === "contact"
-                      ? "alert-circle-outline"
-                      : "information-circle-outline"
-                }
-                size={19}
-                color={
-                  previewLevel === "urgent" ? colors.danger : previewLevel === "contact" ? colors.gold : colors.teal
-                }
-              />
-              <View style={styles.guidanceCopy}>
-                <Text style={[styles.guidanceLevel, previewLevel === "urgent" && styles.guidanceLevelUrgent]}>
-                  {previewLevel === "urgent"
-                    ? t("levelUrgent")
-                    : previewLevel === "contact"
-                      ? t("levelContact")
-                      : t("levelNone")}
-                </Text>
-                <Text style={styles.guidanceText}>{guidance}</Text>
-                {assessment.reasons.map((reason) => (
-                  <Text key={reason} style={styles.reasonText}>
-                    • {reason}
-                  </Text>
+          {chosen.length ? (
+            <Card style={styles.details}>
+              <Text style={styles.label}>{t("since")}</Text>
+              <View style={styles.durationRow}>
+                {DURATIONS.map((item) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: duration === item }}
+                    key={item}
+                    onPress={() => setDuration((current) => (current === item ? null : item))}
+                    style={[styles.durationButton, duration === item && styles.durationActive]}
+                  >
+                    <Text style={[styles.durationText, duration === item && styles.durationTextActive]}>{item}</Text>
+                  </Pressable>
                 ))}
               </View>
-            </View>
-
-            <Text style={[styles.label, styles.intensityLabel]}>{t("intensityEach")}</Text>
-            {rated.map(({ symptom, severity }) => {
-              const urgent = severity !== undefined && symptomAlertLevel(symptom, severity) === "urgent";
-              return (
-                <View key={symptom.id}>
-                  <View style={styles.severityHeader}>
-                    <Text style={styles.severityName}>{symptom.label}</Text>
-                    <Text style={[styles.severityValue, severity === undefined && styles.severityMissing]}>
-                      {severity === undefined ? t("intensityMissing") : `${severity}/10`}
-                    </Text>
-                  </View>
-                  <View style={styles.scale}>
-                    {Array.from({ length: 10 }, (_, index) => index + 1).map((value) => {
-                      const filled = severity !== undefined && value <= severity;
-                      return (
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={`${symptom.label} · ${t("intensityLabel", { value })}`}
-                          accessibilityState={{ selected: value === severity }}
-                          key={value}
-                          onPress={() => setSeverities((current) => ({ ...current, [symptom.id]: value }))}
-                          style={[
-                            styles.scaleItem,
-                            filled && styles.scaleItemActive,
-                            urgent && filled && styles.scaleItemDanger,
-                          ]}
-                        >
-                          <Text style={[styles.scaleText, filled && styles.scaleTextActive]}>{value}</Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                </View>
-              );
-            })}
-            {showMissing && missing ? (
-              <Text accessibilityRole="alert" style={styles.missingText}>
-                {t("intensityMissingText")}
-              </Text>
-            ) : null}
-
-            <Text style={[styles.label, styles.durationLabel]}>{t("since")}</Text>
-            <View style={styles.durationRow}>
-              {DURATIONS.map((item) => (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: Boolean(duration === item) }}
-                  key={item}
-                  onPress={() => setDuration(item)}
-                  style={[styles.durationButton, duration === item && styles.durationActive]}
-                >
-                  <Text style={[styles.durationText, duration === item && styles.durationTextActive]}>{item}</Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={[styles.label, styles.notesLabel]}>{t("details")}</Text>
-            <TextInput
-              value={notes}
-              onChangeText={setNotes}
-              placeholder={t("detailsPlaceholder")}
-              placeholderTextColor={colors.muted}
-              multiline
-              style={styles.notes}
-            />
-            <Pressable accessibilityRole="button" onPress={save} style={styles.saveButton}>
-              <Text style={styles.saveText}>{t("add")}</Text>
-              <Ionicons name="checkmark" size={19} color={colors.paper} />
-            </Pressable>
-          </Card>
+              <Text style={[styles.label, styles.notesLabel]}>{t("details")}</Text>
+              <TextInput
+                accessibilityLabel={t("details")}
+                value={notes}
+                onChangeText={setNotes}
+                placeholder={t("detailsPlaceholder")}
+                placeholderTextColor={colors.muted}
+                multiline
+                style={styles.notes}
+              />
+            </Card>
+          ) : null}
 
           <Pressable
             accessibilityRole="button"
@@ -419,6 +379,66 @@ export default function SymptomsScreen() {
             ))}
           </Card>
         </ScrollView>
+
+        {chosen.length ? (
+          <View style={[styles.bar, level === "urgent" && styles.barUrgent, level === "contact" && styles.barContact]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showAdvice }}
+              onPress={() => setAdviceOpen(!showAdvice)}
+              style={styles.barHeader}
+            >
+              <Ionicons
+                name={
+                  level === "urgent"
+                    ? "warning"
+                    : level === "contact"
+                      ? "alert-circle-outline"
+                      : "information-circle-outline"
+                }
+                size={20}
+                color={level === "urgent" ? colors.danger : colors.teal}
+              />
+              <Text
+                accessibilityLiveRegion="polite"
+                style={[styles.barLevel, level === "urgent" && styles.barLevelUrgent]}
+              >
+                {level === "urgent" ? t("levelUrgent") : level === "contact" ? t("levelContact") : t("levelNone")}
+              </Text>
+              <Ionicons name={showAdvice ? "chevron-down" : "chevron-up"} size={20} color={colors.muted} />
+            </Pressable>
+            {showAdvice ? (
+              <ScrollView style={styles.advice}>
+                <Text style={styles.adviceText}>{assessment.lead?.guidance}</Text>
+                {assessment.reasons.map((reason) => (
+                  <Text key={reason} style={styles.reasonText}>
+                    • {reason}
+                  </Text>
+                ))}
+              </ScrollView>
+            ) : null}
+            {showMissing && rated.some((item) => item.severity === undefined) ? (
+              <Text accessibilityRole="alert" style={styles.missingText}>
+                {t("intensityMissingText")}
+              </Text>
+            ) : null}
+            <View style={styles.barActions}>
+              {level === "urgent" ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => void Linking.openURL(`tel:${emergency.medical}`)}
+                  style={[styles.saveButton, styles.callButton]}
+                >
+                  <Ionicons name="call" size={18} color={colors.paper} />
+                  <Text style={styles.saveText}>{t("call", { number: emergency.medical })}</Text>
+                </Pressable>
+              ) : null}
+              <Pressable accessibilityRole="button" onPress={save} style={styles.saveButton}>
+                <Text style={styles.saveText}>{t("add")}</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
       </SafeAreaView>
     </Page>
   );
@@ -427,9 +447,8 @@ export default function SymptomsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { padding: 20, paddingBottom: 40 },
-  title: { marginTop: 8, color: colors.ink, fontSize: 29, lineHeight: 35, fontWeight: "900", letterSpacing: -0.8 },
+  title: { marginTop: 8, color: colors.ink, fontSize: 24, lineHeight: 30, fontWeight: "900", letterSpacing: -0.8 },
   accent: { color: colors.roseDeep },
-  subtitle: { marginTop: 9, color: colors.inkSoft, fontSize: 12, lineHeight: 18 },
   contextBanner: {
     marginTop: 17,
     padding: 13,
@@ -448,95 +467,78 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  contextCopy: { flex: 1, marginLeft: 10 },
-  contextLabel: { color: colors.roseDeep, fontSize: 11, fontWeight: "900", letterSpacing: 0.8 },
-  contextTitle: { marginTop: 2, color: colors.ink, fontSize: 13, fontWeight: "900" },
-  contextText: { marginTop: 2, color: colors.inkSoft, fontSize: 12 },
-  formCard: { marginTop: 13 },
+  contextCopy: { flex: 1, marginStart: 10 },
+  contextTitle: { color: colors.ink, fontSize: 14, fontWeight: "900" },
+  contextText: { marginTop: 2, color: colors.inkSoft, fontSize: 13, lineHeight: 18 },
+  saved: {
+    marginTop: 13,
+    padding: 13,
+    borderRadius: 16,
+    backgroundColor: colors.tealSoft,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+  },
+  savedText: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: "800" },
+  question: { marginTop: 22, color: colors.ink, fontSize: 15, fontWeight: "900", letterSpacing: 0.4 },
+  hint: { marginTop: 4, color: colors.inkSoft, fontSize: 14, lineHeight: 20 },
+  // Runs to the edges of the screen, so that a cut label shows there is more.
+  categories: { marginTop: 10, marginHorizontal: -20 },
   label: { color: colors.muted, fontSize: 12, fontWeight: "900", letterSpacing: 0.9 },
-  categoryRow: { paddingTop: 9, paddingBottom: 2, gap: 7 },
+  categoryRow: { paddingHorizontal: 20, gap: 8 },
   categoryButton: {
-    paddingHorizontal: 11,
-    paddingVertical: 8,
+    minHeight: 44,
+    paddingHorizontal: 15,
+    justifyContent: "center",
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.paper,
+  },
+  categoryActive: { backgroundColor: colors.teal, borderColor: colors.teal },
+  categoryText: { color: colors.inkSoft, fontSize: 13, fontWeight: "800" },
+  categoryTextActive: { color: colors.paper },
+  signs: { marginTop: 12, gap: 8 },
+  sign: { borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.paper },
+  signActive: { borderColor: colors.teal, backgroundColor: colors.tealMist },
+  signMissing: { borderColor: colors.danger },
+  signRow: {
+    minHeight: 50,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+  },
+  signText: { flex: 1, color: colors.ink, fontSize: 15, lineHeight: 20, fontWeight: "600" },
+  signTextActive: { fontWeight: "900" },
+  signSeverity: { color: colors.teal, fontSize: 14, fontWeight: "900" },
+  rating: { paddingHorizontal: 13, paddingBottom: 13 },
+  ratingLabel: { color: colors.inkSoft, fontSize: 13, fontWeight: "700" },
+  ratingMissing: { color: colors.danger },
+  // Two rows of five: each number stays easy to touch.
+  scale: { marginTop: 8, flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  scaleItem: {
+    flexBasis: "17%",
+    flexGrow: 1,
+    height: 44,
     borderRadius: 11,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.cream,
-  },
-  categoryActive: { backgroundColor: colors.teal, borderColor: colors.teal },
-  categoryText: { color: colors.inkSoft, fontSize: 12, fontWeight: "800" },
-  categoryTextActive: { color: colors.paper },
-  symptomLabel: { marginTop: 17 },
-  chips: { marginTop: 9, flexDirection: "row", flexWrap: "wrap", gap: 7 },
-  chip: {
-    maxWidth: "100%",
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: colors.cream,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipActive: { backgroundColor: colors.roseSoft, borderColor: colors.rose },
-  chipText: { color: colors.inkSoft, fontSize: 12, fontWeight: "800" },
-  chipTextActive: { color: colors.roseDeep },
-  associatedLabel: { marginTop: 17 },
-  associatedChip: {
-    maxWidth: "100%",
-    paddingHorizontal: 9,
-    paddingVertical: 7,
-    borderRadius: 999,
-    backgroundColor: colors.tealMist,
-    borderWidth: 1,
-    borderColor: colors.tealSoft,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  associatedChipActive: { backgroundColor: colors.teal, borderColor: colors.teal },
-  associatedText: { flexShrink: 1, color: colors.teal, fontSize: 12, fontWeight: "800" },
-  associatedTextActive: { color: colors.paper },
-  guidance: {
-    marginTop: 14,
-    padding: 12,
-    borderRadius: 14,
-    backgroundColor: colors.tealMist,
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-  },
-  guidanceContact: { backgroundColor: colors.warningSoft },
-  guidanceUrgent: { backgroundColor: colors.dangerSoft },
-  guidanceCopy: { flex: 1 },
-  guidanceLevel: { color: colors.teal, fontSize: 11, fontWeight: "900", letterSpacing: 0.7 },
-  guidanceLevelUrgent: { color: colors.danger },
-  guidanceText: { marginTop: 4, color: colors.inkSoft, fontSize: 12, lineHeight: 17 },
-  reasonText: { marginTop: 5, color: colors.ink, fontSize: 12, lineHeight: 17, fontWeight: "800" },
-  intensityLabel: { marginTop: 20 },
-  severityName: { flex: 1, marginEnd: 10, color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: "800" },
-  severityMissing: { color: colors.muted },
-  missingText: { marginTop: 10, color: colors.danger, fontSize: 13, lineHeight: 18, fontWeight: "700" },
-  severityHeader: { marginTop: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  severityValue: { color: colors.roseDeep, fontSize: 13, fontWeight: "900" },
-  scale: { marginTop: 9, flexDirection: "row", gap: 3 },
-  scaleItem: {
-    flex: 1,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: colors.cream,
+    backgroundColor: colors.paper,
     alignItems: "center",
     justifyContent: "center",
   },
   scaleItemActive: { backgroundColor: colors.teal },
   scaleItemDanger: { backgroundColor: colors.danger },
-  scaleText: { color: colors.muted, fontSize: 12, fontWeight: "800" },
+  scaleText: { color: colors.inkSoft, fontSize: 15, fontWeight: "800" },
   scaleTextActive: { color: colors.paper },
-  durationLabel: { marginTop: 19 },
+  details: { marginTop: 14 },
   durationRow: { marginTop: 8, flexDirection: "row", flexWrap: "wrap", gap: 6 },
   durationButton: {
     width: "48%",
     flexGrow: 1,
-    minHeight: 35,
+    minHeight: 44,
     borderRadius: 11,
     borderWidth: 1,
     borderColor: colors.border,
@@ -544,7 +546,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   durationActive: { borderColor: colors.teal, backgroundColor: colors.tealMist },
-  durationText: { color: colors.muted, fontSize: 12, fontWeight: "800" },
+  durationText: { color: colors.inkSoft, fontSize: 13, fontWeight: "800" },
   durationTextActive: { color: colors.teal },
   notesLabel: { marginTop: 19 },
   notes: {
@@ -559,9 +561,28 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlignVertical: "top",
   },
+  bar: {
+    paddingHorizontal: 20,
+    paddingTop: 4,
+    paddingBottom: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.paper,
+  },
+  barContact: { backgroundColor: colors.warningSoft },
+  barUrgent: { backgroundColor: colors.dangerSoft, borderTopColor: colors.dangerBorder },
+  barHeader: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 },
+  barLevel: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: "900", letterSpacing: 0.4 },
+  barLevelUrgent: { color: colors.danger },
+  advice: { maxHeight: 170, flexGrow: 0, marginBottom: 8 },
+  adviceText: { color: colors.ink, fontSize: 14, lineHeight: 20 },
+  reasonText: { marginTop: 5, color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: "800" },
+  missingText: { marginBottom: 8, color: colors.danger, fontSize: 13, lineHeight: 18, fontWeight: "700" },
+  barActions: { flexDirection: "row", gap: 9 },
   saveButton: {
-    marginTop: 13,
+    flex: 1,
     minHeight: 48,
+    paddingHorizontal: 8,
     borderRadius: 14,
     backgroundColor: colors.teal,
     flexDirection: "row",
@@ -569,7 +590,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  saveText: { color: colors.paper, fontSize: 12, fontWeight: "900" },
+  callButton: { backgroundColor: colors.danger },
+  saveText: { flexShrink: 1, color: colors.paper, fontSize: 14, fontWeight: "900", textAlign: "center" },
   safety: {
     marginTop: 14,
     padding: 13,
@@ -600,16 +622,16 @@ const styles = StyleSheet.create({
   },
   entryIconDanger: { backgroundColor: colors.dangerSoft },
   entryIconContact: { backgroundColor: colors.warningSoft },
-  entryCopy: { flex: 1, marginLeft: 10 },
+  entryCopy: { flex: 1, marginStart: 10 },
   entryTop: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
-  entryTitle: { flex: 1, color: colors.ink, fontSize: 12, fontWeight: "900" },
+  entryTitle: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: "900" },
   alertBadge: {
     paddingHorizontal: 6,
     paddingVertical: 3,
     borderRadius: 6,
     backgroundColor: "#FBF5E7",
     color: "#7D5F17",
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: "900",
   },
   alertBadgeUrgent: { backgroundColor: colors.dangerSoft, color: colors.danger },

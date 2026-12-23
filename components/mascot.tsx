@@ -1,4 +1,4 @@
-import { router, type Href } from "expo-router";
+import { router, usePathname, type Href } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -55,6 +55,7 @@ const CALM_ACTIONS: Action[] = ["hello", "garden", "breathe", "pause", "mission"
  */
 export function MascotCompanion() {
   const { mascotVisible } = usePreferences();
+  const pathname = usePathname();
   const { settings } = useCycle();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -104,7 +105,8 @@ export function MascotCompanion() {
     [],
   );
 
-  if (!mascotVisible) return null;
+  // Not in the symptom journal: it would cover the alert level and the save button.
+  if (!mascotVisible || pathname === "/symptoms") return null;
 
   function say(text: string, target?: Href) {
     if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
