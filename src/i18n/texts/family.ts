@@ -3,6 +3,8 @@ import { defineTexts } from "../core";
 /** Baby book, pill and sharing with a partner. */
 export const tFamily = defineTexts({
   fr: {
+    vaccineReviewed: "Calendrier relu par {reviewer}. Le carnet de santé et le centre de santé de base font foi.",
+    pillReviewed: "Conduite à tenir relue par {reviewer}. La notice de votre pilule fait foi.",
     babyTitle: "Carnet bébé",
     babyText: "Tétées, couches et vaccins.",
     babyEyebrow: "CARNET BÉBÉ",
@@ -63,6 +65,8 @@ export const tFamily = defineTexts({
     notPregnant: "Datez votre grossesse dans le parcours grossesse pour partager votre semaine.",
   },
   en: {
+    vaccineReviewed: "Calendar reviewed by {reviewer}. The health booklet and your health centre prevail.",
+    pillReviewed: "Guidance reviewed by {reviewer}. Your pill's leaflet prevails.",
     babyTitle: "Baby book",
     babyText: "Feeds, nappies and vaccines.",
     babyEyebrow: "BABY BOOK",
@@ -122,6 +126,8 @@ export const tFamily = defineTexts({
     notPregnant: "Date your pregnancy in the pregnancy journey to share your week.",
   },
   ar: {
+    vaccineReviewed: "راجع الرزنامة {reviewer}. المرجع هو دفتر الصحة ومركز الصحة الأساسية.",
+    pillReviewed: "راجع الإرشادات {reviewer}. المرجع هو نشرة دوائك.",
     babyTitle: "دفتر الرضيع",
     babyText: "الرضعات والحفاضات واللقاحات.",
     babyEyebrow: "دفتر الرضيع",
@@ -180,6 +186,8 @@ export const tFamily = defineTexts({
     notPregnant: "أرّخي حملك في مسار الحمل لمشاركة أسبوعك.",
   },
   aeb: {
+    vaccineReviewed: "الرزنامة راجعها {reviewer}. المرجع هو كرني الصحة والمستوصف.",
+    pillReviewed: "النصايح راجعها {reviewer}. الورقة اللي في الباكو هي المرجع.",
     babyTitle: "كرني الصغير",
     babyText: "الرضعات والكوش والتلاقح.",
     babyEyebrow: "كرني الصغير",

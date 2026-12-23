@@ -13,15 +13,13 @@ import {
   ramadanSections,
 } from "@/shared/catalog/ramadan";
 import { REF } from "@/shared/catalog/references";
-import type { EducationContent } from "@/shared/types";
 import { LANGUAGE } from "@/src/i18n/core";
 import { tJourneys } from "@/src/i18n/texts/journeys";
 import { tRamadan as t } from "@/src/i18n/texts/ramadan";
-import { academyContentPath } from "@/src/lib/academy";
 import { formatFullDate } from "@/src/lib/dates";
 import { localizedWarningSigns } from "@/src/lib/localized-contents";
 import { nextRamadan } from "@/src/lib/ramadan";
-import { useApiResource } from "@/src/lib/use-api";
+import { useSheetReviewer } from "@/src/lib/sheet-review";
 import { useCycle } from "@/src/state/cycle-context";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
@@ -39,12 +37,7 @@ export default function RamadanScreen() {
   const sections = ramadanSections(LANGUAGE);
   const warningSigns = localizedWarningSigns(RAMADAN_GUIDE_SLUG);
 
-  // Reviewed only if the published sheet is exactly the text bundled in this app.
-  const published = useApiResource<{ content: EducationContent }>(academyContentPath(RAMADAN_GUIDE_SLUG)).data?.content;
-  const reviewer =
-    published?.status === "published" && JSON.stringify(published.sections) === JSON.stringify(sections)
-      ? published.reviewer
-      : undefined;
+  const reviewer = useSheetReviewer(RAMADAN_GUIDE_SLUG, { sections, warningSigns });
 
   return (
     <Page>

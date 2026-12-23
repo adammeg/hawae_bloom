@@ -5,7 +5,7 @@ import { ScreenHeader } from "@/components/content-reader";
 import { familyStyles as styles } from "@/components/family-styles";
 import { Check, Label, PrimaryButton } from "@/components/journey-ui";
 import { Card, DecorativeBackdrop, Page } from "@/components/ui";
-import { VACCINE_AGES, VACCINE_NAMES } from "@/shared/catalog/vaccines";
+import { VACCINE_AGES, VACCINE_NAMES, VACCINE_SHEET_SLUG, vaccineSheetText } from "@/shared/catalog/vaccines";
 import { DATE_LOCALE, LANGUAGE } from "@/src/i18n/core";
 import { tFamily as t } from "@/src/i18n/texts/family";
 import { tJourneys } from "@/src/i18n/texts/journeys";
@@ -13,6 +13,7 @@ import { addFeed, lastDay, vaccineSchedule } from "@/src/lib/baby";
 import { formatFullDate, toIsoDate } from "@/src/lib/dates";
 import type { Feed } from "@/src/lib/journals";
 import { formatFrenchInputDate, parseFrenchDate } from "@/src/lib/reminders";
+import { useSheetReviewer } from "@/src/lib/sheet-review";
 import { useCycle } from "@/src/state/cycle-context";
 import { useJournals } from "@/src/state/journals-context";
 
@@ -28,6 +29,7 @@ export default function BabyScreen() {
   const [birthInput, setBirthInput] = useState("");
   const [error, setError] = useState("");
   const [now, setNow] = useState(() => Date.now());
+  const reviewer = useSheetReviewer(VACCINE_SHEET_SLUG, vaccineSheetText(LANGUAGE));
   const day = lastDay(baby.feeds, now);
 
   const change = (patch: (current: typeof baby) => Partial<typeof baby>) =>
@@ -94,7 +96,9 @@ export default function BabyScreen() {
 
           <Label>{t("vaccines")}</Label>
           <Card>
-            <Text style={styles.warn}>{t("vaccineCheck")}</Text>
+            <Text style={reviewer ? styles.small : styles.warn}>
+              {reviewer ? t("vaccineReviewed", { reviewer }) : t("vaccineCheck")}
+            </Text>
             <TextInput
               accessibilityLabel={t("birth")}
               value={birthInput}

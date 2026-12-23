@@ -12,6 +12,7 @@ import { LANGUAGE } from "@/src/i18n/core";
 import { tFamily as t } from "@/src/i18n/texts/family";
 import { cancelScheduledNotification, scheduleHealthReminder } from "@/src/lib/notifications";
 import { localDateKey } from "@/src/lib/reminders";
+import { useSheetReviewer } from "@/src/lib/sheet-review";
 import { useAuth } from "@/src/state/auth-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { useNotifications } from "@/src/state/use-notifications";
@@ -25,6 +26,7 @@ export default function PillScreen() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const guide = PILL_TEXTS[LANGUAGE];
+  const reviewer = useSheetReviewer(PILL_SHEET_SLUG, guide);
 
   if (!auth.hydrated) return null;
   if (!auth.user) return <Redirect href="/auth" />;
@@ -95,7 +97,7 @@ export default function PillScreen() {
           </Card>
 
           <Label>{t("missed")}</Label>
-          <Text style={styles.small}>{t("inReview")}</Text>
+          <Text style={styles.small}>{reviewer ? t("pillReviewed", { reviewer }) : t("inReview")}</Text>
           <ListenButtons slug={PILL_SHEET_SLUG} content={guide} />
           {guide.sections.map((section) => (
             <Card key={section.heading} style={styles.card}>
