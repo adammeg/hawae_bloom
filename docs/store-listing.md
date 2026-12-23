@@ -7,8 +7,8 @@ Aucun texte ne promet un diagnostic, un traitement ou un résultat clinique. L'a
 ## Français (langue principale)
 
 - **Nom :** Hawae Bloom
-- **Sous-titre (Apple) :** Votre santé de femme, en douceur
-- **Description courte (Google) :** Cycle, grossesse, post-partum, ménopause : suivi privé et repères vérifiés.
+- **Sous-titre (Apple) :** Santé de femme, en douceur
+- **Description courte (Google) :** Cycle, grossesse, post-partum, ménopause : un suivi doux et privé.
 - **Mots-clés (Apple) :** cycle,règles,grossesse,post-partum,ménopause,PMA,gynécologie,santé femme,rappels,Tunisie
 
 **Description :**
@@ -19,13 +19,54 @@ Hawae Bloom accompagne chaque étape de votre vie de femme : cycle, projet de gr
 • Pendant la grossesse : âge gestationnel en semaines d'aménorrhée, terme, repères semaine par semaine et signes d'alerte. La datation donnée par votre équipe fait toujours foi.
 • Après la naissance : récupération, moral, alimentation du bébé, sans jugement sur vos choix.
 • À la ménopause : journal des symptômes et résumé à partager avec votre gynécologue.
-• Notez vos symptômes et vos mesures (tension, glycémie) : l'app vous dit quand appeler la maternité ou les urgences.
-• Des fiches relues par une gynécologue, adaptées au parcours de soins en Tunisie.
-• Un jardin secret qui grandit avec vos découvertes et vos missions, et jamais avec votre état de santé.
+• Notez vos symptômes et vos mesures (tension, glycémie) : l'app vous rappelle quand contacter votre médecin, la maternité ou les urgences.
+• Votre journée sur un seul écran : rappels, prochain rendez-vous et repère du jour.
+• En français et en tounsi.
+• Des fiches relues par un médecin gynécologue, adaptées au parcours de soins en Tunisie.
+• Un jardin secret inspiré de la Tunisie, avec son jasmin, sa porte bleue de Sidi Bou Saïd et son fennec. Il grandit avec vos découvertes, et jamais avec votre état de santé.
 
-Vos données de santé restent sur votre téléphone, dans une base chiffrée. Elles ne sont ni vendues ni utilisées pour la publicité. Vous pouvez verrouiller l'app par un code ou Face ID, et tout supprimer à tout moment.
+Vos dates, vos symptômes et vos mesures restent sur votre téléphone, dans une base chiffrée. Vos données ne sont ni vendues ni utilisées pour la publicité. Vous pouvez verrouiller l'app par un code ou Face ID, et tout supprimer à tout moment.
 
 Hawae Bloom donne des repères généraux et ne remplace pas un avis médical. En cas d'urgence, appelez le 190 (SAMU, Tunisie).
+
+## Tounsi (fiche en arabe des stores)
+
+Les stores n'ont pas de langue « tounsi » : à coller dans la fiche arabe. À relire par le médecin référent avant publication.
+
+- **Nom :** Hawae Bloom
+- **Sous-titre (Apple) :** صحّتك كمرا، بلطف
+- **Description courte (Google) :** الدورة، الحمل، بعد الولادة وانقطاع العادة: متابعة رقيقة وخاصّة.
+- **Mots-clés (Apple) :** دورة,عادة,حمل,ولادة,انقطاع العادة,صحة المرأة,تذكير,تونس
+
+**Description :**
+
+Hawae Bloom يرافقك في كل مرحلة من حياتك: الدورة، التحضير للحمل والإنجاب بالمساعدة الطبّية، الحمل، بعد الولادة وانقطاع العادة.
+
+• تبّع الدورة متاعك واكتب نهارات العادة: التطبيقة تتعلّم قدّاش تدوم وتعلمك كان فمّا تأخير.
+• في الحمل: عمر الحمل بالجمعات، وقت الولادة، معالم جمعة بجمعة وعلامات الخطر. الحساب اللي يعطيه الفريق متاعك هو المرجع ديما.
+• بعد الولادة: الراحة، المورال وماكلة البيبي، من غير حتى حكم على اختياراتك.
+• في انقطاع العادة: كرّاس للأعراض وملخّص تورّيه للطبيب.
+• اكتب الأعراض والقياسات متاعك (الضغط، السكّر): التطبيقة تفكّرك وقتاش تعيّط للطبيب، للماترنيتي ولّا للطوارئ.
+• نهارك الكل في شاشة وحدة: التذكيرات، الموعد الجاي ومعلومة اليوم.
+• بالتونسي وبالفرنساوي.
+• جنينة سرّية فيها ريحة تونس: الياسمين، باب سيدي بوسعيد والفنك. تكبر مع الحاجات اللي تكتشفها، وعمرها ما تكبر حسب صحّتك.
+
+تواريخك، أعراضك وقياساتك يقعدو في تليفونك، في قاعدة مشفّرة. معلوماتك ما تتباعش وما تتستعملش للإشهار. تنجّم تسكّر التطبيقة بكود ولّا بـ Face ID، وتفسخ كل شي وقت اللي تحب.
+
+Hawae Bloom يعطي معالم عامة وما يعوّضش رأي الطبيب. في الحالات الطارئة، عيّط لـ 190.
+
+## Visuels
+
+Six captures par langue, une bannière et l'icône, faites avec de vraies captures de l'app et des données inventées (24/12/2026) :
+
+| Store                  | Taille      | Contenu                                                 |
+| ---------------------- | ----------- | ------------------------------------------------------- |
+| Google Play            | 1080 × 1920 | accueil, journal, cycle, parcours, jardin, verrouillage |
+| Google Play            | 1024 × 500  | bannière                                                |
+| Google Play            | 512 × 512   | icône                                                   |
+| App Store (6,9 pouces) | 1320 × 2868 | les six mêmes captures                                  |
+
+À publier seulement quand c'est vrai : « fiches relues par un médecin gynécologue » (une fois les fiches publiées) et la capture du jardin (une fois le serveur en ligne).
 
 ## English
 

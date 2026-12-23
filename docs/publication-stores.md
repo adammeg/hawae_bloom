@@ -44,7 +44,7 @@
 6. ⬜ **Captures d'écran** sur le build de test :
    - iPhone 6,9 pouces (1320 × 2868) ;
    - téléphone Android (au moins 1080 × 1920) ;
-   - écrans conseillés : accueil, grossesse, jardin, journal des symptômes, verrouillage.
+   - visuels prêts depuis le 24/12/2026 (voir `docs/store-listing.md`), faits depuis la version web : à refaire sur le build de test si le rendu diffère.
 7. ⬜ **Builds de production** : `npx eas-cli build --profile production --platform all`, puis l'envoi avec `npx eas-cli submit --platform ios` et `--platform android`.
 
 ## 3. Réponses aux questionnaires des stores
