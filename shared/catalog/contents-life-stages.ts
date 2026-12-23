@@ -52,7 +52,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
   }),
   draft({
     slug: "prenatal-exams",
-    version: 5,
+    version: 6,
     jurisdictions: ["TN", "INT"],
     title: "Les examens prénataux",
     category: "pregnancy",
@@ -70,7 +70,7 @@ export const LIFE_STAGE_CONTENTS: EducationContent[] = [
       },
       {
         heading: "Le dépistage du diabète gestationnel",
-        body: "Il est proposé en présence d'au moins un facteur de risque : 40 ans ou plus, indice de masse corporelle (IMC) de 30 ou plus, diabète gestationnel lors d'une grossesse précédente, bébé de 4 kg ou plus à la naissance, diabète chez un parent, un frère ou une sœur, syndrome des ovaires polykystiques (SOPK). Il se fait en deux temps. D'abord une prise de sang à jeun entre 10 et 14 SA : à partir de 0,95 g/L, votre équipe vous propose une prise en charge. Ensuite, dans tous les cas, un test avec 75 g de sucre à boire (HGPO) est proposé entre 24 et 28 SA, avec plusieurs prises de sang. Le sucre dans les urines n'est plus conseillé pour ce dépistage. Votre équipe décide avec vous selon votre situation.",
+        body: "Il est proposé en présence d'au moins un facteur de risque : 40 ans ou plus, indice de masse corporelle (IMC) de 30 ou plus, diabète gestationnel lors d'une grossesse précédente, bébé de 4 kg ou plus à la naissance, diabète chez un parent, un frère ou une sœur, syndrome des ovaires polykystiques (SOPK). Il se fait en deux temps. D'abord une prise de sang à jeun entre 10 et 14 SA : à partir de 0,95 g/L, votre équipe vous propose une prise en charge. Si ce résultat est normal, un test avec 75 g de sucre à boire (HGPO) est proposé entre 24 et 28 SA, avec plusieurs prises de sang. Si vous attendez des jumeaux, seule la prise de sang du début de grossesse est recommandée. Le sucre dans les urines n'est plus conseillé pour ce dépistage. Votre équipe décide avec vous selon votre situation.",
       },
       {
         heading: "Si vous êtes rhésus négatif",

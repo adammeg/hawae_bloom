@@ -37,7 +37,7 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     ],
     [
       "The fetus grows and gains weight; its lungs develop.",
-      "Reflux, heavy legs or cramps are common. If you have a risk factor for gestational diabetes, the test with 75 g of sugar (OGTT) is offered between 24 and 28 weeks.",
+      "Reflux, heavy legs or cramps are common. If you have a risk factor for gestational diabetes and your early fasting glucose was normal, the test with 75 g of sugar (OGTT) is offered between 24 and 28 weeks.",
       "Monthly consultation. Learn your baby's usual movements: any change means calling the maternity unit.",
     ],
     [
@@ -89,7 +89,7 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     ],
     [
       "ينمو الجنين ويزداد وزنه، وتتطوّر رئتاه.",
-      "الارتجاع وثقل الساقين والتشنّجات شائعة. إذا كان لديكِ عامل خطر لسكري الحمل، يُقترح اختبار شرب 75 غ من السكر بين الأسبوع 24 و28.",
+      "الارتجاع وثقل الساقين والتشنّجات شائعة. إذا كان لديكِ عامل خطر لسكري الحمل وكان السكر على الريق طبيعيًا في بداية الحمل، يُقترح اختبار شرب 75 غ من السكر بين الأسبوع 24 و28.",
       "استشارة شهرية. تعرّفي على حركات طفلكِ المعتادة: أي تغيّر يستوجب الاتصال بقسم الولادة.",
     ],
     [
@@ -141,7 +141,7 @@ const WEEKS: Record<TranslatedLanguage, Band[]> = {
     ],
     [
       "الجنين يكبر ويزيد في الميزان، والرية متاعو تتطوّر.",
-      "الحموضة، الساقين الثقال ولّا التشنّجات عاديين. كان عندك عامل خطر متاع سكّري الحمل، يقترحو عليك اختبار الـ75 غ سكّر بين 24 و28 جمعة.",
+      "الحموضة، الساقين الثقال ولّا التشنّجات عاديين. كان عندك عامل خطر متاع سكّري الحمل والسكّر على الريق كان عادي في أوّل الحمل، يقترحو عليك اختبار الـ75 غ سكّر بين 24 و28 جمعة.",
       "استشارة كل شهر. اعرفي حركات البيبي العادية: أي تبديل لازمك تعيّطي للماترنيتي.",
     ],
     [

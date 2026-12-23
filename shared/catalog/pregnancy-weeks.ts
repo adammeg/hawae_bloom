@@ -72,7 +72,7 @@ export const PREGNANCY_WEEKS: PregnancyWeekGuide[] = [
     toWeek: 27,
     development: "Le fœtus grandit et prend du poids, ses poumons se développent.",
     forYou:
-      "Reflux, jambes lourdes ou crampes sont fréquents. Si vous avez un facteur de risque de diabète gestationnel, le test avec 75 g de sucre (HGPO) est proposé entre 24 et 28 SA.",
+      "Reflux, jambes lourdes ou crampes sont fréquents. Si vous avez un facteur de risque de diabète gestationnel et que votre glycémie à jeun était normale en début de grossesse, le test avec 75 g de sucre (HGPO) est proposé entre 24 et 28 SA.",
     followUp:
       "Consultation mensuelle. Repérez les mouvements habituels de votre bébé : un changement doit faire appeler la maternité.",
     references: [REF.acogMonthToMonth, REF.niceAntenatal, REF.cngofGestationalDiabetes],
@@ -137,7 +137,7 @@ export function pregnancyGuideContent(base: Pick<EducationContent, "author" | "r
   return {
     slug: PREGNANCY_GUIDE_SLUG,
     // Bump at every change of the guide text: a new version goes back to medical review.
-    version: 5,
+    version: 6,
     title: "Guide de grossesse semaine par semaine",
     category: "pregnancy",
     targetPopulation: "Femmes enceintes : repères affichés dans le parcours grossesse, selon l'âge gestationnel",
