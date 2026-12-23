@@ -6,7 +6,9 @@ import { tReminders as t } from "@/src/i18n/texts/reminders";
 let handlerConfigured = false;
 
 async function nativeNotifications() {
-  const Notifications = await import("expo-notifications");
+  // Loaded on first use, never on the web.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const Notifications = require("expo-notifications") as typeof import("expo-notifications");
   if (!handlerConfigured) {
     Notifications.setNotificationHandler({
       handleNotification: async () => ({
@@ -77,6 +79,8 @@ export async function scheduleAppointmentReminder(
   if (reminderDate.getTime() <= Date.now()) return null;
 
   return Notifications.scheduleNotificationAsync({
+    // Always the same identifier: scheduling again replaces the notification instead of adding a second one.
+    identifier: `appointment-${appointment.id}`,
     content: { ...appointmentNotificationContent(appointment, showDetails), data: { appointmentId: appointment.id } },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
@@ -118,6 +122,7 @@ export async function scheduleHealthReminder(reminder: DailyReminder, showDetail
   }
 
   return Notifications.scheduleNotificationAsync({
+    identifier: `reminder-${reminder.id}`,
     content: {
       ...healthReminderNotificationContent(reminder, showDetails),
       data: { reminderId: reminder.id, reminderType: reminder.type },

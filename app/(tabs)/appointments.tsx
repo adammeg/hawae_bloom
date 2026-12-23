@@ -13,6 +13,7 @@ import {
 } from "@/src/lib/appointments";
 import { cancelScheduledNotification, scheduleAppointmentReminder } from "@/src/lib/notifications";
 import { usePatientData } from "@/src/state/patient-data-context";
+import { useNotifications } from "@/src/state/use-notifications";
 import type { Appointment } from "@/src/types/patient";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE } from "@/src/i18n/core";
@@ -31,6 +32,7 @@ function formatDate(value: string | Date): string {
 
 export default function AppointmentsScreen() {
   const { data, addAppointment, updateAppointment, cancelAppointment } = usePatientData();
+  const notifications = useNotifications();
   const [open, setOpen] = useState(false);
   const [who, setWho] = useState("");
   const [place, setPlace] = useState("");
@@ -55,16 +57,16 @@ export default function AppointmentsScreen() {
       startsAt: parsed.startsAt,
     });
     setSaved(t("added"));
-    if (data.notificationsEnabled) {
-      // Store the notification id on the appointment so cancelling it also cancels its reminder.
-      void scheduleAppointmentReminder(created, data.notificationDetails)
-        .then((notificationId) => {
-          if (!notificationId) return;
-          updateAppointment(created.id, { notificationId });
-          setSaved(t("addedReminder"));
-        })
-        .catch(() => undefined);
-    }
+    // Asks for permission the first time: without it the appointment is noted, without a reminder.
+    void notifications
+      .enable()
+      .then((allowed) => (allowed ? scheduleAppointmentReminder(created, notifications.showDetails) : null))
+      .then((notificationId) => {
+        if (!notificationId) return;
+        updateAppointment(created.id, { notificationId });
+        setSaved(t("addedReminder"));
+      })
+      .catch(() => undefined);
     setWho("");
     setPlace("");
     setDate("");

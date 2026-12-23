@@ -142,7 +142,8 @@ export async function revokeRefreshToken(db: Queryable, token: string): Promise<
   ]);
 }
 
-/** Deletes expired sessions (nothing else refers to them). */
+/** Deletes expired sessions and password codes (nothing else refers to them). */
 export async function purgeExpiredSessions(db: Queryable): Promise<void> {
   await db.query("DELETE FROM refresh_tokens WHERE expires_at < now()");
+  await db.query("DELETE FROM password_resets WHERE expires_at < now()");
 }

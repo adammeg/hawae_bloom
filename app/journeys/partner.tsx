@@ -30,7 +30,8 @@ export default function PartnerScreen() {
   const parts: { id: Part; text: string | null }[] = [
     { id: "week", text: progress ? t("weekMessage", { weeks: progress.weeks, days: progress.extraDays }) : null },
     { id: "baby", text: progress ? (localizedPregnancyWeekGuide(progress.weeks)?.development ?? null) : null },
-    { id: "help", text: t("helpMessage") },
+    // It speaks of the maternity unit and the baby: only during a pregnancy.
+    { id: "help", text: progress ? t("helpMessage") : null },
     { id: "due", text: lmp ? deliveryLandmarkText(lmp, settings.pregnancySituation, formatFullDate) : null },
     {
       id: "appointment",

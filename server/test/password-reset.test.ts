@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
+import { purgeExpiredSessions } from "../src/auth";
 import type { MailMessage } from "../src/newsletter";
 import { RESET_LANGUAGES, RESET_MAX_ATTEMPTS, RESET_MAX_REQUESTS, resetMail } from "../src/password-reset";
 import { createStaff, createTestApp, register, type TestApp } from "./helpers";
@@ -123,4 +124,16 @@ it("writes the code in every language", () => {
     expect(mail.text).toContain("01234567");
     expect(mail.html).toContain("01234567");
   }
+});
+
+it("deletes expired codes at the daily purge, not the valid ones", async () => {
+  const [old, recent] = [await register(t), await register(t)];
+  await receiveCode(old.email);
+  const code = await receiveCode(recent.email);
+  await t.db.query("UPDATE password_resets SET expires_at = now() - interval '1 hour' WHERE user_id = $1", [
+    old.user.id,
+  ]);
+  await purgeExpiredSessions(t.db);
+  expect(await t.db.query("SELECT 1 FROM password_resets WHERE user_id = $1", [old.user.id])).toHaveLength(0);
+  expect((await reset(recent.email, code)).statusCode).toBe(200);
 });

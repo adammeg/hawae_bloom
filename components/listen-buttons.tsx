@@ -17,7 +17,16 @@ type Spoken = Pick<EducationContent, "title" | "summary" | "sections" | "warning
  * the reviewed (published) version only; in development, from the bundled
  * translation so it can be checked.
  */
-export function ListenButtons({ slug, content }: { slug: string; content: Spoken }) {
+export function ListenButtons({
+  slug,
+  content,
+  language = LANGUAGE,
+}: {
+  slug: string;
+  content: Spoken;
+  /** Language of the text itself: a sheet not translated yet is shown, and read, in French. */
+  language?: ContentLanguage;
+}) {
   const [playing, setPlaying] = useState<ContentLanguage | null>(null);
   const [noVoice, setNoVoice] = useState(false);
   const published = useApiResource<{ content: EducationContent }>(
@@ -68,7 +77,7 @@ export function ListenButtons({ slug, content }: { slug: string; content: Spoken
   return (
     <View style={styles.block}>
       <View style={styles.row}>
-        {button(LANGUAGE, t("listen"), content)}
+        {button(language, t("listen"), content)}
         {derja ? button("aeb", t("listenDerja"), derja) : null}
       </View>
       {noVoice ? (

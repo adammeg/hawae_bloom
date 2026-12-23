@@ -60,7 +60,7 @@ export function ContentReader({ content }: { content: EducationContent }) {
       {!reviewed ? <DemoNotice title={t("reviewNoticeTitle")}>{t("reviewNoticeText")}</DemoNotice> : null}
       <Text style={styles.contentTitle}>{content.title}</Text>
       <Text style={styles.summary}>{content.summary}</Text>
-      <ListenButtons slug={content.slug} content={content} />
+      <ListenButtons slug={content.slug} content={content} language={content.language ?? "fr"} />
       {content.sections.map((section) => (
         <View key={section.heading} style={styles.section}>
           <Text accessibilityRole="header" style={styles.heading}>
