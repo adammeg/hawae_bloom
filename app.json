@@ -128,6 +128,12 @@
     "experiments": {
       "typedRoutes": true
     },
-    "icon": "./assets/images/icon.png"
+    "icon": "./assets/images/icon.png",
+    "owner": "sbkhessib",
+    "extra": {
+      "eas": {
+        "projectId": "649bccc0-d1e6-450a-94f7-d2db59175b71"
+      }
+    }
   }
 }

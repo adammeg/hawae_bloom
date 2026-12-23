@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.launchreport'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.launchreport"
+  buildFeatures {
+    resValues true
+  }
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+    // Set by the "preview" profile of eas.json only: never in a store build.
+    resValue "bool", "launch_report_enabled", System.getenv("EXPO_PUBLIC_LAUNCH_REPORT") == "1" ? "true" : "false"
+  }
+}

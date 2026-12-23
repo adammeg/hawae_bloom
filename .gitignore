@@ -17,3 +17,6 @@ expo-env.d.ts
 
 # Medical reviews exported for transfer (reviewer names)
 server/validations*.json
+
+# Local Claude Code files
+.claude/
