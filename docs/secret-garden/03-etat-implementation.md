@@ -45,7 +45,7 @@ Vérifications passées : typage TypeScript, ESLint, Prettier, tests Jest de l'a
 
 ### Avant d'ouvrir les langues aux patientes
 
-La derja est ouverte aux patientes par décision du médecin référent (23/12/2026) ; ses fiches ne s'affichent qu'une fois publiées dans le tableau de bord, sinon le français les remplace. L'arabe et l'anglais restent réservés au développement (`SELECTABLE_LANGUAGES` dans `src/i18n/core.ts`). Avant la sortie pour la derja, et avant d'ouvrir les deux autres :
+La derja est ouverte aux patientes par décision du médecin référent (23/12/2026) ; ses fiches ne s'affichent qu'une fois publiées dans le tableau de bord, sinon le français les remplace. L'arabe et l'anglais restent réservés au développement (`SELECTABLE_LANGUAGES` dans `src/i18n/core.ts`). Les textes d'alerte en derja (symptômes, journal, mesures, mouvements et contractions, urgences) ont été validés par le médecin référent le 23/12/2026. Reste à faire pour les autres textes en derja, et avant d'ouvrir les deux autres langues :
 
 1. **Relecture médicale par langue** des textes cliniques traduits avec assistance IA : symptômes et conseils associés, conseils de santé, articles de santé sexuelle, alertes des mesures et des journaux, signes d'alerte, guide de grossesse, les 47 autres fiches Academy et les 48 missions. Chaque fiche traduite est une version `in_review` distincte dans le panneau d'admin (filtre « Langue »).
 2. **Relecture juridique** de la politique de confidentialité traduite (la version française prévaut).

@@ -82,5 +82,5 @@
 ## 4. Hors code, à trancher avant le lancement public
 
 - ⬜ **Statut réglementaire.** Décision du 23/12/2026 : lancement en Tunisie d'abord, avec les alertes. Avant la sortie publique, obtenir la réponse écrite de l'ANMPS. Dans App Store Connect et la Play Console, ne cocher que la Tunisie ; aucun pays de l'Union européenne avant l'avis d'un spécialiste.
-- ⬜ **Relecture médicale** des fiches et des traductions dans le panneau admin, puis ouverture de l'arabe et de l'anglais (`SELECTABLE_LANGUAGES` dans `src/i18n/core.ts`). La derja est ouverte depuis le 23/12/2026 : relire ses textes d'alerte avant la sortie.
+- ⬜ **Relecture médicale** des fiches et des traductions dans le panneau admin, puis ouverture de l'arabe et de l'anglais (`SELECTABLE_LANGUAGES` dans `src/i18n/core.ts`). La derja est ouverte depuis le 23/12/2026, et ses textes d'alerte ont été validés le même jour par le médecin référent.
 - ⬜ **Fiches des stores** : textes prêts dans `docs/store-listing.md`.
