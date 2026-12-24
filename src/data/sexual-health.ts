@@ -1,5 +1,7 @@
 import { LANGUAGE } from "@/src/i18n/core";
 import { ARTICLE_TEXTS } from "@/src/i18n/texts/sexual-health";
+import { INTIMACY_ARTICLES } from "@/src/data/intimacy-articles";
+
 export type SexualHealthAudience = "young" | "all" | "menopause";
 
 export type SexualHealthArticle = {
@@ -237,10 +239,17 @@ const ARTICLES_SOURCE: SexualHealthArticle[] = [
 ];
 
 /** Articles in the interface language (French is the reviewed source). */
-export const SEXUAL_HEALTH_ARTICLES: SexualHealthArticle[] = ARTICLES_SOURCE.map((article) => {
+export const SEXUAL_HEALTH_ARTICLES: SexualHealthArticle[] = [
+  ...ARTICLES_SOURCE.map(translated),
+  ...INTIMACY_ARTICLES.map(({ fr, aeb, ...article }) => ({ ...article, ...(LANGUAGE === "aeb" ? aeb : fr) })),
+];
+
+function translated(article: SexualHealthArticle): SexualHealthArticle {
   if (LANGUAGE === "fr") return article;
   const entry = ARTICLE_TEXTS[LANGUAGE][article.id];
   return entry ? { ...article, ...entry, keyPoints: [...entry.keyPoints] } : article;
-});
+}
+
+export const articleById = (id: string) => SEXUAL_HEALTH_ARTICLES.find((article) => article.id === id);
 
 export { ARTICLES_SOURCE };

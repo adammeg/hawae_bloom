@@ -7,7 +7,7 @@
  * Changing the content in a way that matters to patients requires a new
  * PRIVACY_POLICY_VERSION: patients are then asked to accept it again.
  */
-export const PRIVACY_POLICY_VERSION = "2026-12-23";
+export const PRIVACY_POLICY_VERSION = "2026-12-24";
 
 export type PolicySection = { title: string; paragraphs: string[] };
 
@@ -25,6 +25,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
       "Des données de santé que vous saisissez : dates de règles, grossesse, parcours de PMA, symptômes, mesures (poids, tension, glycémie, dosages hormonaux), journaux de grossesse, de post-partum et de ménopause, rappels de médicaments et d’examens, rendez-vous, notes et documents joints.",
       "Pour le jardin Bloom : votre jardin, vos missions et vos récompenses, et, seulement si vous l’activez, les étapes de vie que vous choisissez (par exemple « grossesse ») pour adapter les missions.",
       "Si vous utilisez le carnet bébé ou les outils grossesse : la date de naissance de votre enfant, ses tétées, ses couches et ses vaccins, les mouvements ressentis et les contractions. Comme vos autres données de santé, elles restent uniquement sur ce téléphone.",
+      "Si vous utilisez les outils de santé intime : les sujets qui vous préoccupent, vos questions et vos notes pour la consultation, et vos articles favoris. Ces données restent uniquement sur ce téléphone. Les situations urgentes que vous cochez ne sont jamais enregistrées.",
     ],
   },
   {

@@ -1,13 +1,24 @@
 import { Ionicons } from "@expo/vector-icons";
+import { router, type Href } from "expo-router";
 import { useMemo, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ArticleRow, ReviewNotice, useIntimacy } from "@/components/intimacy-ui";
 import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
-import { SEXUAL_HEALTH_ARTICLES, type SexualHealthArticle, type SexualHealthAudience } from "@/src/data/sexual-health";
+import { SEXUAL_HEALTH_ARTICLES, type SexualHealthAudience } from "@/src/data/sexual-health";
 import { usePreferences } from "@/src/state/preferences-context";
 import { colors } from "@/src/theme/colors";
 import { DATE_LOCALE } from "@/src/i18n/core";
+import { tIntimacy } from "@/src/i18n/texts/intimacy";
 import { tSexual as t } from "@/src/i18n/texts/sexual-health";
+import { useBloom } from "@/src/state/bloom-context";
+
+const TOOLS = [
+  { href: "/intimacy/check-in", icon: "compass-outline", title: "checkIn", text: "checkInText" },
+  { href: "/intimacy/consultation", icon: "list-outline", title: "consult", text: "consultText" },
+  { href: "/intimacy/quiz", icon: "help-circle-outline", title: "quiz", text: "quizText" },
+  { href: "/intimacy/exercises", icon: "body-outline", title: "exercises", text: "exercisesText" },
+] as const;
 
 const AUDIENCES: {
   value: SexualHealthAudience;
@@ -38,14 +49,25 @@ const CATEGORIES = [
 
 export default function SexualHealthScreen() {
   const { emergency } = usePreferences();
-  const [audience, setAudience] = useState<SexualHealthAudience>("young");
+  const { profile } = useBloom();
+  const { intimacy } = useIntimacy();
+  const [chosenAudience, setAudience] = useState<SexualHealthAudience | null>(null);
+  // Only from what she declared herself; otherwise the articles for every stage.
+  const audience: SexualHealthAudience =
+    chosenAudience ??
+    (profile?.lifeStages.some((stage) => stage === "perimenopause" || stage === "menopause")
+      ? "menopause"
+      : profile?.ageRange === "13-17" || profile?.ageRange === "18-24"
+        ? "young"
+        : "all");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("Tout");
   const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState<string | null>(null);
 
   const articles = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase(DATE_LOCALE);
     return SEXUAL_HEALTH_ARTICLES.filter((article) => {
+      if (favoritesOnly) return intimacy.favorites.includes(article.id);
       const matchesAudience = article.audiences.includes(audience);
       const matchesCategory = category === "Tout" || article.category === category;
       const matchesQuery =
@@ -53,7 +75,7 @@ export default function SexualHealthScreen() {
         `${article.title} ${article.summary} ${article.body}`.toLocaleLowerCase(DATE_LOCALE).includes(normalized);
       return matchesAudience && matchesCategory && matchesQuery;
     });
-  }, [audience, category, query]);
+  }, [audience, category, query, favoritesOnly, intimacy.favorites]);
 
   return (
     <Page>
@@ -79,6 +101,29 @@ export default function SexualHealthScreen() {
           </View>
           <Text style={styles.subtitle}>{t("subtitle")}</Text>
 
+          <View style={styles.toolsHeader}>
+            <Text accessibilityRole="header" style={styles.listTitle}>
+              {tIntimacy("toolsTitle")}
+            </Text>
+            <Text style={styles.updated}>{tIntimacy("toolsPrivate")}</Text>
+          </View>
+          <View style={styles.tools}>
+            {TOOLS.map((tool) => (
+              <Pressable
+                key={tool.href}
+                accessibilityRole="link"
+                onPress={() => router.push(tool.href as Href)}
+                style={({ pressed }) => [styles.tool, pressed && styles.pressed]}
+              >
+                <View style={styles.toolIcon}>
+                  <Ionicons name={tool.icon} size={22} color={colors.roseDeep} />
+                </View>
+                <Text style={styles.toolTitle}>{tIntimacy(tool.title)}</Text>
+                <Text style={styles.toolText}>{tIntimacy(tool.text)}</Text>
+              </Pressable>
+            ))}
+          </View>
+
           <View style={styles.audiencePanel}>
             <Text style={styles.panelLabel}>{t("adviceFor")}</Text>
             <View style={styles.audienceRow}>
@@ -91,7 +136,7 @@ export default function SexualHealthScreen() {
                     key={item.value}
                     onPress={() => {
                       setAudience(item.value);
-                      setExpanded(null);
+                      setFavoritesOnly(false);
                     }}
                     style={[styles.audienceButton, active && styles.audienceButtonActive]}
                   >
@@ -116,15 +161,30 @@ export default function SexualHealthScreen() {
           </View>
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categories}>
+            {intimacy.favorites.length ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: favoritesOnly }}
+                onPress={() => setFavoritesOnly((value) => !value)}
+                style={[styles.category, favoritesOnly && styles.categoryActive]}
+              >
+                <Text style={[styles.categoryText, favoritesOnly && styles.categoryTextActive]}>
+                  {tIntimacy("favorites")}
+                </Text>
+              </Pressable>
+            ) : null}
             {CATEGORIES.map((item) => (
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ selected: Boolean(category === item) }}
+                accessibilityState={{ selected: !favoritesOnly && category === item }}
                 key={item}
-                onPress={() => setCategory(item)}
-                style={[styles.category, category === item && styles.categoryActive]}
+                onPress={() => {
+                  setCategory(item);
+                  setFavoritesOnly(false);
+                }}
+                style={[styles.category, !favoritesOnly && category === item && styles.categoryActive]}
               >
-                <Text style={[styles.categoryText, category === item && styles.categoryTextActive]}>
+                <Text style={[styles.categoryText, !favoritesOnly && category === item && styles.categoryTextActive]}>
                   {t(`cat_${item}`)}
                 </Text>
               </Pressable>
@@ -142,18 +202,16 @@ export default function SexualHealthScreen() {
           </View>
 
           <View style={styles.listHeader}>
-            <Text style={styles.listTitle}>{AUDIENCES.find((item) => item.value === audience)?.label}</Text>
+            <Text style={styles.listTitle}>
+              {favoritesOnly ? tIntimacy("favorites") : AUDIENCES.find((item) => item.value === audience)?.label}
+            </Text>
             <Text style={styles.updated}>{t("verifiedSources")}</Text>
           </View>
+          <ReviewNotice />
           <View style={styles.list}>
             {articles.length ? (
               articles.map((article) => (
-                <ArticleCard
-                  key={article.id}
-                  article={article}
-                  expanded={expanded === article.id}
-                  onToggle={() => setExpanded((current) => (current === article.id ? null : article.id))}
-                />
+                <ArticleRow key={article.id} article={article} favorite={intimacy.favorites.includes(article.id)} />
               ))
             ) : (
               <Card style={styles.empty}>
@@ -212,55 +270,6 @@ export default function SexualHealthScreen() {
   );
 }
 
-function ArticleCard({
-  article,
-  expanded,
-  onToggle,
-}: {
-  article: SexualHealthArticle;
-  expanded: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <Card style={styles.articleCard}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={onToggle}>
-        <View style={styles.articleHeader}>
-          <View style={styles.articleIcon}>
-            <Ionicons name={article.icon} size={21} color={colors.roseDeep} />
-          </View>
-          <View style={styles.articleHeading}>
-            <Text style={styles.articleCategory}>{t(`cat_${article.category}`)}</Text>
-            <Text style={styles.articleTitle}>{article.title}</Text>
-          </View>
-          <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={18} color={colors.teal} />
-        </View>
-        <Text style={styles.articleSummary}>{article.summary}</Text>
-      </Pressable>
-      {expanded ? (
-        <View style={styles.expanded}>
-          <Text style={styles.articleBody}>{article.body}</Text>
-          <View style={styles.points}>
-            {article.keyPoints.map((point) => (
-              <View key={point} style={styles.point}>
-                <View style={styles.pointDot} />
-                <Text style={styles.pointText}>{point}</Text>
-              </View>
-            ))}
-          </View>
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => void Linking.openURL(article.sourceUrl)}
-            style={styles.source}
-          >
-            <Ionicons name="open-outline" size={14} color={colors.teal} />
-            <Text style={styles.sourceText}>{article.sourceLabel}</Text>
-          </Pressable>
-        </View>
-      ) : null}
-    </Card>
-  );
-}
-
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { padding: 20, paddingBottom: 42 },
@@ -279,6 +288,29 @@ const styles = StyleSheet.create({
   title: { marginTop: 8, color: colors.ink, fontSize: 28, lineHeight: 34, fontWeight: "900", letterSpacing: -0.8 },
   accent: { color: colors.roseDeep },
   subtitle: { marginTop: 10, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
+  toolsHeader: { marginTop: 22, marginBottom: 10 },
+  tools: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  tool: {
+    flexBasis: "47%",
+    flexGrow: 1,
+    minHeight: 132,
+    padding: 14,
+    borderRadius: 20,
+    backgroundColor: colors.paper,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  pressed: { opacity: 0.75 },
+  toolIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: colors.roseSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  toolTitle: { marginTop: 10, color: colors.ink, fontSize: 15, lineHeight: 21, fontWeight: "900" },
+  toolText: { marginTop: 2, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
   audiencePanel: {
     marginTop: 19,
     padding: 13,
@@ -366,47 +398,7 @@ const styles = StyleSheet.create({
   },
   listTitle: { color: colors.ink, fontSize: 16, fontWeight: "900" },
   updated: { color: colors.muted, fontSize: 12, fontWeight: "900", letterSpacing: 0.7 },
-  list: { gap: 10 },
-  articleCard: { shadowOpacity: 0.035 },
-  articleHeader: { flexDirection: "row", alignItems: "center" },
-  articleIcon: {
-    width: 43,
-    height: 43,
-    borderRadius: 14,
-    backgroundColor: colors.roseSoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  articleHeading: { flex: 1, marginStart: 11 },
-  articleCategory: {
-    color: colors.roseDeep,
-    fontSize: 12,
-    fontWeight: "900",
-    textTransform: "uppercase",
-    letterSpacing: 0.7,
-  },
-  articleTitle: { marginTop: 3, color: colors.ink, fontSize: 13, lineHeight: 18, fontWeight: "900" },
-  articleSummary: { marginTop: 10, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
-  expanded: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
-  articleBody: { color: colors.ink, fontSize: 13, lineHeight: 19 },
-  points: { marginTop: 10, gap: 6 },
-  point: { flexDirection: "row", alignItems: "flex-start" },
-  pointDot: { width: 6, height: 6, marginTop: 5, marginEnd: 7, borderRadius: 3, backgroundColor: colors.teal },
-  pointText: { flex: 1, color: colors.inkSoft, fontSize: 13, lineHeight: 18 },
-  source: {
-    minHeight: 44,
-    justifyContent: "center",
-    alignSelf: "flex-start",
-    marginTop: 12,
-    paddingHorizontal: 9,
-    paddingVertical: 7,
-    borderRadius: 10,
-    backgroundColor: colors.tealMist,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  sourceText: { color: colors.teal, fontSize: 13, fontWeight: "900" },
+  list: { marginTop: 12 },
   empty: { alignItems: "center", paddingVertical: 25 },
   emptyTitle: { marginTop: 8, color: colors.ink, fontSize: 13, fontWeight: "900" },
   emptyText: { marginTop: 4, color: colors.muted, fontSize: 13 },

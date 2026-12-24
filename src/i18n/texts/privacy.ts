@@ -159,6 +159,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "بيانات صحية تدخلينها: تواريخ الحيض، الحمل، مسار الإنجاب المساعد، الأعراض، القياسات (الوزن، الضغط، السكر، التحاليل الهرمونية)، سجلّات الحمل وما بعد الولادة والإياس، تذكيرات الأدوية والفحوص، المواعيد، الملاحظات والوثائق المرفقة.",
         "لحديقة بلوم: حديقتكِ ومهامكِ ومكافآتكِ، وفقط إذا فعّلتِ ذلك، مراحل الحياة التي تختارينها (مثلًا «الحمل») لتكييف المهام.",
         "إذا استعملتِ دفتر الرضيع أو أدوات الحمل: تاريخ ولادة طفلكِ ورضعاته وحفاضاته ولقاحاته، والحركات التي تشعرين بها والانقباضات. تبقى على هذا الهاتف فقط، مثل بياناتكِ الصحية الأخرى.",
+        "إذا استعملتِ أدوات الصحة الحميمة: المواضيع التي تشغلكِ، وأسئلتكِ وملاحظاتكِ للاستشارة، ومقالاتكِ المفضّلة. تبقى هذه البيانات على هذا الهاتف فقط. ولا تُسجَّل أبدًا الحالات العاجلة التي تختارينها.",
       ],
     },
     {
@@ -218,6 +219,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "Health data you enter: period dates, pregnancy, fertility treatment, symptoms, measurements (weight, blood pressure, glucose, hormone tests), pregnancy, postpartum and menopause journals, medicine and test reminders, appointments, notes and attached documents.",
         "For the Bloom garden: your garden, missions and rewards and, only if you turn it on, the life stages you choose (for example “pregnancy”) to adapt missions.",
         "If you use the baby book or the pregnancy tools: your child's date of birth, feeds, nappies and vaccines, the movements you feel and your contractions. Like your other health data, they stay only on this phone.",
+        "If you use the intimate-health tools: the subjects that concern you, your questions and notes for the consultation, and your favourite articles. These data stay only on this phone. The urgent situations you tick are never recorded.",
       ],
     },
     {
@@ -279,6 +281,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
         "معلومات صحّية تكتبهم إنتي: تواريخ العادة، الحمل، مسار الإنجاب، الأعراض، القياسات (الميزان، الضغط، السكّر، التحاليل الهرمونية)، كرارس الحمل وبعد الولادة وانقطاع العادة، تذكيرات الدواء والتحاليل، المواعيد، الملاحظات والوثائق.",
         "لجنينة بلوم: الجنينة، المهمات والهدايا متاعك، وكان تشعّلها برك، مراحل الحياة اللي تختارهم (مثلًا «الحمل») باش نظبطو المهمات.",
         "كان تستعمل كرني الصغير ولا أدوات الحمل: تاريخ ولادة صغيرك، الرضعات، الكوش والتلاقح، الحركات اللي تحسّ بيها والتقلّصات. كيف معلوماتك الصحّية الأخرى، تقعد في التليفون هذا برك.",
+        "كان تستعمل أدوات الصحّة الحميمية: المواضيع اللي شاغلة بالك، أسئلتك وملاحظاتك للاستشارة، والمقالات المفضّلة. المعلومات هذي تقعد في التليفون هذا برك. والحالات الاستعجالية اللي تختارهم ما يتسجّلو أبدا.",
       ],
     },
     {

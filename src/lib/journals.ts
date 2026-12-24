@@ -63,7 +63,24 @@ export const babySchema = z.object({
   vaccinesDone: z.array(z.string()).default([]),
 });
 
+/** What she noted in "Faire le point": subjects, how much it weighs, since when. No sensitive event is kept. */
+export const intimacyCheckInSchema = z.object({
+  id: z.string(),
+  date: isoDate,
+  topics: z.array(z.string()).max(20),
+  weight: scale5.optional(),
+  since: z.enum(["days", "weeks", "months", "always"]).optional(),
+});
+export const intimacySchema = z.object({
+  checkIns: z.array(intimacyCheckInSchema).default([]),
+  /** Ids of the questions ticked for the consultation. */
+  questions: z.array(z.string()).default([]),
+  notes: z.string().max(2000).default(""),
+  favorites: z.array(z.string()).default([]),
+});
+
 export const journalsSchema = z.object({
+  intimacy: intimacySchema.default({ checkIns: [], questions: [], notes: "", favorites: [] }),
   baby: babySchema.default({ feeds: [], vaccinesDone: [] }),
   movements: z.array(movementSessionSchema).default([]),
   contractions: z.array(contractionSchema).default([]),
@@ -85,9 +102,12 @@ export type MenopauseEntry = z.infer<typeof menopauseEntrySchema>;
 export type MovementSession = z.infer<typeof movementSessionSchema>;
 export type Contraction = z.infer<typeof contractionSchema>;
 export type Feed = z.infer<typeof feedSchema>;
+export type IntimacyCheckIn = z.infer<typeof intimacyCheckInSchema>;
+export type Intimacy = z.infer<typeof intimacySchema>;
 
 export function emptyJournals(): Journals {
   return {
+    intimacy: { checkIns: [], questions: [], notes: "", favorites: [] },
     baby: { feeds: [], vaccinesDone: [] },
     movements: [],
     contractions: [],

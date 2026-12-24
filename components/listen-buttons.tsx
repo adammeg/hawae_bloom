@@ -22,7 +22,8 @@ export function ListenButtons({
   content,
   language = LANGUAGE,
 }: {
-  slug: string;
+  /** Academy sheet, whose derja version is offered too. Absent for the other texts. */
+  slug?: string;
   content: Spoken;
   /** Language of the text itself: a sheet not translated yet is shown, and read, in French. */
   language?: ContentLanguage;
@@ -30,10 +31,10 @@ export function ListenButtons({
   const [playing, setPlaying] = useState<ContentLanguage | null>(null);
   const [noVoice, setNoVoice] = useState(false);
   const published = useApiResource<{ content: EducationContent }>(
-    LANGUAGE === "aeb" ? null : `/v1/academy/${encodeURIComponent(slug)}?lang=aeb&audio=1`,
+    LANGUAGE === "aeb" || !slug ? null : `/v1/academy/${encodeURIComponent(slug)}?lang=aeb&audio=1`,
   ).data?.content;
   const derja: Spoken | undefined =
-    LANGUAGE === "aeb"
+    LANGUAGE === "aeb" || !slug
       ? undefined
       : published?.language === "aeb" && published.status === "published"
         ? published

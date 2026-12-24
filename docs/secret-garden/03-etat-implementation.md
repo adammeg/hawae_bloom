@@ -51,6 +51,7 @@ La derja est ouverte aux patientes par décision du médecin référent (23/12/2
 2. **Relecture juridique** de la politique de confidentialité traduite (la version française prévaut).
 3. **Vérification en conditions réelles** des missions traduites (titres, objectifs, quiz) : couvertes par les tests, pas encore parcourues dans l’aperçu avec un compte.
 4. Les rapports PDF destinés au médecin restent en français.
+5. **Santé intime (24/12/2026)** : 12 articles, 7 situations urgentes, 13 cartes « vrai ou faux », les questions de consultation et 4 exercices guidés, en français et en derja (`src/data/intimacy-articles.ts`, `src/data/intimacy-tools.ts`). Textes validés dans les deux langues par le médecin référent le 24/12/2026 ; pour un nouveau texte non relu, remettre `INTIMACY_TEXTS_REVIEWED` à `false` (`components/intimacy-ui.tsx`) réaffiche le bandeau de relecture. Les notes restent sur le téléphone. Avant d'ouvrir l'arabe ou l'anglais, ces textes sont à traduire (un test le rappelle).
 
 ### Améliorations prévues
 
