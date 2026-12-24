@@ -631,7 +631,7 @@ export const tJourneys = defineTexts({
     call: "عيّط لـ {label}",
     hubEyebrow: "مراحل حياتي",
     hubTitle: "في كل مرحلة،",
-    hubAccent: "معاكِ.",
+    hubAccent: "معاك.",
     hubIntro: "اختار بحرّية المسارات اللي تهمّك: تنجّم تجمع بيناتهم، والملاحظات متاعك يبقاو في تليفونك.",
     hubPregnancy: "الحمل",
     hubPregnancyText: "جمعات الحمل، دليل الجمعة، الكرّاس، الفحوصات وعلامات الخطر.",

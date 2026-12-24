@@ -303,7 +303,7 @@ export const tBloom = defineTexts({
     translatedBy: "ترجمة بمعاونة الذكاء الاصطناعي من النسخة الفرنساوية، تستنّى في المراجعة.",
     versionMeta: "النسخة {version} · المراجعة الجاية نهار {date}.",
     homeTitle: "جنينتي السرّية",
-    homeIntroTitle: "جنينة تكبر معاكِ",
+    homeIntroTitle: "جنينة تكبر معاك",
     homeIntroText: "اكتشف معلومة صحّة كل نهار وكبّر جنينتك.",
     openGarden: "حلّ جنينتي",
     homeProgress: "المهمات: {missions} · الحاجات: {items} · البلايص المحلولة: {zones}",

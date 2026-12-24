@@ -33,6 +33,14 @@ describe.each(["light", "dark"] as const)("%s theme", (theme) => {
     ["main button", c.paper, c.teal],
     ["day of a period", c.paper, c.period],
     ["day of ovulation", c.onGold, c.gold],
+    ["common object", c.common, c.paper],
+    ["rare object", c.rare, c.paper],
+    ["epic object", c.epic, c.paper],
+    ["legendary object", c.legendary, c.paper],
+    ["rare reward", c.rare, c.warningSoft],
+    ["legendary reward", c.legendary, c.warningSoft],
+    ["common reward", c.common, c.warningSoft],
+    ["epic reward", c.epic, c.warningSoft],
     // The call buttons keep a white background: a number to dial must be read at once.
     ["call button", c.callRed, "#FFFFFF"],
   ])("%s is readable", (_name, text, background) => {

@@ -351,7 +351,7 @@ function AuthField({
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flexGrow: 1, padding: 20, paddingBottom: 30 },
-  brandRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  brandRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 },
   secureBadge: {
     flexDirection: "row",
     alignItems: "center",
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
     ...shadows.card,
     shadowOpacity: 0.04,
   },
-  switchText: { color: colors.muted, fontSize: 14, fontWeight: "800" },
+  switchText: { textAlign: "center", color: colors.muted, fontSize: 14, fontWeight: "800" },
   switchTextActive: { color: colors.teal },
   fieldBlock: { marginTop: 14 },
   label: { marginBottom: 6, color: colors.ink, fontSize: 13, fontWeight: "900", letterSpacing: 0.8 },

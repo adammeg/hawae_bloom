@@ -49,7 +49,7 @@ export default function MissionsScreen() {
   if (bloom.status === "unavailable" || bloom.status === "not_linked") {
     return (
       <Shell>
-        <Card style={styles.row}>
+        <Card style={[styles.row, styles.state]}>
           <Ionicons name="leaf-outline" size={22} color={colors.teal} />
           <Text style={styles.muted}>{t("activateFirst")}</Text>
         </Card>
@@ -341,6 +341,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
   content: { padding: 20, paddingBottom: 40 },
+  state: { marginTop: 16 },
   row: { flexDirection: "row", gap: 10, alignItems: "center" },
   muted: { flex: 1, color: colors.inkSoft, fontSize: 14, lineHeight: 20 },
   message: { marginTop: 12, color: colors.teal, fontSize: 14, fontWeight: "800" },
@@ -431,13 +432,12 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: 6,
     borderWidth: 1,
-    borderColor: "#E8C77A",
-    backgroundColor: "#FFFBF0",
+    borderColor: colors.gold,
+    backgroundColor: colors.warningSoft,
   },
   rewardRarity: { fontSize: 13, fontWeight: "900", textTransform: "uppercase" },
-  rewardTitle: { color: "#2A2208", fontSize: 18, fontWeight: "900" },
-  // Fixed light card: text colours do not follow the dark theme.
-  rewardText: { color: "#4A3B12", fontSize: 14, lineHeight: 20 },
+  rewardTitle: { color: colors.ink, fontSize: 18, fontWeight: "900" },
+  rewardText: { color: colors.inkSoft, fontSize: 14, lineHeight: 20 },
   historyItem: { marginBottom: 8, flexDirection: "row", alignItems: "center", gap: 10 },
   historyTitle: { color: colors.ink, fontSize: 14, fontWeight: "800" },
   historyMeta: { marginTop: 2, color: colors.inkSoft, fontSize: 13 },

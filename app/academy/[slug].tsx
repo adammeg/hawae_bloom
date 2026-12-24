@@ -23,7 +23,7 @@ export default function AcademyContentScreen() {
           {loading ? (
             <ActivityIndicator color={colors.rose} style={styles.loader} />
           ) : error || !data ? (
-            <Card>
+            <Card style={styles.state}>
               <Text style={styles.muted}>{error ?? t("unavailableContent")}</Text>
               <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
                 <Text style={styles.retryText}>{t("retry")}</Text>
@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { padding: 20, paddingBottom: 40 },
   loader: { marginTop: 30 },
+  state: { marginTop: 16 },
   muted: { color: colors.inkSoft, fontSize: 14, lineHeight: 20 },
   retry: {
     marginTop: 10,

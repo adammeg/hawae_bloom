@@ -42,6 +42,6 @@ const styles = StyleSheet.create({
   markCompact: { width: 44, height: 34 },
   name: { color: colors.ink, fontSize: 20, fontWeight: "900", letterSpacing: -0.4 },
   nameBloom: { color: colors.teal },
-  caption: { color: colors.muted, fontSize: 13, fontWeight: "800", letterSpacing: 1.4 },
+  caption: { color: colors.muted, fontSize: 13, fontWeight: "800", letterSpacing: 0.6 },
   logoDisc: { alignSelf: "center", alignItems: "center", justifyContent: "center", backgroundColor: "#FFFBF7" },
 });

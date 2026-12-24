@@ -45,20 +45,20 @@ export default function AcademyScreen() {
           <Text style={styles.intro}>{t("academyIntro")}</Text>
 
           {!enabled ? (
-            <Card>
+            <Card style={styles.state}>
               <Text style={styles.muted}>{t("activateFirst")}</Text>
             </Card>
           ) : loading ? (
             <ActivityIndicator color={colors.rose} style={styles.loader} />
           ) : error ? (
-            <Card>
+            <Card style={styles.state}>
               <Text style={styles.muted}>{error}</Text>
               <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
                 <Text style={styles.retryText}>{t("retry")}</Text>
               </Pressable>
             </Card>
           ) : groups.length === 0 ? (
-            <Card>
+            <Card style={styles.state}>
               <Text style={styles.muted}>{t("academyEmpty")}</Text>
             </Card>
           ) : (
@@ -96,6 +96,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { padding: 20, paddingBottom: 40 },
   intro: { marginTop: 10, marginBottom: 8, color: colors.inkSoft, fontSize: 14, lineHeight: 21 },
+  state: { marginTop: 16 },
   muted: { color: colors.inkSoft, fontSize: 14, lineHeight: 20 },
   loader: { marginTop: 30 },
   retry: {

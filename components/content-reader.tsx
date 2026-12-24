@@ -57,7 +57,11 @@ export function ContentReader({ content }: { content: EducationContent }) {
   const reviewed = content.status === "published";
   return (
     <View>
-      {!reviewed ? <DemoNotice title={t("reviewNoticeTitle")}>{t("reviewNoticeText")}</DemoNotice> : null}
+      {!reviewed ? (
+        <View style={styles.notice}>
+          <DemoNotice title={t("reviewNoticeTitle")}>{t("reviewNoticeText")}</DemoNotice>
+        </View>
+      ) : null}
       <Text style={styles.contentTitle}>{content.title}</Text>
       <Text style={styles.summary}>{content.summary}</Text>
       <ListenButtons slug={content.slug} content={content} language={content.language ?? "fr"} />
@@ -132,6 +136,7 @@ const styles = StyleSheet.create({
   },
   title: { marginTop: 8, color: colors.ink, fontSize: 28, lineHeight: 34, fontWeight: "900" },
   accent: { color: colors.roseDeep },
+  notice: { marginTop: 14 },
   contentTitle: { marginTop: 16, color: colors.ink, fontSize: 22, lineHeight: 28, fontWeight: "900" },
   summary: { marginTop: 8, color: colors.ink, fontSize: 16, lineHeight: 24 },
   section: { marginTop: 18 },

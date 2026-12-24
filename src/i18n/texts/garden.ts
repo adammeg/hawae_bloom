@@ -205,7 +205,7 @@ export const tGarden = defineTexts({
   aeb: {
     eyebrow: "جنينتي السرّية",
     titleStart: "جنينة تكبر\n",
-    titleAccent: "معاكِ.",
+    titleAccent: "معاك.",
     subtitle: "تبيّن اكتشافاتك ومهماتك، وعمرها ما تبيّن صحّتك.",
     unavailable: "جنينة بلوم مازالت موش مربوطة في النسخة هذي متاع التطبيقة. الخدمات الأخرى الكل تخدم عادي.",
     preparing: "جنينتك قاعدة تتحضّر…",

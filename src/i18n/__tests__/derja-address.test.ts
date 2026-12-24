@@ -38,3 +38,10 @@ it("says « فصيلة الدم » for the blood group (medical lead, 24/12/2026
     .filter((path) => readFileSync(path, "utf8").includes("زمرة"));
   expect(found).toEqual([]);
 });
+
+it("writes « معاك » without the feminine mark (standard Arabic says « معكِ »)", () => {
+  const found = ["src", "shared", "server/src"]
+    .flatMap(sources)
+    .filter((path) => readFileSync(path, "utf8").includes("معاكِ"));
+  expect(found).toEqual([]);
+});

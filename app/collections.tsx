@@ -44,7 +44,7 @@ export default function CollectionsScreen() {
           <Text style={styles.intro}>{t("collectionsIntro")}</Text>
 
           {!bloom.snapshot ? (
-            <Card>
+            <Card style={styles.state}>
               <Text style={styles.muted}>{t("activateFirst")}</Text>
             </Card>
           ) : (
@@ -116,6 +116,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { padding: 20, paddingBottom: 40 },
   intro: { marginTop: 10, color: colors.inkSoft, fontSize: 14, lineHeight: 21 },
+  state: { marginTop: 16 },
   muted: { color: colors.inkSoft, fontSize: 14, lineHeight: 20 },
   collection: { marginTop: 24 },
   collectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },

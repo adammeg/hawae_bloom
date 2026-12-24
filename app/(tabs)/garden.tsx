@@ -328,7 +328,9 @@ function Stat({ value, label }: { value: number | string; label: string }) {
   return (
     <View style={styles.stat}>
       <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
+      <Text maxFontSizeMultiplier={1.2} style={styles.statLabel}>
+        {label}
+      </Text>
     </View>
   );
 }
@@ -403,7 +405,8 @@ const styles = StyleSheet.create({
   stats: { flexDirection: "row", gap: 8, marginBottom: 12 },
   stat: {
     flex: 1,
-    padding: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 9,
     borderRadius: 16,
     backgroundColor: colors.paper,
     borderWidth: 1,

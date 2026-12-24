@@ -31,6 +31,11 @@ const light = {
   warningSoft: "#FBF5E7",
   /** Text and icon of a call button, white in both themes. */
   callRed: "#AE3A55",
+  /** Rarity of the objects of the garden. */
+  common: "#557070",
+  rare: "#177272",
+  epic: "#8A4E9A",
+  legendary: "#7D5F17",
   shadow: "#153E3E",
 };
 
@@ -59,6 +64,10 @@ const dark: typeof light = {
   dangerBorder: "#7A3A4A",
   warningSoft: "#3B3320",
   callRed: "#AE3A55",
+  common: "#A9C0BD",
+  rare: "#6FC7BF",
+  epic: "#D9AEE5",
+  legendary: "#E0C27A",
   shadow: "#000000",
 };
 
