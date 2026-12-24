@@ -3,6 +3,7 @@ import { router, type Href } from "expo-router";
 import { useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { ArticleRow, IntimacyShell, SectionHeading, useIntimacy } from "@/components/intimacy-ui";
+import { JasmineLink } from "@/components/jasmine-ui";
 import { Alerts, Check, Options, PrimaryButton, Scale } from "@/components/journey-ui";
 import { Card } from "@/components/ui";
 import { INTIMACY_FLAGS, INTIMACY_TOPICS } from "@/src/data/intimacy-tools";
@@ -117,6 +118,11 @@ export default function CheckInScreen() {
             />
           </Card>
           <SectionHeading>{t("resultArticles")}</SectionHeading>
+          {topics.includes("impossible") ? (
+            <View style={styles.path}>
+              <JasmineLink />
+            </View>
+          ) : null}
           {articles.map((article) => (
             <ArticleRow key={article.id} article={article} />
           ))}
@@ -184,6 +190,7 @@ const styles = StyleSheet.create({
   topicTextActive: { color: "#FFFFFF" },
   helpline: { marginTop: 10, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 },
   helplineText: { flex: 1, color: colors.teal, fontSize: 15, fontWeight: "900" },
+  path: { marginBottom: 10 },
   result: { marginTop: 24, backgroundColor: colors.tealMist, shadowOpacity: 0 },
   resultTitle: { color: colors.teal, fontSize: 17, fontWeight: "900" },
   resultText: { marginTop: 6, color: colors.ink, fontSize: 15, lineHeight: 23 },

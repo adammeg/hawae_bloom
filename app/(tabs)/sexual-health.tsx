@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ArticleRow, ReviewNotice, useIntimacy } from "@/components/intimacy-ui";
+import { JasmineLink } from "@/components/jasmine-ui";
 import { Card, DecorativeBackdrop, Eyebrow, Page } from "@/components/ui";
 import { SEXUAL_HEALTH_ARTICLES, type SexualHealthAudience } from "@/src/data/sexual-health";
 import { usePreferences } from "@/src/state/preferences-context";
@@ -122,6 +123,10 @@ export default function SexualHealthScreen() {
                 <Text style={styles.toolText}>{tIntimacy(tool.text)}</Text>
               </Pressable>
             ))}
+          </View>
+
+          <View style={styles.path}>
+            <JasmineLink />
           </View>
 
           <View style={styles.audiencePanel}>
@@ -301,6 +306,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   pressed: { opacity: 0.75 },
+  path: { marginTop: 10 },
   toolIcon: {
     width: 42,
     height: 42,

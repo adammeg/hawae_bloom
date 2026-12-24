@@ -71,7 +71,21 @@ export const intimacyCheckInSchema = z.object({
   weight: scale5.optional(),
   since: z.enum(["days", "weeks", "months", "always"]).optional(),
 });
+/** "Le chemin du jasmin": what she did and wrote. No penetration, success or failure is ever recorded. */
+export const jasmineSchema = z.object({
+  started: z.boolean().default(false),
+  /** Time taken for herself: one a day and per step at most. */
+  moments: z.array(z.object({ date: isoDate, step: z.string() })).default([]),
+  /** How difficult each situation of the ladder feels, by its id. */
+  levels: z.record(z.string(), scale5).default({}),
+  tries: z.array(z.object({ date: isoDate, item: z.string(), before: scale5, after: scale5 })).default([]),
+  thought: z.string().max(500).default(""),
+  reply: z.string().max(500).default(""),
+});
+const emptyJasmine = () => ({ started: false, moments: [], levels: {}, tries: [], thought: "", reply: "" });
+
 export const intimacySchema = z.object({
+  jasmine: jasmineSchema.default(emptyJasmine),
   checkIns: z.array(intimacyCheckInSchema).default([]),
   /** Ids of the questions ticked for the consultation. */
   questions: z.array(z.string()).default([]),
@@ -80,7 +94,7 @@ export const intimacySchema = z.object({
 });
 
 export const journalsSchema = z.object({
-  intimacy: intimacySchema.default({ checkIns: [], questions: [], notes: "", favorites: [] }),
+  intimacy: intimacySchema.default(emptyIntimacy),
   baby: babySchema.default({ feeds: [], vaccinesDone: [] }),
   movements: z.array(movementSessionSchema).default([]),
   contractions: z.array(contractionSchema).default([]),
@@ -104,10 +118,15 @@ export type Contraction = z.infer<typeof contractionSchema>;
 export type Feed = z.infer<typeof feedSchema>;
 export type IntimacyCheckIn = z.infer<typeof intimacyCheckInSchema>;
 export type Intimacy = z.infer<typeof intimacySchema>;
+export type Jasmine = z.infer<typeof jasmineSchema>;
+
+function emptyIntimacy(): z.infer<typeof intimacySchema> {
+  return { jasmine: emptyJasmine(), checkIns: [], questions: [], notes: "", favorites: [] };
+}
 
 export function emptyJournals(): Journals {
   return {
-    intimacy: { checkIns: [], questions: [], notes: "", favorites: [] },
+    intimacy: emptyIntimacy(),
     baby: { feeds: [], vaccinesDone: [] },
     movements: [],
     contractions: [],

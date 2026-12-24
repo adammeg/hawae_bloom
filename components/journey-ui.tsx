@@ -19,16 +19,19 @@ export function Scale({
   onChange,
   low,
   high,
+  hideLabel,
 }: {
   label: string;
   value: number | undefined;
   onChange: (value: number) => void;
   low: string;
   high: string;
+  /** The label is already shown above: kept for screen readers only. */
+  hideLabel?: boolean;
 }) {
   return (
     <View style={styles.block}>
-      <Label>{label}</Label>
+      {hideLabel ? null : <Label>{label}</Label>}
       <View style={styles.scale}>
         {[1, 2, 3, 4, 5].map((step) => (
           <Pressable

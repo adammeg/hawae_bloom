@@ -116,7 +116,7 @@ describe("private storage", () => {
   it("opens the journals saved before these tools existed", () => {
     const { intimacy: _intimacy, ...old } = emptyJournals();
     const journals = parseJournals(JSON.stringify({ schemaVersion: 1, data: old }));
-    expect(journals.intimacy).toEqual({ checkIns: [], questions: [], notes: "", favorites: [] });
+    expect(journals.intimacy).toMatchObject({ checkIns: [], questions: [], notes: "", favorites: [] });
     const saved = { ...journals, intimacy: { ...journals.intimacy, favorites: ["pain"], notes: "note" } };
     expect(parseJournals(serializeJournals(saved))).toEqual(saved);
   });

@@ -18,9 +18,11 @@ import { colors } from "@/src/theme/colors";
  * Set back to false when a new text waits for review: the notice shows again.
  */
 export const INTIMACY_TEXTS_REVIEWED: boolean = true;
+/** Texts of "Le chemin du jasmin" (src/data/jasmine-path.ts, src/i18n/texts/jasmine.ts). */
+export const JASMINE_TEXTS_REVIEWED: boolean = true;
 
-export function ReviewNotice() {
-  return INTIMACY_TEXTS_REVIEWED ? null : (
+export function ReviewNotice({ reviewed = INTIMACY_TEXTS_REVIEWED }: { reviewed?: boolean }) {
+  return reviewed ? null : (
     <View style={styles.notice}>
       <DemoNotice title={t("inReviewTitle")}>{t("inReviewText")}</DemoNotice>
     </View>
@@ -32,12 +34,14 @@ export function IntimacyShell({
   accent,
   intro,
   right,
+  reviewed,
   children,
 }: {
   title: string;
   accent?: string;
   intro?: string;
   right?: ReactNode;
+  reviewed?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -47,7 +51,7 @@ export function IntimacyShell({
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <ScreenHeader eyebrow={t("eyebrow")} title={title} accent={accent} right={right} />
           {intro ? <Text style={styles.intro}>{intro}</Text> : null}
-          <ReviewNotice />
+          <ReviewNotice reviewed={reviewed} />
           {children}
         </ScrollView>
       </SafeAreaView>

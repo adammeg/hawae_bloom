@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { ArticleRow, IntimacyShell, SectionHeading, useIntimacy } from "@/components/intimacy-ui";
+import { JasmineLink } from "@/components/jasmine-ui";
 import { Check } from "@/components/journey-ui";
 import { ListenButtons } from "@/components/listen-buttons";
 import { Card } from "@/components/ui";
@@ -63,6 +64,12 @@ export default function IntimacyArticleScreen() {
         ))}
       </Card>
 
+      {article.id === "vaginismus" ? (
+        <View style={styles.path}>
+          <JasmineLink />
+        </View>
+      ) : null}
+
       {topic ? (
         <>
           <SectionHeading hint={t("askHint")}>{t("askTitle")}</SectionHeading>
@@ -109,6 +116,7 @@ const styles = StyleSheet.create({
   },
   summary: { marginTop: 14, color: colors.ink, fontSize: 17, lineHeight: 26, fontWeight: "700" },
   body: { marginTop: 12, color: colors.inkSoft, fontSize: 16, lineHeight: 25 },
+  path: { marginTop: 14 },
   points: { marginTop: 20, backgroundColor: colors.tealMist, shadowOpacity: 0 },
   pointsTitle: { color: colors.teal, fontSize: 15, fontWeight: "900" },
   point: { marginTop: 10, flexDirection: "row", alignItems: "flex-start", gap: 9 },
