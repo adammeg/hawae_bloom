@@ -34,7 +34,7 @@ Hawae Bloom donne des repères généraux et ne remplace pas un avis médical. E
 
 ## Tounsi (fiche en arabe des stores)
 
-Les stores n'ont pas de langue « tounsi » : à coller dans la fiche arabe. À relire par le médecin référent avant publication.
+Les stores n'ont pas de langue « tounsi » : à coller dans la fiche arabe. Textes validés par le médecin référent le 24/12/2026.
 
 - **Nom :** Hawae Bloom
 - **Sous-titre (Apple) :** صحّتك كمرا، بلطف
