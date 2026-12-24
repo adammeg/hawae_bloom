@@ -333,9 +333,15 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
     return (
       <View style={styles.modeHero}>
         <View style={styles.cycleCircle}>
-          <Text style={styles.cycleSmall}>{t("cycleDayLabel")}</Text>
-          <Text style={styles.cycleDay}>{delay.cycleDay}</Text>
-          <Text style={styles.cycleMeta}>{t("cycleOf", { length: cycleLength })}</Text>
+          <Text maxFontSizeMultiplier={CIRCLE_TEXT} style={styles.cycleSmall}>
+            {t("cycleDayLabel")}
+          </Text>
+          <Text maxFontSizeMultiplier={CIRCLE_TEXT} style={styles.cycleDay}>
+            {delay.cycleDay}
+          </Text>
+          <Text maxFontSizeMultiplier={CIRCLE_TEXT} style={styles.cycleMeta}>
+            {t("cycleOf", { length: cycleLength })}
+          </Text>
         </View>
         <View style={styles.modeCopy}>
           <Text style={styles.modeLabel}>{tTransitions("expectedLabel")}</Text>
@@ -356,9 +362,15 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
   return (
     <View style={styles.modeHero}>
       <View style={styles.cycleCircle}>
-        <Text style={styles.cycleSmall}>{t("cycleDayLabel")}</Text>
-        <Text style={styles.cycleDay}>{cycleDay}</Text>
-        <Text style={styles.cycleMeta}>{t("cycleOf", { length: cycleLength })}</Text>
+        <Text maxFontSizeMultiplier={CIRCLE_TEXT} style={styles.cycleSmall}>
+          {t("cycleDayLabel")}
+        </Text>
+        <Text maxFontSizeMultiplier={CIRCLE_TEXT} style={styles.cycleDay}>
+          {cycleDay}
+        </Text>
+        <Text maxFontSizeMultiplier={CIRCLE_TEXT} style={styles.cycleMeta}>
+          {t("cycleOf", { length: cycleLength })}
+        </Text>
       </View>
       <View style={styles.modeCopy}>
         <Text style={styles.modeLabel}>{t("nextPeriod")}</Text>
@@ -372,6 +384,9 @@ function ModeHero({ settings }: { settings: CycleSettings }) {
     </View>
   );
 }
+
+/** The circle has a fixed size: with large characters, its text grows only as far as it fits. */
+const CIRCLE_TEXT = 1.15;
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },

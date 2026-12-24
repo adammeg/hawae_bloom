@@ -6,11 +6,17 @@ const light = {
   tealSoft: "#DDF1EE",
   tealMist: "#EFF8F6",
   rose: "#D87992",
+  /** Day of a period in the calendar: dark enough for the number written on it. */
+  period: "#BC4F6E",
+  /** Day of the previous or next month: quieter, still readable. */
+  outsideDay: "#7E8E8C",
   roseDeep: "#A94866",
   roseSoft: "#F9E8ED",
   blush: "#F5DCE3",
   plum: "#56364D",
   gold: "#C7A65A",
+  /** Text on gold, dark in both themes. */
+  onGold: "#193B3B",
   cream: "#FBF8F3",
   paper: "#FFFFFF",
   ink: "#193B3B",
@@ -23,6 +29,8 @@ const light = {
   dangerBorder: "#F0CED5",
   /** Background of "contact your team" boxes: text on them uses ink. */
   warningSoft: "#FBF5E7",
+  /** Text and icon of a call button, white in both themes. */
+  callRed: "#AE3A55",
   shadow: "#153E3E",
 };
 
@@ -32,11 +40,14 @@ const dark: typeof light = {
   tealSoft: "#214948",
   tealMist: "#173536",
   rose: "#E58CA5",
+  period: "#E58CA5",
+  outsideDay: "#7F9794",
   roseDeep: "#F0A6BA",
   roseSoft: "#412D36",
   blush: "#4A3039",
   plum: "#E8D6E0",
   gold: "#D9B968",
+  onGold: "#193B3B",
   cream: "#102526",
   paper: "#173536",
   ink: "#F3FAF8",
@@ -47,6 +58,7 @@ const dark: typeof light = {
   dangerSoft: "#4A2631",
   dangerBorder: "#7A3A4A",
   warningSoft: "#3B3320",
+  callRed: "#AE3A55",
   shadow: "#000000",
 };
 

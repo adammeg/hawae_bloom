@@ -314,7 +314,7 @@ export default function MeasurementsScreen() {
                     onPress={() => void Linking.openURL(`tel:${emergency.medical}`)}
                     style={styles.alertCall}
                   >
-                    <Ionicons name="call" size={16} color={colors.danger} />
+                    <Ionicons name="call" size={16} color={colors.callRed} />
                     <Text style={styles.alertCallText}>{t("callLabel", { label: emergency.medicalLabel })}</Text>
                   </Pressable>
                 ) : null}
@@ -636,7 +636,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
   },
-  alertCallText: { color: colors.danger, fontSize: 14, fontWeight: "900" },
+  alertCallText: { color: colors.callRed, fontSize: 14, fontWeight: "900" },
   safe: { flex: 1 },
   content: { padding: 20, paddingBottom: 36 },
   topbar: { flexDirection: "row", justifyContent: "space-between", marginBottom: 22 },

@@ -198,7 +198,7 @@ export default function SexualHealthScreen() {
 
           <View style={styles.featured}>
             <View style={styles.featuredIcon}>
-              <Ionicons name="heart-circle-outline" size={26} color={colors.paper} />
+              <Ionicons name="heart-circle-outline" size={26} color="#FFFFFF" />
             </View>
             <View style={styles.featuredCopy}>
               <Text style={styles.featuredTitle}>{t("featuredTitle")}</Text>
@@ -238,7 +238,7 @@ export default function SexualHealthScreen() {
           </Card>
 
           <View style={styles.helpCard}>
-            <Ionicons name="shield-outline" size={25} color={colors.paper} />
+            <Ionicons name="shield-outline" size={25} color="#FFFFFF" />
             <Text style={styles.helpTitle}>{t("helpTitle")}</Text>
             <Text style={styles.helpText}>
               {t("helpText", {
@@ -262,7 +262,7 @@ export default function SexualHealthScreen() {
                 onPress={() => void Linking.openURL(`tel:${emergency.violenceHelpline}`)}
                 style={styles.supportButton}
               >
-                <Ionicons name="call-outline" size={16} color={colors.paper} />
+                <Ionicons name="call-outline" size={16} color="#FFFFFF" />
                 <Text style={styles.supportText}>{t("listen", { number: emergency.violenceHelpline })}</Text>
               </Pressable>
             </View>
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
   },
   featuredCopy: { flex: 1, marginStart: 12 },
   featuredTitle: { color: "#FFFFFF", fontSize: 13, lineHeight: 18, fontWeight: "900" },
-  featuredText: { marginTop: 4, color: "#F8DEE5", fontSize: 13, lineHeight: 18 },
+  featuredText: { marginTop: 4, color: "#FFFFFF", fontSize: 13, lineHeight: 18 },
   listHeader: {
     marginTop: 23,
     marginBottom: 9,
@@ -451,6 +451,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
   },
-  supportText: { color: colors.paper, fontSize: 13, fontWeight: "900" },
+  supportText: { color: "#FFFFFF", fontSize: 13, fontWeight: "900" },
   disclaimer: { marginTop: 16, textAlign: "center", color: colors.muted, fontSize: 13, lineHeight: 18 },
 });

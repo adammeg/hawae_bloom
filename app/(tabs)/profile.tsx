@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   privacyCopy: { flex: 1, marginStart: 11 },
-  privacyTitle: { color: colors.tealDeep, fontSize: 13, fontWeight: "900" },
+  privacyTitle: { color: colors.teal, fontSize: 13, fontWeight: "900" },
   privacyText: { marginTop: 4, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
   resetButton: {
     marginTop: 18,

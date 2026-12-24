@@ -1,7 +1,18 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import {
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ActionButton, Card, DecorativeBackdrop, Eyebrow, LoadingView, Page } from "@/components/ui";
 import { cancelScheduledNotification, scheduleHealthReminder } from "@/src/lib/notifications";
@@ -35,6 +46,7 @@ const TYPES: {
 const FREQUENCIES: ReminderFrequency[] = ["once", "daily", "weekly", "monthly"];
 
 export default function RemindersScreen() {
+  const { fontScale } = useWindowDimensions();
   const auth = useAuth();
   const { data, addReminder, updateReminder, deleteReminder } = usePatientData();
   const notifications = useNotifications();
@@ -146,7 +158,11 @@ export default function RemindersScreen() {
                   accessibilityState={{ selected: Boolean(type === item.value) }}
                   key={item.value}
                   onPress={() => setType(item.value)}
-                  style={[styles.typeButton, type === item.value && styles.typeButtonActive]}
+                  style={[
+                    styles.typeButton,
+                    fontScale > 1.15 && styles.typeButtonWide,
+                    type === item.value && styles.typeButtonActive,
+                  ]}
                 >
                   <Ionicons name={item.icon} size={19} color={type === item.value ? colors.paper : colors.roseDeep} />
                   <Text style={[styles.typeText, type === item.value && styles.typeTextActive]}>
@@ -333,6 +349,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 4,
   },
+  // Large characters: two columns instead of three, or the words touch the edges.
+  typeButtonWide: { width: "47%" },
   typeButtonActive: { backgroundColor: colors.roseDeep, borderColor: colors.roseDeep },
   typeText: { color: colors.inkSoft, fontSize: 13, fontWeight: "800", textAlign: "center" },
   typeTextActive: { color: colors.paper },

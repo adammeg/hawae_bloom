@@ -172,6 +172,7 @@ const styles = StyleSheet.create({
   },
   button: {
     minHeight: 48,
+    paddingVertical: 10,
     borderRadius: 15,
     paddingHorizontal: 17,
     backgroundColor: colors.teal,
@@ -181,7 +182,7 @@ const styles = StyleSheet.create({
     gap: 9,
   },
   buttonSecondary: { backgroundColor: colors.tealMist, borderWidth: 1, borderColor: colors.tealSoft },
-  buttonText: { color: colors.paper, fontSize: 14, fontWeight: "800" },
+  buttonText: { flexShrink: 1, textAlign: "center", color: colors.paper, fontSize: 14, fontWeight: "800" },
   buttonTextSecondary: { color: colors.teal },
   pressed: { opacity: 0.8, transform: [{ scale: 0.985 }] },
   loading: { flex: 1, backgroundColor: colors.cream, alignItems: "center", justifyContent: "center", gap: 12 },

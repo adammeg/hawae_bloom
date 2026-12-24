@@ -32,10 +32,10 @@ const PHASE_LABELS: Record<Exclude<CyclePhase, null>, string> = {
 };
 
 const phaseColors: Record<Exclude<CyclePhase, null>, { bg: string; text: string; border?: string }> = {
-  period: { bg: colors.rose, text: colors.paper },
+  period: { bg: colors.period, text: colors.paper },
   predicted: { bg: colors.roseSoft, text: colors.roseDeep, border: colors.rose },
   fertile: { bg: colors.tealSoft, text: colors.teal },
-  ovulation: { bg: colors.gold, text: colors.paper },
+  ovulation: { bg: colors.gold, text: colors.onGold },
 };
 
 export default function CycleScreen() {
@@ -165,7 +165,7 @@ export default function CycleScreen() {
             </View>
 
             <View style={styles.legend}>
-              <Legend color={colors.rose} label={t("legendPeriod")} />
+              <Legend color={colors.period} label={t("legendPeriod")} />
               <Legend color={colors.roseSoft} border={colors.rose} label={t("legendPredicted")} />
               <Legend color={colors.tealSoft} label={t("legendFertile")} />
               <Legend color={colors.gold} label={t("legendOvulation")} />
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     borderColor: "transparent",
   },
   dayText: { color: colors.ink, fontSize: 13, fontWeight: "700" },
-  outsideText: { color: "#C4CECC" },
+  outsideText: { color: colors.outsideDay },
   futureText: { opacity: 0.62 },
   todayCircle: { borderColor: colors.teal },
   todayText: { color: colors.teal, fontWeight: "900" },

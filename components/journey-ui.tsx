@@ -156,7 +156,7 @@ export function Alerts({ alerts }: { alerts: JournalAlert[] }) {
         onPress={() => void Linking.openURL(`tel:${emergency.medical}`)}
         style={styles.call}
       >
-        <Ionicons name="call" size={16} color={colors.danger} />
+        <Ionicons name="call" size={16} color={colors.callRed} />
         <Text style={styles.callText}>{t("call", { label: emergency.medicalLabel })}</Text>
       </Pressable>
     </View>
@@ -273,17 +273,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
   },
-  callText: { color: colors.danger, fontSize: 14, fontWeight: "900" },
+  callText: { color: colors.callRed, fontSize: 14, fontWeight: "900" },
   link: { marginBottom: 8, flexDirection: "row", alignItems: "center", gap: 10 },
   linkText: { flex: 1, color: colors.ink, fontSize: 14, fontWeight: "800" },
   primary: {
     marginTop: 16,
     minHeight: 50,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
     borderRadius: 15,
     backgroundColor: colors.teal,
     alignItems: "center",
     justifyContent: "center",
   },
-  primaryText: { color: colors.paper, fontSize: 15, fontWeight: "900" },
+  primaryText: { textAlign: "center", color: colors.paper, fontSize: 15, fontWeight: "900" },
   disabled: { opacity: 0.5 },
 });

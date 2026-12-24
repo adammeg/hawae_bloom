@@ -40,6 +40,8 @@ export default function TabsLayout() {
           tabBarHideOnKeyboard: true,
           tabBarActiveTintColor: colors.teal,
           tabBarInactiveTintColor: colors.muted,
+          // Six short names under the icons: enlarged, they would run into each other.
+          tabBarAllowFontScaling: false,
           tabBarLabelStyle: styles.label,
           tabBarStyle: [styles.bar, resolvedTheme === "dark" && styles.barDark],
           tabBarIcon: ({ color, focused }) => {
