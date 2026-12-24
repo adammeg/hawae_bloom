@@ -6,10 +6,15 @@ import { tInformation as t } from "@/src/i18n/texts/information";
 import { api } from "@/src/lib/api-client";
 import { useInformation } from "@/src/lib/information";
 import { useBloom } from "@/src/state/bloom-context";
+import { LANGUAGE, type Language } from "@/src/i18n/core";
 import { colors } from "@/src/theme/colors";
 
 /** Version of the newsletter text the patient agrees to (`newsletterText`). */
 const NEWSLETTER_CONSENT_VERSION = "2026-12-22";
+
+/** Best effort: at worst the next e-mail comes in the previous language. */
+export const saveNewsletterLanguage = (language: Language) =>
+  api("/v1/me/newsletter-language", { method: "PUT", body: { language } }).catch(() => undefined);
 
 /** Newsletter: off until the patient turns it on. Needs the online account; never offered to a declared minor. */
 export function NewsletterSetting({ labelStyle }: { labelStyle: object }) {
@@ -19,9 +24,13 @@ export function NewsletterSetting({ labelStyle }: { labelStyle: object }) {
   useEffect(() => {
     if (!available) return;
     let active = true;
-    api<{ consents: { newsletter: { granted: boolean } | null } }>("/v1/me")
+    api<{ consents: { newsletter: { granted: boolean } | null }; newsletterLanguage?: Language }>("/v1/me")
       .then((me) => {
-        if (active) setGranted(me.consents.newsletter?.granted ?? false);
+        const subscribed = me.consents.newsletter?.granted ?? false;
+        // The app may have changed language since she subscribed.
+        if (subscribed && me.newsletterLanguage && me.newsletterLanguage !== LANGUAGE)
+          void saveNewsletterLanguage(LANGUAGE);
+        if (active) setGranted(subscribed);
       })
       .catch(() => undefined);
     return () => {
@@ -35,7 +44,7 @@ export function NewsletterSetting({ labelStyle }: { labelStyle: object }) {
     try {
       await api("/v1/me/consents", {
         method: "POST",
-        body: { kind: "newsletter", version: NEWSLETTER_CONSENT_VERSION, granted: next },
+        body: { kind: "newsletter", version: NEWSLETTER_CONSENT_VERSION, granted: next, language: LANGUAGE },
       });
     } catch {
       setGranted(!next);

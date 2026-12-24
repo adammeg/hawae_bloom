@@ -15,13 +15,21 @@ import { parse, requireAuth, userOf, type AppContext } from "./app";
 import { hashPassword, STAFF_ROLES } from "./auth";
 import {
   countSubscribers,
+  isRtl,
   isValidUnsubscribe,
+  type Newsletter,
+  NEWSLETTER_LANGUAGES,
+  type NewsletterLanguage,
+  type NewsletterSender,
+  type NewsletterText,
   parseBody,
   renderNewsletter,
   SUBSCRIBERS,
+  subscribersByLanguage,
+  textFor,
   unsubscribeUrl,
-  type NewsletterSender,
 } from "./newsletter";
+import { NEWSLETTER_TEMPLATES } from "./newsletter-templates";
 import { audit, HttpError } from "./services";
 import { resetTwoFactor } from "./two-factor";
 
@@ -45,7 +53,7 @@ const SETTINGS = {
 const text = z.object({ title: z.string().trim().min(3).max(120), body: z.string().trim().min(3).max(1500) }).strict();
 const isoDate = z.string().date();
 const idParams = z.object({ id: z.string().uuid() });
-const newsletterBody = z
+const newsletterText = z
   .object({
     // One line only: a line break in a subject could add e-mail headers.
     subject: z
@@ -57,12 +65,62 @@ const newsletterBody = z
     body: z.string().trim().min(10).max(20_000),
   })
   .strict();
+const newsletterBody = newsletterText
+  .extend({
+    translations: z
+      .object({ ar: newsletterText.optional(), en: newsletterText.optional(), aeb: newsletterText.optional() })
+      .strict()
+      .default({}),
+  })
+  .strict();
 
 async function loadSettings(db: AppContext["db"]): Promise<Record<string, string>> {
   const rows = await db.query<{ key: string; value: string }>("SELECT key, value FROM app_settings");
   const stored = Object.fromEntries(rows.map((row) => [row.key, row.value]));
   return Object.fromEntries(Object.keys(SETTINGS).map((key) => [key, stored[key] ?? ""]));
 }
+
+const UNSUBSCRIBE_TEXTS: Record<
+  NewsletterLanguage,
+  Record<"title" | "explain" | "confirm" | "invalid" | "inApp" | "done" | "doneText", string>
+> = {
+  fr: {
+    title: "Se désinscrire",
+    explain: "Vous ne recevrez plus la newsletter. Votre compte et votre jardin sont conservés.",
+    confirm: "Confirmer la désinscription",
+    invalid: "Lien invalide",
+    inApp: "Vous pouvez aussi arrêter la newsletter dans l'application : Réglages.",
+    done: "C'est fait",
+    doneText: "Vous ne recevrez plus la newsletter.",
+  },
+  ar: {
+    title: "إلغاء الاشتراك",
+    explain: "لن تصلكِ النشرة الإخبارية بعد الآن. يبقى حسابكِ وحديقتكِ محفوظين.",
+    confirm: "تأكيد إلغاء الاشتراك",
+    invalid: "رابط غير صالح",
+    inApp: "يمكنكِ أيضًا إيقاف النشرة من التطبيق: الإعدادات.",
+    done: "تم",
+    doneText: "لن تصلكِ النشرة الإخبارية بعد الآن.",
+  },
+  en: {
+    title: "Unsubscribe",
+    explain: "You will no longer receive the newsletter. Your account and your garden are kept.",
+    confirm: "Confirm",
+    invalid: "Invalid link",
+    inApp: "You can also stop the newsletter in the app: Settings.",
+    done: "Done",
+    doneText: "You will no longer receive the newsletter.",
+  },
+  aeb: {
+    title: "وقّف النيوزليتر",
+    explain: "ما عادش توصلك النيوزليتر. الكونت والجنينة متاعك يقعدو كيما هوما.",
+    confirm: "أكّد",
+    invalid: "الرابط ما يصلحش",
+    inApp: "تنجّم زادة توقّف النيوزليتر من التطبيقة: الإعدادات.",
+    done: "تمّت",
+    doneText: "ما عادش توصلك النيوزليتر.",
+  },
+};
 
 /** What the app and the unsubscribe link need: no account required. */
 export async function publicRoutes(app: FastifyInstance, { context }: { context: AppContext }) {
@@ -94,28 +152,35 @@ export async function publicRoutes(app: FastifyInstance, { context }: { context:
   app.addContentTypeParser("application/x-www-form-urlencoded", { parseAs: "string" }, (_request, _body, done) =>
     done(null, undefined),
   );
-  const link = z.object({ u: z.string().uuid(), s: z.string().max(100) });
-  const page = (content: string) =>
-    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Newsletter Hawae Bloom</title><link rel="stylesheet" href="/admin/admin.css"></head><body><main class="login"><section class="card">${content}</section></main></body></html>`;
+  const link = z.object({
+    u: z.string().uuid(),
+    s: z.string().max(100),
+    l: z.enum(NEWSLETTER_LANGUAGES).catch("fr"),
+  });
+  const page = (content: string, language: NewsletterLanguage) =>
+    `<!doctype html><html lang="${language}" dir="${isRtl(language) ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Newsletter Hawae Bloom</title><link rel="stylesheet" href="/admin/admin.css"></head><body><main class="login"><section class="card">${content}</section></main></body></html>`;
 
   // The link only shows a button: security scanners open links and would unsubscribe everyone.
   app.get("/newsletter/unsubscribe", async (request, reply) => {
     const parsed = link.safeParse(request.query);
     const valid = parsed.success && isValidUnsubscribe(config, parsed.data.u, parsed.data.s);
+    const language = parsed.success ? parsed.data.l : "fr";
+    const text = UNSUBSCRIBE_TEXTS[language];
     return reply
       .status(valid ? 200 : 400)
       .type("text/html; charset=utf-8")
       .send(
         page(
           valid
-            ? '<h1>Se désinscrire</h1><p>Vous ne recevrez plus la newsletter. Votre compte et votre jardin sont conservés.</p><form method="post"><button>Confirmer la désinscription</button></form>'
-            : "<h1>Lien invalide</h1><p>Vous pouvez aussi arrêter la newsletter dans l'application : Réglages.</p>",
+            ? `<h1>${text.title}</h1><p>${text.explain}</p><form method="post"><button>${text.confirm}</button></form>`
+            : `<h1>${text.invalid}</h1><p>${text.inApp}</p>`,
+          language,
         ),
       );
   });
 
   app.post("/newsletter/unsubscribe", async (request, reply) => {
-    const { u, s } = parse(link, request.query);
+    const { u, s, l } = parse(link, request.query);
     if (!isValidUnsubscribe(config, u, s)) throw new HttpError(400, "Lien invalide");
     await db.query(
       "INSERT INTO consents (id, user_id, kind, version, granted) SELECT $1, id, 'newsletter', 'unsubscribe-link', false FROM users WHERE id = $2",
@@ -124,7 +189,7 @@ export async function publicRoutes(app: FastifyInstance, { context }: { context:
     await audit(db, u, "consent.newsletter.withdrawn");
     return reply
       .type("text/html; charset=utf-8")
-      .send(page("<h1>C'est fait</h1><p>Vous ne recevrez plus la newsletter.</p>"));
+      .send(page(`<h1>${UNSUBSCRIBE_TEXTS[l].done}</h1><p>${UNSUBSCRIBE_TEXTS[l].doneText}</p>`, l));
   });
 }
 
@@ -231,8 +296,10 @@ export async function dashboardRoutes(
   app.get("/v1/admin/newsletters", admin, async () => ({
     mailConfigured: Boolean(sender),
     subscribers: await countSubscribers(db),
+    languages: await subscribersByLanguage(db),
+    templates: NEWSLETTER_TEMPLATES,
     newsletters: await db.query(
-      `SELECT n.id, n.subject, n.body, n.status, n.updated_at AS "updatedAt", n.sent_at AS "sentAt",
+      `SELECT n.id, n.subject, n.body, n.translations, n.status, n.updated_at AS "updatedAt", n.sent_at AS "sentAt",
               count(d.user_id)::int AS total,
               count(*) FILTER (WHERE d.status = 'sent')::int AS sent,
               count(*) FILTER (WHERE d.status IN ('failed', 'sending'))::int AS failed
@@ -241,14 +308,26 @@ export async function dashboardRoutes(
     ),
   }));
 
-  app.post("/v1/admin/newsletters/preview", admin, async (request) => ({
-    blocks: parseBody(parse(newsletterBody, request.body).body),
-  }));
+  app.post("/v1/admin/newsletters/preview", admin, async (request) => {
+    const newsletter = parse(newsletterBody, request.body);
+    const blocks = (text: NewsletterText) => ({ subject: text.subject, blocks: parseBody(text.body) });
+    return {
+      ...blocks(newsletter),
+      translations: Object.fromEntries(
+        Object.entries(newsletter.translations).flatMap(([language, text]) => (text ? [[language, blocks(text)]] : [])),
+      ),
+    };
+  });
 
   app.post("/v1/admin/newsletters", admin, async (request) => {
     const body = parse(newsletterBody, request.body);
     const id = randomUUID();
-    await db.query("INSERT INTO newsletters (id, subject, body) VALUES ($1, $2, $3)", [id, body.subject, body.body]);
+    await db.query("INSERT INTO newsletters (id, subject, body, translations) VALUES ($1, $2, $3, $4)", [
+      id,
+      body.subject,
+      body.body,
+      JSON.stringify(body.translations),
+    ]);
     await audit(db, userOf(request).id, "admin.newsletter.save", id);
     return { id };
   });
@@ -257,8 +336,8 @@ export async function dashboardRoutes(
     const { id } = parse(idParams, request.params);
     const body = parse(newsletterBody, request.body);
     const rows = await db.query(
-      "UPDATE newsletters SET subject = $2, body = $3, updated_at = now() WHERE id = $1 AND status = 'draft' RETURNING id",
-      [id, body.subject, body.body],
+      "UPDATE newsletters SET subject = $2, body = $3, translations = $4, updated_at = now() WHERE id = $1 AND status = 'draft' RETURNING id",
+      [id, body.subject, body.body, JSON.stringify(body.translations)],
     );
     if (!rows.length) throw new HttpError(409, "Seul un brouillon peut être modifié.");
     await audit(db, userOf(request).id, "admin.newsletter.save", id);
@@ -286,20 +365,28 @@ export async function dashboardRoutes(
     const { mailer } = requireMail();
     const { id } = parse(idParams, request.params);
     const user = userOf(request);
-    const [newsletter] = await db.query<{ subject: string; body: string }>(
-      "SELECT subject, body FROM newsletters WHERE id = $1",
+    const [newsletter] = await db.query<Newsletter>(
+      "SELECT subject, body, translations FROM newsletters WHERE id = $1",
       [id],
     );
     const [account] = await db.query<{ email: string }>("SELECT email FROM users WHERE id = $1", [user.id]);
     if (!newsletter || !account) throw new HttpError(404, "Newsletter introuvable");
-    const message = renderNewsletter(newsletter, unsubscribeUrl(config, user.id));
+    // Every version, so the translations are read too before sending.
+    const languages: NewsletterLanguage[] = [
+      "fr",
+      ...(Object.keys(newsletter.translations ?? {}) as NewsletterLanguage[]),
+    ];
     try {
-      await mailer.send({ to: account.email, ...message, subject: `[Test] ${message.subject}` });
+      for (const language of languages) {
+        const text = textFor(newsletter, language);
+        const message = renderNewsletter(text, unsubscribeUrl(config, user.id, language), language);
+        await mailer.send({ to: account.email, ...message, subject: `[Test] ${message.subject}` });
+      }
     } catch (error) {
       request.log.error(error);
       throw new HttpError(502, "Le service d'e-mails a refusé l'envoi. Vérifiez sa configuration.");
     }
-    return { to: account.email };
+    return { to: account.email, count: languages.length };
   });
 
   app.post("/v1/admin/newsletters/:id/send", admin, async (request) => {

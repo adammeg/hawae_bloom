@@ -146,24 +146,56 @@ export async function newsletter(root, reload) {
           rows: 14,
           required: true,
           maxlength: 20000,
-          hint: "Ligne vide : nouveau paragraphe. « ## Titre » : intertitre. « - » en début de ligne : liste. Les liens https:// deviennent cliquables.",
+          hint: "Ligne vide : nouveau paragraphe. « ## Titre » : intertitre. « - » en début de ligne : liste. Les liens https:// deviennent cliquables. Les premières lignes s'affichent aussi sur l'écran verrouillé.",
+        },
+        {
+          name: "translations",
+          label: "Autres langues",
+          type: "repeat",
+          itemLabel: "une langue",
+          hint: "Chaque abonnée reçoit la langue de son application. Sans traduction, elle reçoit le texte français.",
+          fields: [
+            {
+              name: "language",
+              label: "Langue",
+              type: "select",
+              required: true,
+              options: ["aeb", "ar", "en"].map((l) => [l, LABELS.language[l]]),
+            },
+            { name: "subject", label: "Objet de l'e-mail", required: true, maxlength: 150 },
+            { name: "body", label: "Texte", type: "textarea", rows: 14, required: true, maxlength: 20000 },
+          ],
         },
       ],
-      values: item,
-      submit: async (values) => {
+      values: item && {
+        subject: item.subject,
+        body: item.body,
+        translations: Object.entries(item.translations ?? {}).map(([language, text]) => ({ language, ...text })),
+      },
+      submit: async ({ subject, body, translations }) => {
+        const languages = translations.map((translation) => translation.language);
+        if (new Set(languages).size !== languages.length) throw new Error("Une langue est présente deux fois.");
         const id = item && !copy ? `/${item.id}` : "";
-        await api(`/v1/admin/newsletters${id}`, { method: id ? "PUT" : "POST", body: values });
+        await api(`/v1/admin/newsletters${id}`, {
+          method: id ? "PUT" : "POST",
+          body: {
+            subject,
+            body,
+            translations: Object.fromEntries(
+              translations.map(({ language, subject, body }) => [language, { subject, body }]),
+            ),
+          },
+        });
         await reload("Brouillon enregistré.");
       },
     });
   const preview = async (item) => {
-    const { blocks } = await api("/v1/admin/newsletters/preview", {
+    const { blocks, translations } = await api("/v1/admin/newsletters/preview", {
       method: "POST",
-      body: { subject: item.subject, body: item.body },
+      body: { subject: item.subject, body: item.body, translations: item.translations ?? {} },
     });
-    openView(
-      item.subject,
-      blocks.map((block) =>
+    const show = (parts) =>
+      parts.map((block) =>
         block.type === "list"
           ? el(
               "ul",
@@ -171,10 +203,42 @@ export async function newsletter(root, reload) {
               block.items.map((text) => el("li", {}, text)),
             )
           : el(block.type === "heading" ? "h3" : "p", { class: "pre" }, block.text),
+      );
+    openView(
+      item.subject,
+      show(blocks),
+      Object.entries(translations).map(([language, text]) =>
+        el(
+          "section",
+          { lang: language, dir: language === "en" ? "ltr" : "rtl", class: "translation" },
+          el("p", { class: "muted", dir: "ltr" }, LABELS.language[language]),
+          el("h2", {}, text.subject),
+          show(text.blocks),
+        ),
       ),
       el("p", { class: "muted" }, "Un lien de désinscription est ajouté automatiquement en bas de chaque e-mail."),
     );
   };
+  const chooseTemplate = () =>
+    openForm({
+      title: "Partir d'un modèle",
+      intro: "Le modèle s'ouvre en français et en tunisien. Relisez-le et adaptez-le : rien n'est envoyé.",
+      submitLabel: "Ouvrir le modèle",
+      fields: [
+        {
+          name: "id",
+          label: "Modèle",
+          type: "select",
+          required: true,
+          options: data.templates.map((template) => [template.id, `${template.subject} (${template.when})`]),
+        },
+      ],
+      submit: async ({ id }) => {
+        const template = data.templates.find((item) => item.id === id);
+        // Once this form has closed.
+        setTimeout(() => edit(template, true), 0);
+      },
+    });
   const send = (item) =>
     openForm({
       title: `Envoyer « ${item.subject} »`,
@@ -198,7 +262,7 @@ export async function newsletter(root, reload) {
   const test = (item) =>
     act(
       () => api(`/v1/admin/newsletters/${item.id}/test`, { method: "POST" }),
-      "Test envoyé à l'adresse de votre compte.",
+      "Test envoyé à l'adresse de votre compte, un e-mail par langue.",
     );
 
   root.append(
@@ -220,9 +284,17 @@ export async function newsletter(root, reload) {
           ),
         ),
     el(
+      "p",
+      { class: "muted" },
+      Object.entries(data.languages)
+        .map(([language, count]) => `${LABELS.language[language]} : ${count}`)
+        .join(" · "),
+    ),
+    el(
       "div",
       { class: "toolbar" },
       el("button", { type: "button", onclick: () => edit() }, "Écrire une newsletter"),
+      button("Partir d'un modèle", () => chooseTemplate(), "ghost"),
       data.newsletters.some((item) => item.status === "sending")
         ? button("Actualiser l'envoi", () => reload(), "ghost")
         : null,
@@ -232,6 +304,11 @@ export async function newsletter(root, reload) {
       data.newsletters.map((item) => [
         [
           el("strong", {}, item.subject),
+          el(
+            "div",
+            { class: "muted" },
+            ["fr", ...Object.keys(item.translations ?? {})].map((l) => LABELS.language[l]).join(", "),
+          ),
           el(
             "div",
             { class: "muted" },

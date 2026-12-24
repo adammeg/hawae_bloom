@@ -13,7 +13,7 @@ import { validateRewardConfig } from "../../shared/rewards/engine";
 import { AGE_RANGES, LIFE_STAGES, MISSION_CATEGORIES, RARITIES, SENSITIVE_TOPICS } from "../../shared/types";
 import { adminRoutes } from "./admin-routes";
 import { dashboardRoutes, publicRoutes } from "./dashboard-routes";
-import { createSender, type Mailer } from "./newsletter";
+import { createSender, NEWSLETTER_LANGUAGES, type Mailer, type NewsletterLanguage } from "./newsletter";
 import { checkTwoFactor, startTwoFactor } from "./two-factor";
 import {
   consumeRefreshToken,
@@ -327,10 +327,14 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
 
   app.get("/v1/me", { preHandler: auth }, async (request) => {
     const user = userOf(request);
-    const rows = await db.query<{ email: string; first_name: string; role: Role }>(
-      "SELECT email, first_name, role FROM users WHERE id = $1 AND deleted_at IS NULL",
-      [user.id],
-    );
+    const rows = await db.query<{
+      email: string;
+      first_name: string;
+      role: Role;
+      newsletter_language: NewsletterLanguage;
+    }>("SELECT email, first_name, role, newsletter_language FROM users WHERE id = $1 AND deleted_at IS NULL", [
+      user.id,
+    ]);
     if (!rows[0]) throw new HttpError(404, "Compte introuvable");
     await recordActivity(db, config, user.id);
     return {
@@ -343,6 +347,7 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
         personalisation: await latestConsent(db, user.id, "personalisation"),
         newsletter: await latestConsent(db, user.id, "newsletter"),
       },
+      newsletterLanguage: rows[0].newsletter_language,
     };
   });
 
@@ -354,11 +359,15 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
           kind: z.enum(["privacy", "personalisation", "newsletter"]),
           version: z.string().min(1).max(40),
           granted: z.boolean(),
+          /** Language of the app, for the newsletter. */
+          language: z.enum(NEWSLETTER_LANGUAGES).optional(),
         })
         .strict(),
       request.body,
     );
     await db.transaction(async (tx) => {
+      if (body.kind === "newsletter" && body.language)
+        await tx.query("UPDATE users SET newsletter_language = $2 WHERE id = $1", [user.id, body.language]);
       await tx.query("INSERT INTO consents (id, user_id, kind, version, granted) VALUES ($1, $2, $3, $4, $5)", [
         randomUUID(),
         user.id,
@@ -373,6 +382,13 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
         version: body.version,
       });
     });
+    return { ok: true };
+  });
+
+  /** She changed the language of the app: the next newsletter follows. */
+  app.put("/v1/me/newsletter-language", { preHandler: auth }, async (request) => {
+    const { language } = parse(z.object({ language: z.enum(NEWSLETTER_LANGUAGES) }).strict(), request.body);
+    await db.query("UPDATE users SET newsletter_language = $2 WHERE id = $1", [userOf(request).id, language]);
     return { ok: true };
   });
 
@@ -438,7 +454,10 @@ export async function buildApp(context: AppContext): Promise<FastifyInstance> {
   app.get("/v1/me/export", { preHandler: auth }, async (request) => {
     const user = userOf(request);
     await audit(db, user.id, "account.export");
-    const [account] = await db.query("SELECT email, first_name, created_at FROM users WHERE id = $1", [user.id]);
+    const [account] = await db.query(
+      "SELECT email, first_name, created_at, newsletter_language FROM users WHERE id = $1",
+      [user.id],
+    );
     return {
       exportedAt: new Date().toISOString(),
       account,

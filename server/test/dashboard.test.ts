@@ -201,6 +201,65 @@ describe("newsletter", () => {
     expect((await call("GET", "/v1/admin/newsletters")).json().subscribers).toBe(0);
   });
 
+  it("comes in the language of the app, in French when it was not translated", async () => {
+    const [french, derja, english] = await Promise.all([1, 2, 3].map(() => register(t)));
+    await subscribe(french!.headers);
+    await call(
+      "POST",
+      "/v1/me/consents",
+      { kind: "newsletter", version: "1", granted: true, language: "aeb" },
+      derja!.headers,
+    );
+    await subscribe(english!.headers);
+    await call("PUT", "/v1/me/newsletter-language", { language: "en" }, english!.headers);
+    expect((await call("GET", "/v1/me", undefined, derja!.headers)).json().newsletterLanguage).toBe("aeb");
+
+    const translations = { aeb: { subject: "أخبار", body: "عسلامة،\n\n- وحدة\n- زوز" } };
+    const { id } = (
+      await call("POST", "/v1/admin/newsletters", { subject: "Nouvelles", body: "Bonjour à toutes", translations })
+    ).json();
+    const { languages } = (await call("GET", "/v1/admin/newsletters")).json();
+    expect(languages).toEqual({ fr: 1, aeb: 1, en: 1 });
+    await call("POST", `/v1/admin/newsletters/${id}/send`, { recipients: 3 });
+    await until(async () => (await newsletterStatus(id)).status === "sent");
+    const mail = Object.fromEntries(outbox.map((message) => [message.to, message]));
+    expect(mail[french!.email]!.subject).toBe("Nouvelles");
+    expect(mail[english!.email]!.subject).toBe("Nouvelles");
+    expect(mail[derja!.email]!.subject).toBe("أخبار");
+    expect(mail[derja!.email]!.html).toContain('dir="rtl"');
+    expect(mail[derja!.email]!.text).toContain("وقّف النيوزليتر");
+
+    const link = /<(.*)>/.exec(mail[derja!.email]!.headers!["List-Unsubscribe"]!)![1]!;
+    expect((await t.app.inject({ url: link })).body).toContain("ما عادش توصلك");
+    for (const patient of [french!, derja!, english!]) await subscribe(patient.headers, false);
+  });
+
+  it("offers the first issues in French and derja, ready to save and to test in each language", async () => {
+    const { templates } = (await call("GET", "/v1/admin/newsletters")).json();
+    expect(templates.map((template: { id: string }) => template.id)).toEqual([
+      "welcome",
+      "ramadan",
+      "time-for-you",
+      "march-8",
+    ]);
+    for (const { subject, body, translations } of templates) {
+      const shape = (text: string) =>
+        parseBody(text).map((block) => (block.type === "list" ? block.items.length : block.type));
+      expect(shape(translations.aeb.body)).toEqual(shape(body));
+      const saved = await call("POST", "/v1/admin/newsletters", { subject, body, translations });
+      expect(saved.statusCode).toBe(200);
+      outbox.length = 0;
+      const test = (await call("POST", `/v1/admin/newsletters/${saved.json().id}/test`)).json();
+      expect(test.count).toBe(2);
+      expect(outbox.map((message) => message.subject)).toEqual([
+        `[Test] ${subject}`,
+        `[Test] ${translations.aeb.subject}`,
+      ]);
+      const preview = (await call("POST", "/v1/admin/newsletters/preview", { subject, body, translations })).json();
+      expect(Object.keys(preview.translations)).toEqual(["aeb"]);
+    }
+  });
+
   it("pauses when the mail server is down, then resumes without sending twice", async () => {
     const patients = await Promise.all(Array.from({ length: 8 }, () => register(t)));
     for (const patient of patients) await subscribe(patient.headers);

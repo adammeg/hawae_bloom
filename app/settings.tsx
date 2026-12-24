@@ -6,6 +6,7 @@ import { Card, DecorativeBackdrop, DemoNotice, Eyebrow, LoadingView, Page } from
 import { useAuth } from "@/src/state/auth-context";
 import { EMERGENCY_COUNTRIES, EMERGENCY_NUMBERS } from "@/src/data/emergency-numbers";
 import { exportFollowUpPdf } from "@/src/lib/pdf-export";
+import { useBloom } from "@/src/state/bloom-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { usePatientData } from "@/src/state/patient-data-context";
 import { useNotifications } from "@/src/state/use-notifications";
@@ -13,7 +14,7 @@ import { usePreferences, type ThemeMode } from "@/src/state/preferences-context"
 import { colors } from "@/src/theme/colors";
 import { tMascot } from "@/src/i18n/texts/mascot";
 import { tLock } from "@/src/i18n/texts/lock";
-import { NewsletterSetting, PracticeContact } from "@/components/practice-settings";
+import { NewsletterSetting, PracticeContact, saveNewsletterLanguage } from "@/components/practice-settings";
 import { LockSettings } from "@/components/lock-settings";
 import { AVAILABLE_LANGUAGES, FLIP, LANGUAGES, SELECTABLE_LANGUAGES, type Language } from "@/src/i18n/core";
 import { tSettings as t } from "@/src/i18n/texts/settings";
@@ -31,6 +32,7 @@ export default function SettingsScreen() {
   const { settings } = useCycle();
   const { data } = usePatientData();
   const notifications = useNotifications();
+  const bloom = useBloom();
   if (!auth.hydrated) return <LoadingView />;
   if (!auth.user) return <Redirect href="/auth" />;
   async function changeTheme(theme: ThemeMode) {
@@ -38,6 +40,9 @@ export default function SettingsScreen() {
     if (result === "next-launch") Alert.alert(t("themeSaved"), t("appliedNextLaunch"));
   }
   async function changeLanguage(language: Language | "system") {
+    // Before the app reopens in the new language; a slow network never holds the change back.
+    if (language !== "system" && bloom.status === "ready")
+      await Promise.race([saveNewsletterLanguage(language), new Promise((done) => setTimeout(done, 2000))]);
     const result = await preferences.setLanguage(language);
     if (result === "next-launch") Alert.alert(t("languageSaved"), t("appliedNextLaunch"));
   }

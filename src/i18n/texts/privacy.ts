@@ -114,7 +114,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "لماذا؟",
       paragraphs: [
         "فقط لتمكينكِ من متابعة صحتكِ: الرزنامة، المعالم، علامات الخطر، التذكيرات وتصدير متابعتكِ. لا تُباع بياناتكِ أبدًا ولا تُستعمل لأغراض إشهارية.",
-        "إذا فعّلتِ النشرة الإخبارية من الإعدادات، يُستعمل بريدكِ الإلكتروني أيضًا لإرسالها إليكِ، عبر مزوّد خدمة بريد إلكتروني. لا تُستعمل أي بيانات صحية. يمكنكِ التوقّف في أي وقت، من الإعدادات أو من الرابط الموجود في كل رسالة.",
+        "إذا فعّلتِ النشرة الإخبارية من الإعدادات، يُستعمل بريدكِ الإلكتروني ولغة التطبيق أيضًا لإرسالها إليكِ، عبر مزوّد خدمة بريد إلكتروني. لا تُستعمل أي بيانات صحية. يمكنكِ التوقّف في أي وقت، من الإعدادات أو من الرابط الموجود في كل رسالة.",
         "البيانات الصحية بيانات حسّاسة: لا تُعالج إلا بموافقتكِ الصريحة، التي يمكنكِ سحبها في أي وقت بحذف حسابكِ.",
         "إذا نسيتِ كلمة المرور، يُستعمل بريدكِ الإلكتروني لإرسال رمز إليكِ، عبر مزوّد خدمة بريد إلكتروني.",
       ],
@@ -174,7 +174,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "Why?",
       paragraphs: [
         "Only to let you follow your health: calendar, landmarks, warning signs, reminders and exporting your follow-up. Your data is never sold or used for advertising.",
-        "If you turn on the newsletter in the settings, your email address is also used to send it to you, through an email delivery provider. No health data is used. You can stop at any time, in the settings or with the link in every email.",
+        "If you turn on the newsletter in the settings, your email address and the language of the app are also used to send it to you, through an email delivery provider. No health data is used. You can stop at any time, in the settings or with the link in every email.",
         "Health data is sensitive data: it is processed only with your explicit consent, which you can withdraw at any time by deleting your account.",
         "If you forget your password, your email address is used to send you a code, through an email delivery provider.",
       ],
@@ -236,7 +236,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "علاش؟",
       paragraphs: [
         "كان باش تتبّع صحّتك: الروزنامة، المعالم، علامات الخطر، التذكيرات وتصدير المتابعة متاعك. المعلومات متاعك عمرها ما تتباع ولا تتستعمل للإشهار.",
-        "كان تفعّل النيوزليتر من الإعدادات، عنوان الإيمايل متاعك يتستعمل زادة باش نبعثوهالك، عن طريق مزوّد خدمة إيمايل. حتى معلومة صحّية ما تتستعمل. تنجّم توقّفها وقت اللي تحب، من الإعدادات ولّا من الرابط اللي في كل إيمايل.",
+        "كان تفعّل النيوزليتر من الإعدادات، عنوان الإيمايل متاعك ولغة التطبيقة يتستعملو زادة باش نبعثوهالك، عن طريق مزوّد خدمة إيمايل. حتى معلومة صحّية ما تتستعمل. تنجّم توقّفها وقت اللي تحب، من الإعدادات ولّا من الرابط اللي في كل إيمايل.",
         "المعلومات الصحّية حسّاسة: ما تتعالجش كان بموافقتك الواضحة، وتنجّم تنحّيها وقتلي تحب كي تفسخ الكونت متاعك.",
         "كان نسيت كلمة السرّ، الإيمايل متاعك يتستعمل باش نبعثولك كود، عن طريق شركة تبعث الإيمايلات.",
       ],
