@@ -28,7 +28,7 @@
    - Apple Developer Program : 99 $ par an ;
    - Google Play Console : 25 $ une fois.
 
-   Pour un compte au nom d'une société, Apple demande un numéro D-U-N-S (gratuit, quelques jours d'attente). Google exige une vérification d'identité, et pour un compte personnel récent, un test fermé de 14 jours avec 12 testeurs avant la production.
+   Pour un compte au nom d'une société, Apple demande un numéro D-U-N-S (gratuit, quelques jours d'attente). Google exige lui aussi un compte professionnel pour les applications de santé, donc ce numéro (jusqu'à 30 jours d'attente selon Google) ; le nom et l'adresse doivent être identiques chez Dun & Bradstreet. Le test fermé de 14 jours avec 12 testeurs concerne les comptes personnels récents.
 
 2. ⬜ **Compte Expo** (gratuit), puis dans un terminal : `npx eas-cli login`, puis `npx eas-cli init` pour relier le projet.
 3. ⬜ **Serveur en production.**
@@ -75,7 +75,7 @@
   - rien n'est partagé avec des tiers ;
   - la suppression est possible dans l'app et par la page `delete-account.html` ;
   - **informations de santé : à déclarer comme collectées, facultatives**, pour la personnalisation (étapes de vie choisies). Les dates, symptômes, mesures et journaux restent sur l'appareil.
-- **Formulaire « Applications de santé »** : suivi du cycle, grossesse, PMA, ménopause, symptômes, mesures, rappels.
+- **Formulaire « Applications de santé »** : suivi du cycle, grossesse, PMA, ménopause, santé sexuelle (information), symptômes, mesures, dossier rempli par la patiente, rappels.
 - **Public cible :** 18 ans et plus. L'onglet Adolescence existe, mais un public mineur déclencherait les règles « Familles ».
 - **Classification du contenu (IARC) :** répondre au questionnaire (informations médicales, sexualité éducative).
 

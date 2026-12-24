@@ -9,7 +9,7 @@ Aucun texte ne promet un diagnostic, un traitement ou un résultat clinique. L'a
 - **Nom :** Hawae Bloom
 - **Sous-titre (Apple) :** Santé de femme, en douceur
 - **Description courte (Google) :** Cycle, grossesse, post-partum, ménopause : un suivi doux et privé.
-- **Mots-clés (Apple) :** cycle,règles,grossesse,post-partum,ménopause,PMA,gynécologie,santé femme,rappels,Tunisie
+- **Mots-clés (Apple) :** cycle,règles,grossesse,post-partum,ménopause,PMA,gynécologie,santé intime,Ramadan,Tunisie
 
 **Description :**
 
@@ -20,12 +20,15 @@ Hawae Bloom accompagne chaque étape de votre vie de femme : cycle, projet de gr
 • Après la naissance : récupération, moral, alimentation du bébé, sans jugement sur vos choix.
 • À la ménopause : journal des symptômes et résumé à partager avec votre gynécologue.
 • Notez vos symptômes et vos mesures (tension, glycémie) : l'app vous rappelle quand contacter votre médecin, la maternité ou les urgences.
+• Votre santé intime, sans tabou : préparez vos questions pour la consultation, démêlez le vrai du faux, respirez avec des exercices guidés, et avancez pas à pas quand la douleur ou la peur s'en mêlent.
+• Votre dossier toujours sur vous : groupe sanguin, allergies, antécédents, traitements et documents, à montrer ou à exporter en PDF.
+• Pendant le Ramadan : des repères pour la grossesse, l'allaitement, le diabète et la pilule.
 • Votre journée sur un seul écran : rappels, prochain rendez-vous et repère du jour.
 • En français et en tounsi.
 • Des fiches relues par un médecin gynécologue, adaptées au parcours de soins en Tunisie.
 • Un jardin secret inspiré de la Tunisie, avec son jasmin, sa porte bleue de Sidi Bou Saïd et son fennec. Il grandit avec vos découvertes, et jamais avec votre état de santé.
 
-Vos dates, vos symptômes et vos mesures restent sur votre téléphone, dans une base chiffrée. Vos données ne sont ni vendues ni utilisées pour la publicité. Vous pouvez verrouiller l'app par un code ou Face ID, et tout supprimer à tout moment.
+Vos dates, vos symptômes, votre dossier et vos notes intimes restent sur votre téléphone, dans une base chiffrée. Vos données ne sont ni vendues ni utilisées pour la publicité. Vous pouvez verrouiller l'app par un code ou Face ID, et tout supprimer à tout moment.
 
 Hawae Bloom donne des repères généraux et ne remplace pas un avis médical. En cas d'urgence, appelez le 190 (SAMU, Tunisie).
 
@@ -36,7 +39,7 @@ Les stores n'ont pas de langue « tounsi » : à coller dans la fiche arabe. À 
 - **Nom :** Hawae Bloom
 - **Sous-titre (Apple) :** صحّتك كمرا، بلطف
 - **Description courte (Google) :** الدورة، الحمل، بعد الولادة وانقطاع العادة: متابعة رقيقة وخاصّة.
-- **Mots-clés (Apple) :** دورة,عادة,حمل,ولادة,انقطاع العادة,صحة المرأة,تذكير,تونس
+- **Mots-clés (Apple) :** دورة,عادة,حمل,ولادة,انقطاع العادة,صحة المرأة,صحة حميمة,رمضان,تذكير,تونس
 
 **Description :**
 
@@ -47,26 +50,31 @@ Hawae Bloom يرافقك في كل مرحلة من حياتك: الدورة، ا
 • بعد الولادة: الراحة، المورال وماكلة البيبي، من غير حتى حكم على اختياراتك.
 • في انقطاع العادة: كرّاس للأعراض وملخّص تورّيه للطبيب.
 • اكتب الأعراض والقياسات متاعك (الضغط، السكّر): التطبيقة تفكّرك وقتاش تعيّط للطبيب، للماترنيتي ولّا للطوارئ.
+• صحّتك الحميمية، من غير حشمة: حضّر أسئلتك للاستشارة، اعرف الصحيح من الغالط، تنفّس مع تمارين خطوة بخطوة، وامشي بالشويّة كي يكون فمّا وجيعة ولّا خوف.
+• الملف متاعك ديما معاك: فصيلة الدم، الحساسية، السوابق، الدواء والوثائق. تورّيه ولّا تخرّجو PDF.
+• في رمضان: معالم للحمل، الرضاعة، السكّر وحرابش منع الحمل.
 • نهارك الكل في شاشة وحدة: التذكيرات، الموعد الجاي ومعلومة اليوم.
 • بالتونسي وبالفرنساوي.
 • جنينة سرّية فيها ريحة تونس: الياسمين، باب سيدي بوسعيد والفنك. تكبر مع الحاجات اللي تكتشفها، وعمرها ما تكبر حسب صحّتك.
 
-تواريخك، أعراضك وقياساتك يقعدو في تليفونك، في قاعدة مشفّرة. معلوماتك ما تتباعش وما تتستعملش للإشهار. تنجّم تسكّر التطبيقة بكود ولّا بـ Face ID، وتفسخ كل شي وقت اللي تحب.
+تواريخك، أعراضك، الملف متاعك وملاحظاتك الحميمية يقعدو في تليفونك، في قاعدة مشفّرة. معلوماتك ما تتباعش وما تتستعملش للإشهار. تنجّم تسكّر التطبيقة بكود ولّا بـ Face ID، وتفسخ كل شي وقت اللي تحب.
 
 Hawae Bloom يعطي معالم عامة وما يعوّضش رأي الطبيب. في الحالات الطارئة، عيّط لـ 190.
 
 ## Visuels
 
-Six captures par langue, une bannière et l'icône, faites avec de vraies captures de l'app et des données inventées (24/12/2026) :
+Huit captures par langue, une bannière et l'icône, faites avec de vraies captures de l'app et des données inventées (24/12/2026) :
 
-| Store                  | Taille      | Contenu                                                 |
-| ---------------------- | ----------- | ------------------------------------------------------- |
-| Google Play            | 1080 × 1920 | accueil, journal, cycle, parcours, jardin, verrouillage |
-| Google Play            | 1024 × 500  | bannière                                                |
-| Google Play            | 512 × 512   | icône                                                   |
-| App Store (6,9 pouces) | 1320 × 2868 | les six mêmes captures                                  |
+| Store                  | Taille      | Contenu                                                                        |
+| ---------------------- | ----------- | ------------------------------------------------------------------------------ |
+| Google Play            | 1080 × 1920 | accueil, journal, cycle, parcours, santé intime, dossier, jardin, verrouillage |
+| Google Play            | 1024 × 500  | bannière                                                                       |
+| Google Play            | 512 × 512   | icône                                                                          |
+| App Store (6,9 pouces) | 1320 × 2868 | les huit mêmes captures                                                        |
 
 À publier seulement quand c'est vrai : « fiches relues par un médecin gynécologue » (une fois les fiches publiées) et la capture du jardin (une fois le serveur en ligne).
+
+Les images restent tout public : aucune capture de la rubrique Intimité ne montre un article ou une question sur la sexualité (règles des deux stores sur les contenus sexuels). La capture « santé intime » montre seulement le bouquet du chemin du jasmin.
 
 ## English
 
