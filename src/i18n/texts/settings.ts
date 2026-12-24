@@ -36,7 +36,7 @@ export const tSettings = defineTexts({
     lockScreenLabel: "Afficher le détail des rappels sur l’écran verrouillé",
     myData: "MES DONNÉES",
     exportPdf: "Exporter mon suivi en PDF",
-    exportPdfText: "Règles, grossesse, mesures, symptômes et rendez-vous à venir.",
+    exportPdfText: "Dossier, règles, grossesse, mesures, symptômes et rendez-vous à venir.",
   },
   ar: {
     onlyHere: "هذه البيانات على هذا الهاتف فقط",
@@ -70,7 +70,7 @@ export const tSettings = defineTexts({
     lockScreenLabel: "عرض تفاصيل التذكيرات على شاشة القفل",
     myData: "بياناتي",
     exportPdf: "تصدير متابعتي بصيغة PDF",
-    exportPdfText: "الحيض والحمل والقياسات والأعراض والمواعيد القادمة.",
+    exportPdfText: "الملف والحيض والحمل والقياسات والأعراض والمواعيد القادمة.",
   },
   en: {
     onlyHere: "This data is only on this phone",
@@ -105,7 +105,7 @@ export const tSettings = defineTexts({
     lockScreenLabel: "Show reminder details on the lock screen",
     myData: "MY DATA",
     exportPdf: "Export my follow-up as PDF",
-    exportPdfText: "Periods, pregnancy, measurements, symptoms and upcoming appointments.",
+    exportPdfText: "Record, periods, pregnancy, measurements, symptoms and upcoming appointments.",
   },
   aeb: {
     onlyHere: "المعلومات هذي في التليفون هذا برك",
@@ -139,6 +139,6 @@ export const tSettings = defineTexts({
     lockScreenLabel: "ورّي تفاصيل التذكيرات في الشاشة المسكّرة",
     myData: "المعلومات متاعي",
     exportPdf: "صدّر المتابعة متاعي PDF",
-    exportPdfText: "الدورة، الحمل، القياسات، الأعراض والمواعيد الجايين.",
+    exportPdfText: "الملف، الدورة، الحمل، القياسات، الأعراض والمواعيد الجايين.",
   },
 });

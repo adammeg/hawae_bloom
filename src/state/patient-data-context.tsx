@@ -10,6 +10,7 @@ import type {
   Measurement,
   PatientAttachment,
   PatientData,
+  PatientRecord,
   SymptomEntry,
 } from "@/src/types/patient";
 
@@ -30,6 +31,9 @@ type PatientDataContextValue = {
   addSymptom: (entry: Omit<SymptomEntry, "id" | "createdAt">) => void;
   addMeasurement: (entry: Omit<Measurement, "id" | "measuredAt">) => void;
   addAttachment: (attachment: Omit<PatientAttachment, "id" | "addedAt">) => void;
+  /** Forgets the document; its content is deleted by `deleteAttachmentFile`. */
+  removeAttachment: (id: string) => void;
+  updateRecord: (patch: Partial<PatientRecord>) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setNotificationDetails: (enabled: boolean) => void;
   /** Forgets every stored notification id (after all notifications were cancelled). */
@@ -154,6 +158,14 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const removeAttachment = useCallback((id: string) => {
+    setData((current) => ({ ...current, attachments: current.attachments.filter((item) => item.id !== id) }));
+  }, []);
+
+  const updateRecord = useCallback((patch: Partial<PatientRecord>) => {
+    setData((current) => ({ ...current, record: { ...current.record, ...patch } }));
+  }, []);
+
   const setNotificationsEnabled = useCallback((notificationsEnabled: boolean) => {
     setData((current) => ({ ...current, notificationsEnabled }));
   }, []);
@@ -191,6 +203,8 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
       addSymptom,
       addMeasurement,
       addAttachment,
+      removeAttachment,
+      updateRecord,
       setNotificationsEnabled,
       setNotificationDetails,
       clearNotificationIds,
@@ -213,6 +227,8 @@ export function PatientDataProvider({ children }: { children: ReactNode }) {
       addSymptom,
       addMeasurement,
       addAttachment,
+      removeAttachment,
+      updateRecord,
       setNotificationsEnabled,
       resetPatientData,
     ],

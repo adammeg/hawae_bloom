@@ -7,6 +7,7 @@ import { cycleStats } from "@/src/lib/cycle-history";
 import { fromIsoDate } from "@/src/lib/dates";
 import { frenchSymptomLabel } from "@/src/data/symptoms";
 import { formatGlucose } from "@/src/lib/measurement-alerts";
+import { bloodType, recordState } from "@/src/lib/record";
 import type { CycleSettings } from "@/src/state/cycle-context";
 import { associatedSymptomLabels } from "@/src/lib/symptom-entry";
 import type { PatientData } from "@/src/types/patient";
@@ -97,6 +98,20 @@ export function pregnancyLines(settings: CycleSettings, today = new Date()): str
   return lines;
 }
 
+const RECORD_LABELS = { allergies: "Allergies", history: "Antécédents", currentTreatments: "Traitements actuels" };
+
+/** What she wrote in "Mon dossier". Empty when she filled nothing in. */
+export function recordLines(record: PatientData["record"]): string[] {
+  const blood = bloodType(record);
+  const lines = blood ? [`Groupe sanguin (indiqué par la patiente, à vérifier) : ${blood}`] : [];
+  for (const key of ["allergies", "history", "currentTreatments"] as const) {
+    const state = recordState(record[key]);
+    if (state.kind === "items") lines.push(`${RECORD_LABELS[key]} : ${state.items.join(" ; ")}`);
+    if (state.kind === "none") lines.push(`${RECORD_LABELS[key]} : aucun à la connaissance de la patiente`);
+  }
+  return lines;
+}
+
 const list = (lines: string[]) => `<ul>${lines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul>`;
 
 /** Builds the HTML of the follow-up report (shared by the PDF export and the web print view). */
@@ -134,7 +149,8 @@ export function buildFollowUpHtml(settings: CycleSettings, data: PatientData): s
     .map((item) => `<li>${escapeHtml(item.doctorName)} · ${new Date(item.startsAt).toLocaleString("fr-FR")}</li>`)
     .join("");
   const pregnancy = pregnancyLines(settings);
-  const html = `<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:Arial;color:#193B3B;padding:28px}h1{color:#0A5C5C}h2{color:#A94866;margin-top:28px}.badge{display:inline-block;background:#F9E8ED;padding:7px 12px;border-radius:12px}table{width:100%;border-collapse:collapse;font-size:10px}td,th{border-bottom:1px solid #E5ECE9;padding:7px;text-align:left;vertical-align:top}li{margin:7px 0}.notice{margin-top:30px;padding:12px;background:#EFF8F6;font-size:11px}</style></head><body><h1>HawaeMD · Export du suivi</h1><p>Généré le ${escapeHtml(new Date().toLocaleString("fr-FR"))}</p><p>Patiente : <strong>${escapeHtml(settings.firstName || "Non renseigné")}</strong></p><p class="badge">Mode : ${escapeHtml(CARE_MODE_LABELS[settings.careMode])}</p>${pregnancy.length ? `<h2>Grossesse</h2>${list(pregnancy)}` : ""}<h2>Règles et cycles</h2>${list(periodLines(settings))}<h2>Mesures</h2><table><thead><tr><th>Date</th><th>Poids (kg)</th><th>Tension (mmHg)</th><th>Glycémie</th><th>Bilan hormonal</th></tr></thead><tbody>${rows || "<tr><td colspan='5'>Aucune mesure</td></tr>"}</tbody></table><h2>Symptômes récents</h2><ul>${symptoms || "<li>Aucune entrée</li>"}</ul><h2>Rendez-vous à venir</h2><ul>${appointments || "<li>Aucun rendez-vous</li>"}</ul><p class="notice">Document généré par la patiente. Ces informations ne remplacent pas le dossier médical ni l’avis d’un professionnel de santé.</p></body></html>`;
+  const record = recordLines(data.record);
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:Arial;color:#193B3B;padding:28px}h1{color:#0A5C5C}h2{color:#A94866;margin-top:28px}.badge{display:inline-block;background:#F9E8ED;padding:7px 12px;border-radius:12px}table{width:100%;border-collapse:collapse;font-size:10px}td,th{border-bottom:1px solid #E5ECE9;padding:7px;text-align:left;vertical-align:top}li{margin:7px 0}.notice{margin-top:30px;padding:12px;background:#EFF8F6;font-size:11px}</style></head><body><h1>HawaeMD · Export du suivi</h1><p>Généré le ${escapeHtml(new Date().toLocaleString("fr-FR"))}</p><p>Patiente : <strong>${escapeHtml(settings.firstName || "Non renseigné")}</strong></p><p class="badge">Mode : ${escapeHtml(CARE_MODE_LABELS[settings.careMode])}</p>${record.length ? `<h2>Dossier rempli par la patiente</h2>${list(record)}` : ""}${pregnancy.length ? `<h2>Grossesse</h2>${list(pregnancy)}` : ""}<h2>Règles et cycles</h2>${list(periodLines(settings))}<h2>Mesures</h2><table><thead><tr><th>Date</th><th>Poids (kg)</th><th>Tension (mmHg)</th><th>Glycémie</th><th>Bilan hormonal</th></tr></thead><tbody>${rows || "<tr><td colspan='5'>Aucune mesure</td></tr>"}</tbody></table><h2>Symptômes récents</h2><ul>${symptoms || "<li>Aucune entrée</li>"}</ul><h2>Rendez-vous à venir</h2><ul>${appointments || "<li>Aucun rendez-vous</li>"}</ul><p class="notice">Document généré par la patiente. Ces informations ne remplacent pas le dossier médical ni l’avis d’un professionnel de santé.</p></body></html>`;
   return html;
 }
 

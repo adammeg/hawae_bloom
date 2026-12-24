@@ -53,6 +53,7 @@ La derja est ouverte aux patientes par décision du médecin référent (23/12/2
 4. Les rapports PDF destinés au médecin restent en français.
 5. **Santé intime (24/12/2026)** : 12 articles, 7 situations urgentes, 13 cartes « vrai ou faux », les questions de consultation et 4 exercices guidés, en français et en derja (`src/data/intimacy-articles.ts`, `src/data/intimacy-tools.ts`). Textes validés dans les deux langues par le médecin référent le 24/12/2026 ; pour un nouveau texte non relu, remettre `INTIMACY_TEXTS_REVIEWED` à `false` (`components/intimacy-ui.tsx`) réaffiche le bandeau de relecture. Les notes restent sur le téléphone. Avant d'ouvrir l'arabe ou l'anglais, ces textes sont à traduire (un test le rappelle).
 6. **« Le chemin du jasmin » (24/12/2026)** : cinq étapes inspirées de la TCC quand la pénétration fait peur ou mal (`src/data/jasmine-path.ts`, `app/intimacy/jasmine/`). Règles à garder : aucun exercice d'insertion, aucun score, un bouton s'ouvre pour le temps pris et jamais pour une réussite, la pause toujours visible. Textes validés dans les deux langues par le médecin référent le 24/12/2026 (`JASMINE_TEXTS_REVIEWED`).
+7. **« Mon dossier » (24/12/2026)** : rempli par la patiente (groupe sanguin, allergies, antécédents, traitements), repris dans le PDF. Les documents joints (8 Mo au plus) sont rangés dans la base chiffrée, peuvent s'ouvrir et se supprimer. À essayer sur un vrai téléphone : ajout, ouverture et suppression d'un document.
 
 ### Améliorations prévues
 

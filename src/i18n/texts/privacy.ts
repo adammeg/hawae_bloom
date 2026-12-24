@@ -2,23 +2,10 @@ import type { PolicySection } from "@/src/data/privacy-policy";
 import type { Language } from "../core";
 import { defineTexts } from "../core";
 
-/** Record and privacy screens. */
+/** Privacy screen. */
 export const tPrivacy = defineTexts({
   fr: {
     back: "Retour",
-    recordEyebrow: "MON DOSSIER",
-    recordTitleStart: "Vos informations,\nen toute ",
-    recordTitleAccent: "clarté.",
-    readOnly: "Dossier médical en lecture seule",
-    bloodType: "Groupe sanguin",
-    allergies: "Allergies",
-    history: "Antécédents",
-    treatments: "Traitements actuels",
-    notProvided: "Non renseigné",
-    attachments: "Mes pièces jointes",
-    attachmentsHint: "Documents ajoutés par vous",
-    add: "Ajouter",
-    noAttachments: "Aucune pièce jointe.",
     declineText:
       "Sans votre accord, l’application ne peut pas enregistrer vos données de santé. Vous pouvez vous déconnecter, ou supprimer définitivement le compte et toutes les données de ce téléphone. Pour supprimer aussi votre jardin en ligne, écrivez-nous à l’adresse indiquée dans cette politique.",
     declineWeb: "OK : supprimer mon compte et mes données. Annuler : me déconnecter.",
@@ -40,19 +27,6 @@ export const tPrivacy = defineTexts({
   },
   ar: {
     back: "رجوع",
-    recordEyebrow: "ملفي",
-    recordTitleStart: "معلوماتكِ،\nبكل ",
-    recordTitleAccent: "وضوح.",
-    readOnly: "ملف طبي للقراءة فقط",
-    bloodType: "فصيلة الدم",
-    allergies: "الحساسية",
-    history: "السوابق",
-    treatments: "العلاجات الحالية",
-    notProvided: "غير محدّد",
-    attachments: "مرفقاتي",
-    attachmentsHint: "وثائق أضفتِها",
-    add: "إضافة",
-    noAttachments: "لا توجد مرفقات.",
     declineText:
       "دون موافقتكِ، لا يمكن للتطبيق تسجيل بياناتكِ الصحية. يمكنكِ تسجيل الخروج، أو حذف حساب هذا الهاتف وكل بياناته نهائيًا. لحذف حديقتكِ على الإنترنت أيضًا، راسلينا على العنوان المذكور في هذه السياسة.",
     declineWeb: "موافق: حذف حسابي وبياناتي. إلغاء: تسجيل الخروج.",
@@ -73,19 +47,6 @@ export const tPrivacy = defineTexts({
   },
   en: {
     back: "Back",
-    recordEyebrow: "MY RECORD",
-    recordTitleStart: "Your information,\nin full ",
-    recordTitleAccent: "clarity.",
-    readOnly: "Read-only medical record",
-    bloodType: "Blood group",
-    allergies: "Allergies",
-    history: "Medical history",
-    treatments: "Current treatments",
-    notProvided: "Not provided",
-    attachments: "My attachments",
-    attachmentsHint: "Documents you added",
-    add: "Add",
-    noAttachments: "No attachments.",
     declineText:
       "Without your consent, the app cannot store your health data. You can sign out, or permanently delete the account and all the data on this phone. To delete your online garden too, write to us at the address given in this policy.",
     declineWeb: "OK: delete my account and data. Cancel: sign me out.",
@@ -106,19 +67,6 @@ export const tPrivacy = defineTexts({
   },
   aeb: {
     back: "رجوع",
-    recordEyebrow: "الملف متاعي",
-    recordTitleStart: "المعلومات متاعك،\nبكل ",
-    recordTitleAccent: "وضوح.",
-    readOnly: "ملف طبّي للقراية برك",
-    bloodType: "زمرة الدم",
-    allergies: "الحساسية",
-    history: "السوابق",
-    treatments: "الدواء اللي تاخذو توّا",
-    notProvided: "موش مكتوب",
-    attachments: "الوثائق متاعي",
-    attachmentsHint: "وثائق زدتهم إنتي",
-    add: "زيد",
-    noAttachments: "ما فماش وثائق.",
     declineText:
       "من غير موافقتك، التطبيقة ما تنجّمش تسجّل المعلومات الصحّية متاعك. تنجّم تخرج، ولّا تفسخ نهائيًا الكونت وكل المعلومات اللي في التليفون هذا. باش تفسخ الجنينة على الإنترنت زادة، اكتبلنا على العنوان اللي في السياسة هذي.",
     declineWeb: "باهي: افسخ الكونت والمعلومات متاعي. بطّل: خرّجني.",
@@ -156,7 +104,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "ما هي البيانات؟",
       paragraphs: [
         "اسمكِ وبريدكِ الإلكتروني وكلمة مرور (مسجّلة مشفّرة، وليس أبدًا بشكل واضح).",
-        "بيانات صحية تدخلينها: تواريخ الحيض، الحمل، مسار الإنجاب المساعد، الأعراض، القياسات (الوزن، الضغط، السكر، التحاليل الهرمونية)، سجلّات الحمل وما بعد الولادة والإياس، تذكيرات الأدوية والفحوص، المواعيد، الملاحظات والوثائق المرفقة.",
+        "بيانات صحية تدخلينها: تواريخ الحيض، الحمل، مسار الإنجاب المساعد، الأعراض، القياسات (الوزن، الضغط، السكر، التحاليل الهرمونية)، سجلّات الحمل وما بعد الولادة والإياس، تذكيرات الأدوية والفحوص، المواعيد، ملفكِ (فصيلة الدم، الحساسية، السوابق، العلاجات)، الملاحظات والوثائق المرفقة.",
         "لحديقة بلوم: حديقتكِ ومهامكِ ومكافآتكِ، وفقط إذا فعّلتِ ذلك، مراحل الحياة التي تختارينها (مثلًا «الحمل») لتكييف المهام.",
         "إذا استعملتِ دفتر الرضيع أو أدوات الحمل: تاريخ ولادة طفلكِ ورضعاته وحفاضاته ولقاحاته، والحركات التي تشعرين بها والانقباضات. تبقى على هذا الهاتف فقط، مثل بياناتكِ الصحية الأخرى.",
         "إذا استعملتِ أدوات الصحة الحميمة: المواضيع التي تشغلكِ، وأسئلتكِ وملاحظاتكِ للاستشارة، ومقالاتكِ المفضّلة، وملاحظاتكِ في «طريق الياسمين». تبقى هذه البيانات على هذا الهاتف فقط. ولا تُسجَّل أبدًا الحالات العاجلة التي تختارينها.",
@@ -216,7 +164,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "What data?",
       paragraphs: [
         "Your first name, email address and a password (stored encrypted, never in plain text).",
-        "Health data you enter: period dates, pregnancy, fertility treatment, symptoms, measurements (weight, blood pressure, glucose, hormone tests), pregnancy, postpartum and menopause journals, medicine and test reminders, appointments, notes and attached documents.",
+        "Health data you enter: period dates, pregnancy, fertility treatment, symptoms, measurements (weight, blood pressure, glucose, hormone tests), pregnancy, postpartum and menopause journals, medicine and test reminders, appointments, your record (blood group, allergies, medical history, treatments), notes and attached documents.",
         "For the Bloom garden: your garden, missions and rewards and, only if you turn it on, the life stages you choose (for example “pregnancy”) to adapt missions.",
         "If you use the baby book or the pregnancy tools: your child's date of birth, feeds, nappies and vaccines, the movements you feel and your contractions. Like your other health data, they stay only on this phone.",
         "If you use the intimate-health tools: the subjects that concern you, your questions and notes for the consultation, your favourite articles, and your notes in “The jasmine path”. These data stay only on this phone. The urgent situations you tick are never recorded.",
@@ -278,7 +226,7 @@ export const POLICY_TEXTS: Record<Exclude<Language, "fr">, PolicySection[]> = {
       title: "آما معلومات؟",
       paragraphs: [
         "اسمك، الإيمايل وكلمة سرّ (مسجّلة مشفّرة، عمرها ما تبان).",
-        "معلومات صحّية تكتبهم إنتي: تواريخ العادة، الحمل، مسار الإنجاب، الأعراض، القياسات (الميزان، الضغط، السكّر، التحاليل الهرمونية)، كرارس الحمل وبعد الولادة وانقطاع العادة، تذكيرات الدواء والتحاليل، المواعيد، الملاحظات والوثائق.",
+        "معلومات صحّية تكتبهم إنتي: تواريخ العادة، الحمل، مسار الإنجاب، الأعراض، القياسات (الميزان، الضغط، السكّر، التحاليل الهرمونية)، كرارس الحمل وبعد الولادة وانقطاع العادة، تذكيرات الدواء والتحاليل، المواعيد، الملف متاعك (فصيلة الدم، الحساسية، السوابق، الدواء)، الملاحظات والوثائق.",
         "لجنينة بلوم: الجنينة، المهمات والهدايا متاعك، وكان تشعّلها برك، مراحل الحياة اللي تختارهم (مثلًا «الحمل») باش نظبطو المهمات.",
         "كان تستعمل كرني الصغير ولا أدوات الحمل: تاريخ ولادة صغيرك، الرضعات، الكوش والتلاقح، الحركات اللي تحسّ بيها والتقلّصات. كيف معلوماتك الصحّية الأخرى، تقعد في التليفون هذا برك.",
         "كان تستعمل أدوات الصحّة الحميمية: المواضيع اللي شاغلة بالك، أسئلتك وملاحظاتك للاستشارة، المقالات المفضّلة، وملاحظاتك في « ثنيّة الياسمين ». المعلومات هذي تقعد في التليفون هذا برك. والحالات الاستعجالية اللي تختارهم ما يتسجّلو أبدا.",

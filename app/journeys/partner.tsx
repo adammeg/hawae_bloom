@@ -43,6 +43,7 @@ export default function PartnerScreen() {
         : null,
     },
   ];
+  const available = parts.some((part) => part.text);
   const labels: Record<Part, string> = {
     week: t("partWeek"),
     baby: t("partBaby"),
@@ -60,34 +61,38 @@ export default function PartnerScreen() {
           <ScreenHeader eyebrow={t("shareEyebrow")} title={t("shareHead")} accent={t("shareAccent")} />
           <Text style={styles.text}>{t("shareIntro")}</Text>
           {progress ? null : <Text style={styles.small}>{t("notPregnant")}</Text>}
-          <Card>
-            {parts
-              .filter((part) => part.text)
-              .map((part) => (
-                <Check
-                  key={part.id}
-                  label={labels[part.id]}
-                  value={selected.has(part.id)}
-                  onChange={(checked) =>
-                    setSelected((current) => {
-                      const updated = new Set(current);
-                      if (checked) updated.add(part.id);
-                      else updated.delete(part.id);
-                      return updated;
-                    })
-                  }
-                />
-              ))}
-          </Card>
-          <Label>{t("preview")}</Label>
-          <Card>
-            <Text style={styles.text}>{message ?? t("nothing")}</Text>
-          </Card>
-          <PrimaryButton
-            label={t("send")}
-            disabled={!message}
-            onPress={() => void Share.share({ message: message! }).catch(() => undefined)}
-          />
+          {available ? (
+            <>
+              <Card>
+                {parts
+                  .filter((part) => part.text)
+                  .map((part) => (
+                    <Check
+                      key={part.id}
+                      label={labels[part.id]}
+                      value={selected.has(part.id)}
+                      onChange={(checked) =>
+                        setSelected((current) => {
+                          const updated = new Set(current);
+                          if (checked) updated.add(part.id);
+                          else updated.delete(part.id);
+                          return updated;
+                        })
+                      }
+                    />
+                  ))}
+              </Card>
+              <Label>{t("preview")}</Label>
+              <Card>
+                <Text style={styles.text}>{message ?? t("nothing")}</Text>
+              </Card>
+              <PrimaryButton
+                label={t("send")}
+                disabled={!message}
+                onPress={() => void Share.share({ message: message! }).catch(() => undefined)}
+              />
+            </>
+          ) : null}
         </ScrollView>
       </SafeAreaView>
     </Page>

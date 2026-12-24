@@ -31,3 +31,10 @@ describe("derja form of address", () => {
     expect(found).toEqual([]);
   });
 });
+
+it("says « فصيلة الدم » for the blood group (medical lead, 24/12/2026)", () => {
+  const found = ["src", "shared", "server/src"]
+    .flatMap(sources)
+    .filter((path) => readFileSync(path, "utf8").includes("زمرة"));
+  expect(found).toEqual([]);
+});
