@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { useMemo, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,6 +19,7 @@ import { deliveryLandmarkText } from "@/src/lib/delivery-landmark-text";
 import { formatFrenchInputDate, localDateKey, parseFrenchDate } from "@/src/lib/reminders";
 import { useCycle, type CycleSettings } from "@/src/state/cycle-context";
 import { colors } from "@/src/theme/colors";
+import { tWearable } from "@/src/i18n/texts/wearable";
 import { tCycle as t } from "@/src/i18n/texts/cycle";
 import { FLIP } from "@/src/i18n/core";
 
@@ -459,6 +460,15 @@ function FollowUpLinks() {
         <Text style={styles.followLinkTitle}>{t("symptoms")}</Text>
         <Text style={styles.followLinkText}>{t("symptomsText")}</Text>
       </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push("/wearable" as Href)}
+        style={[styles.followLink, styles.followLinkWide]}
+      >
+        <Ionicons name="watch-outline" size={21} color={colors.teal} />
+        <Text style={styles.followLinkTitle}>{tWearable("linkTitle")}</Text>
+        <Text style={styles.followLinkText}>{tWearable("linkHint")}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -645,7 +655,8 @@ const styles = StyleSheet.create({
   journeyTitleActive: { color: colors.roseDeep },
   journeyText: { marginTop: 4, color: colors.inkSoft, fontSize: 13, lineHeight: 19 },
   stageHint: { marginTop: 6, color: colors.teal, fontSize: 13, fontWeight: "900" },
-  followLinks: { marginTop: 17, flexDirection: "row", gap: 10 },
+  followLinks: { marginTop: 17, flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  followLinkWide: { flexBasis: "100%" },
   followLink: {
     flex: 1,
     minHeight: 105,

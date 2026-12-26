@@ -82,7 +82,14 @@
         "monochromeImage": "./assets/images/adaptive-icon-monochrome.png",
         "backgroundColor": "#F6E4EE"
       },
-      "allowBackup": false
+      "allowBackup": false,
+      "permissions": [
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_SKIN_TEMPERATURE",
+        "android.permission.health.READ_RESTING_HEART_RATE",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_MENSTRUATION"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -122,6 +129,22 @@
         "expo-local-authentication",
         {
           "faceIDPermission": "Hawae Bloom utilise Face ID pour déverrouiller l’application, si vous l’activez."
+        }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Hawae Bloom lit votre sommeil, votre température de nuit, votre cœur au repos, vos pas et vos dates de règles pour les afficher près de votre cycle. Rien n’est envoyé.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
         }
       ]
     ],

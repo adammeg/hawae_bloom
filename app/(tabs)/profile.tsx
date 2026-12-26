@@ -21,6 +21,7 @@ import { useBloom } from "@/src/state/bloom-context";
 import { useCycle } from "@/src/state/cycle-context";
 import { useWipeDevice, useWipeHealthData } from "@/src/state/use-wipe-device";
 import { colors } from "@/src/theme/colors";
+import { tWearable } from "@/src/i18n/texts/wearable";
 import { tProfile as t } from "@/src/i18n/texts/profile";
 import { FLIP } from "@/src/i18n/core";
 
@@ -276,6 +277,13 @@ export default function ProfileScreen() {
             />
             <View style={styles.divider} />
             <ProfileLink
+              icon="watch-outline"
+              label={tWearable("linkTitle")}
+              hint={tWearable("linkHint")}
+              onPress={() => router.push("/wearable" as Href)}
+            />
+            <View style={styles.divider} />
+            <ProfileLink
               icon="settings-outline"
               label={t("settings")}
               hint={t("settingsHint")}
@@ -420,7 +428,13 @@ function ProfileLink({
   hint,
   onPress,
 }: {
-  icon: "alarm-outline" | "folder-open-outline" | "analytics-outline" | "shield-checkmark-outline" | "settings-outline";
+  icon:
+    | "alarm-outline"
+    | "watch-outline"
+    | "folder-open-outline"
+    | "analytics-outline"
+    | "shield-checkmark-outline"
+    | "settings-outline";
   label: string;
   hint: string;
   onPress: () => void;
