@@ -22,6 +22,7 @@ Hawae Bloom accompagne chaque étape de votre vie de femme : cycle, projet de gr
 • Notez vos symptômes et vos mesures (tension, glycémie) : l'app vous rappelle quand contacter votre médecin, la maternité ou les urgences.
 • Votre santé intime, sans tabou : préparez vos questions pour la consultation, démêlez le vrai du faux, respirez avec des exercices guidés, et avancez pas à pas quand la douleur ou la peur s'en mêlent.
 • Votre dossier toujours sur vous : groupe sanguin, allergies, antécédents, traitements et documents, à montrer ou à exporter en PDF.
+• Votre montre ou votre bague connectée : sommeil, température de la nuit, cœur au repos et pas, lus dans Apple Santé ou Santé Connect si vous le voulez, près de votre cycle.
 • Pendant le Ramadan : des repères pour la grossesse, l'allaitement, le diabète et la pilule.
 • Votre journée sur un seul écran : rappels, prochain rendez-vous et repère du jour.
 • En français et en tounsi.
@@ -52,6 +53,7 @@ Hawae Bloom يرافقك في كل مرحلة من حياتك: الدورة، ا
 • اكتب الأعراض والقياسات متاعك (الضغط، السكّر): التطبيقة تفكّرك وقتاش تعيّط للطبيب، للماترنيتي ولّا للطوارئ.
 • صحّتك الحميمية، من غير حشمة: حضّر أسئلتك للاستشارة، اعرف الصحيح من الغالط، تنفّس مع تمارين خطوة بخطوة، وامشي بالشويّة كي يكون فمّا وجيعة ولّا خوف.
 • الملف متاعك ديما معاك: فصيلة الدم، الحساسية، السوابق، الدواء والوثائق. تورّيه ولّا تخرّجو PDF.
+• الساعة ولّا الخاتم الذكي متاعك: النوم، سخانة الليل، القلب وقت الراحة والخطوات، نقراوهم من «صحة» متاع Apple ولّا من Health Connect كان تحب، بجنب الدورة متاعك.
 • في رمضان: معالم للحمل، الرضاعة، السكّر وحرابش منع الحمل.
 • نهارك الكل في شاشة وحدة: التذكيرات، الموعد الجاي ومعلومة اليوم.
 • بالتونسي وبالفرنساوي.

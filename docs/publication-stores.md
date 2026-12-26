@@ -22,6 +22,8 @@
 - ✅ **Permissions minimales** : notifications, demandées quand la patiente active un rappel, et biométrie. La sauvegarde Android est désactivée (`allowBackup: false`).
 - ✅ `expo-doctor` : 21 vérifications sur 21.
 
+- ✅ **Montres et bagues** (26/12/2026) : lecture d'Apple Santé (`src/lib/wearable-source.ios.ts`) et de Santé Connect (`wearable-source.android.ts`). Lecture seule, à l'ouverture de l'écran, sans copie ni envoi, sans lecture en arrière-plan. Android 8 au minimum.
+
 ## 2. Ce que vous devez faire, dans l'ordre
 
 1. ⬜ **Comptes développeur** :
@@ -62,7 +64,9 @@
   - l'app chiffre ses données avec SQLCipher ; répondez que l'app utilise du chiffrement, par des algorithmes standards, pour protéger les données de l'utilisatrice ;
   - selon la réponse, Apple peut demander un document ;
   - pour la France, une déclaration ANSSI peut être exigée.
+- **HealthKit :** activez « HealthKit » sur l'identifiant de l'app (EAS le propose au premier build signé). Données lues : sommeil, température du poignet la nuit, cœur au repos, pas, flux menstruel. Elles ne quittent pas l'iPhone : ne les déclarez pas comme collectées. Aucune donnée n'est écrite.
 - **Notes pour la revue :**
+  - Apple Santé : Profil › Montre et bague ;
   - l'agenda des rendez-vous est personnel : il ne réserve rien ;
   - le compte se crée dans l'app ;
   - indiquez un compte de test côté serveur ;
@@ -76,6 +80,7 @@
   - la suppression est possible dans l'app et par la page `delete-account.html` ;
   - **informations de santé : à déclarer comme collectées, facultatives**, pour la personnalisation (étapes de vie choisies). Les dates, symptômes, mesures et journaux restent sur l'appareil.
 - **Formulaire « Applications de santé »** : suivi du cycle, grossesse, PMA, ménopause, santé sexuelle (information), symptômes, mesures, dossier rempli par la patiente, rappels.
+- **Santé Connect :** dans le même formulaire, déclarez cinq lectures et leur usage visible dans l'app (Profil › Montre et bague) : `READ_SLEEP`, `READ_SKIN_TEMPERATURE`, `READ_RESTING_HEART_RATE`, `READ_STEPS`, `READ_MENSTRUATION`. Tant que Google ne les a pas approuvées, la lecture peut être refusée aux utilisatrices : prévoyez jusqu'à deux semaines.
 - **Public cible :** 18 ans et plus. L'onglet Adolescence existe, mais un public mineur déclencherait les règles « Familles ».
 - **Classification du contenu (IARC) :** répondre au questionnaire (informations médicales, sexualité éducative).
 

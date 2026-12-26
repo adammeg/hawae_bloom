@@ -205,7 +205,7 @@ export const tWearable = defineTexts({
     accent: "ليلة بليلة.",
     private: "ما يتبعث شي",
     intro: "اربط الساعة الذكية ولّا الخاتم الذكي متاعك، وشوف نومك وقلبك مع الدورة.",
-    worksWith: "مع أنا أجهزة؟",
+    worksWith: "مع آما أجهزة؟",
     worksApple:
       "Apple Watch، والساعات ولّا الخواتم اللي التطبيقة متاعهم تكتب في «صحة» متاع Apple. بلوم تقرا من «صحة»، موش من الجهاز ديراكت.",
     worksAndroid:

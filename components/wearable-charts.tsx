@@ -57,11 +57,14 @@ const signed = (value: number) =>
 /** Each night above or below her usual temperature, with the period starts she recorded. */
 export function TemperatureChart({ nights, periods, today }: { nights: DayValue[]; periods: string[]; today: string }) {
   const values = nights.map(({ value }) => value);
-  const range = Math.max(0.5, ...values.map(Math.abs));
+  const range = Math.max(0.4, ...values.map(Math.abs));
   const byDay = new Map(nights.map(({ day, value }) => [day, value]));
   const days = Array.from({ length: WINDOW_DAYS }, (_, index) => toIsoDate(addDays(today, index - WINDOW_DAYS + 1)));
   return (
     <View>
+      <View style={styles.scale}>
+        <Text style={styles.axisText}>{`${signed(range)} °C`}</Text>
+      </View>
       <View
         accessible
         accessibilityRole="image"
@@ -91,6 +94,9 @@ export function TemperatureChart({ nights, periods, today }: { nights: DayValue[
             </View>
           );
         })}
+      </View>
+      <View style={[styles.scale, styles.scaleBottom]}>
+        <Text style={styles.axisText}>{`${signed(-range)} °C`}</Text>
       </View>
       <View style={styles.marks}>
         {days.map((day) => (
@@ -122,8 +128,10 @@ const styles = StyleSheet.create({
   past: { opacity: 0.55 },
   missing: { height: 4, borderRadius: 2, backgroundColor: colors.border },
   dayName: { color: colors.muted, fontSize: 13, fontWeight: "800" },
-  chart: { marginTop: 14, height: 130, flexDirection: "row", gap: 2 },
+  chart: { marginTop: 2, height: 110, flexDirection: "row", gap: 2 },
   usualLine: { position: "absolute", start: 0, end: 0, top: "50%", height: 1, backgroundColor: colors.muted },
+  scale: { marginTop: 12, alignItems: "flex-start" },
+  scaleBottom: { marginTop: 2 },
   night: { flex: 1 },
   nightBar: { position: "absolute", start: 0, end: 0, borderRadius: 4 },
   above: { bottom: "50%" },
