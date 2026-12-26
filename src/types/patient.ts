@@ -7,6 +7,8 @@ export type Appointment = {
   clinic: string;
   startsAt: string;
   status: AppointmentStatus;
+  /** Id of the scheduled local reminder notification, to cancel it. */
+  notificationId?: string;
 };
 
 export type ReminderType = "appointment" | "medication" | "ultrasound" | "lab" | "custom";
@@ -23,8 +25,6 @@ export type DailyReminder = {
   enabled: boolean;
   lastCompletedDate?: string;
   notificationId?: string;
-  completed?: boolean;
-  kind?: "treatment" | "appointment" | "wellbeing";
 };
 
 export type SymptomEntry = {
@@ -37,6 +37,8 @@ export type SymptomEntry = {
   careContext?: string;
   guidance?: string;
   associatedSymptoms?: string[];
+  /** Intensity of each associated symptom, in the same order (absent in older entries). */
+  associatedSeverities?: number[];
   alertReasons?: string[];
   alertLevel: "none" | "contact" | "urgent";
 };
@@ -96,4 +98,6 @@ export type PatientData = {
   consent: SharingConsent;
   record: PatientRecord;
   notificationsEnabled: boolean;
+  /** Show reminder details (medication, doctor, clinic) on the lock screen. Off by default. */
+  notificationDetails: boolean;
 };

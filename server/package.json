@@ -1,0 +1,47 @@
+{
+  "name": "hawae-bloom-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Hawae Bloom backend: accounts, Secret Garden, missions, rewards, education content.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "build": "esbuild src/index.ts src/cli.ts --bundle --platform=node --format=esm --target=node22 --packages=external --outdir=dist",
+    "start": "node dist/index.js",
+    "migrate": "tsx --env-file-if-exists=.env src/cli.ts migrate",
+    "seed": "tsx --env-file-if-exists=.env src/cli.ts seed",
+    "create-admin": "tsx --env-file-if-exists=.env src/cli.ts create-admin",
+    "reset-2fa": "tsx --env-file-if-exists=.env src/cli.ts reset-2fa",
+    "create-user": "tsx --env-file-if-exists=.env src/cli.ts create-user",
+    "set-role": "tsx --env-file-if-exists=.env src/cli.ts set-role",
+    "export-reviews": "tsx --env-file-if-exists=.env src/cli.ts export-reviews",
+    "import-reviews": "tsx --env-file-if-exists=.env src/cli.ts import-reviews",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@node-rs/argon2": "^2.2.2",
+    "fastify": "^5.12.10",
+    "jose": "^6.3.1",
+    "nodemailer": "^11.1.0",
+    "postgres": "^4.3.0",
+    "uqr": "^0.1.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,25 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Test builds only: both parts are switched off unless EXPO_PUBLIC_LAUNCH_REPORT=1 (see build.gradle). -->
+  <application>
+    <provider
+      android:name=".LaunchWatchProvider"
+      android:authorities="${applicationId}.launchreport"
+      android:enabled="@bool/launch_report_enabled"
+      android:exported="false"
+      android:initOrder="1000" />
+    <activity
+      android:name=".LaunchReportActivity"
+      android:enabled="@bool/launch_report_enabled"
+      android:excludeFromRecents="true"
+      android:exported="true"
+      android:label="Diagnostic Bloom"
+      android:process=":report"
+      android:taskAffinity="${applicationId}.report"
+      android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
